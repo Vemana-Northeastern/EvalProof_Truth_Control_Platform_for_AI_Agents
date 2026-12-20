@@ -1417,3 +1417,44 @@ causes, measured the speed, and drafted the documentation for my review.
 **Evidence, commit, and next step:** `src/demo_bot/`, `reports/demo_bot/ollama-live.json`, the engine and agents fixes,
 and this entry. Next: Phase E, Step 21: the action gateway end to end with the chatbot (it can act only through
 EvalProof, with confirmation cards).
+
+## 2026-12-20: Making a turn fast, by measurement (Phase E, Step 20, continued)
+
+**Date:** 2026-12-20
+
+**What I tried and expected:** After the first live run, each customer turn took 90 to 187 seconds. Claude offered
+three options: run EvalProof's first steps in parallel, add a faster chatbot model, or accept the speed. I asked it to
+check which was fastest and do that, rather than guess.
+
+**What happened / what I found difficult or checked:**
+- Parallel review: the Coordinator, the Claim Extractor and the Privacy Guard's scan each need only the draft, so they
+  now run at the same time. This introduced a race on the stop flag, where a parallel "keep going" could overwrite a
+  "stop". The flag is now an OR. Two tests changed deliberately, because the order of the first calls is no longer
+  fixed and the extractor now runs alongside the Coordinator.
+- Faster model: I downloaded qwen2.5:3b (about 1.9 GB) as one candidate. Its first calls failed with HTTP 400, because
+  the client always asked for thinking and qwen2.5 cannot think. The client now asks Ollama for each model's
+  capabilities once and requests thinking only where it is supported.
+- The measurement: the same question twice per model. qwen3:4b took 19.4 and 19.0 seconds; qwen2.5:3b took 5.4 and 2.2
+  seconds. Both used the order tool and both gave the correct date, so speed did not cost correctness on this
+  question. A full real turn with qwen2.5:3b and the parallel review took 8.2 seconds and was delivered with a pass.
+- Following my instruction to use the fastest, qwen2.5:3b is now the default chatbot model; qwen3:4b stays available by
+  name. The earlier live run's report is kept as it was, since it records what happened with qwen3:4b.
+- One question, asked twice per model, is a small sample. It shows the speed difference clearly, but it says little
+  about how often each model makes mistakes; that is what the validation phase measures.
+
+**What I did next:**
+- `src/agents`: parallel first steps with an OR stop flag (118 tests). `src/demo_bot`: the capability check and the new
+  default model (20 tests).
+- The measurement in `reports/demo_bot/speed.json`, logged in `RUN_LOG.md`; the demo-bot and agents READMEs.
+
+**What Claude or another person contributed:** I asked for the fastest option to be measured and used. Claude ran the
+parallel change and the download, found the thinking error, measured both models and a full turn, and drafted the
+documentation for my review.
+
+**What I understand now / still do not understand:**
+- Measuring took less time than arguing would have, and it gave a clear answer: about 8 seconds a turn instead of
+  minutes.
+- How qwen2.5:3b performs on a CPU-only hosted server is unknown until it is deployed and measured there.
+
+**Evidence, commit, and next step:** `reports/demo_bot/speed.json`, the agents and demo-bot changes, and this entry.
+Next: Phase E, Step 21: the action gateway end to end with the chatbot.
