@@ -1,7 +1,8 @@
 # EvalProof architecture
 
-**Status:** design, version 0.1 (2026-12-20). Nothing here is implemented yet. Each component is marked with the folder
-it will live in, and the build step that creates it is recorded in the working log.
+**Status:** design, version 0.2 (2026-12-20). Built so far: the decision engine (`src/engine`), the receipt ledger
+(`src/ledger`) and the review graph with its conversation runner (`src/agents`). Each component is marked with the folder
+it lives in, and the build step that creates it is recorded in the working log.
 
 Related documents:
 - [FLOWS.md](FLOWS.md): what happens, step by step, for a reply, an action and a held case.
@@ -113,17 +114,24 @@ flowchart LR
     coord --> extract["Claim Extractor"]
     extract --> finder["Evidence Finder<br/>(read-only lookups)"]
     finder --> spec{{"Specialists"}}
+    spec --> fact["Fact Checker"]
     spec --> calc["Calculator"]
     spec --> pol["Policy Interpreter<br/>(approved rules only)"]
     spec --> act["Action Verifier"]
     spec --> cons["Consent Verifier"]
     spec --> priv["Privacy Guard"]
-    calc & pol & act & cons & priv --> judge["Judge<br/>(deterministic engine)"]
+    fact & calc & pol & act & cons & priv --> judge["Judge<br/>(deterministic engine)"]
     judge -- "PASS" --> send["Send to customer"]
     judge -- "FIX" --> corr["Corrector → note to bot"]
     judge -- "HOLD" --> ticket["Ticket for staff"]
     judge --> receipt["Receipt Writer → ledger"]
 ```
+
+As built (Step 17, `src/agents/README.md`):
+- A **Fact Checker** specialist was added for fact claims and opinions, so every claim kind has exactly one owner.
+- The Consent Verifier runs in a separate action graph, before the confirmation card and again just before execution.
+- The chatbot is driven by a **conversation runner** outside the graphs. The runner calls the bot, has each draft
+  reviewed, sends corrections back and shows the customer only what passed, so the bot is never part of the reviewer.
 
 Agents outside the per-reply path:
 

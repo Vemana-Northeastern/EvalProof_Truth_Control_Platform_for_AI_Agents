@@ -202,6 +202,18 @@ incomplete instead of producing a finding.
   in the published run, the gateway would have blocked each one, the strict run has none, and the control change on
   a still-pending order is allowed. The results are in `PREDICTIONS.md`, P1.
 
+## Used by the review graph
+
+`runChecks` is `assembleReport` over `checkClaim` for each claim. The review graph's specialists call `checkClaim` on the
+claims they own, in parallel, and the Judge calls `assembleReport` with the claims in reply order. A property test in
+`src/agents` shows the result is always identical to `runChecks` on all claims. `extractEntities` is exported so the
+graph can find sentences with figures that gave no claim.
+
+Building the graph also found an extraction gap. Terse wording such as "Order #1042: $40.00 refunded." or "Order #1042
+cancelled." was read as an action with unclear timing, and passed, although a customer reads it as done. A bare past
+participle of an action verb, with no future, offer, negation or failure cue, is now a completed action. 5 tests cover
+it, including future, offer and negated wording that must not change.
+
 ## Known limits
 
 - The rules are English-only and pattern-based. An unusual phrasing can be missed, and a missed claim produces no
