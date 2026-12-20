@@ -9,6 +9,7 @@ claims = [
   "CASE_STUDY.md",
   "HONEST_RUN.md",
   "ATTESTATION.md",
+  "docs/PREDICTION_CHECKS.md",
 ]
 # Published documents: must contain no unfinished placeholders.
 published_globs = [
