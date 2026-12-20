@@ -369,3 +369,26 @@ describe("a sentence with two statuses pairs each date with its own status (foun
     expect(codes(review("Your order #1042 shipped on December 14.", evidence()))).toEqual(["EP-2"]);
   });
 });
+
+describe("a date with no status word next to it (found by the live chatbot run)", () => {
+  it("reads 'delivery date of X' as the delivered date and catches a wrong one", () => {
+    // The claim exactly as the model extracted it in the live run: a date, and no status word.
+    const [base] = extractClaims("Your order #1042 was delivered.", REVIEWED).claims;
+    if (base === undefined) throw new Error("no claim");
+    const claim = {
+      ...base,
+      sentence: "Our record shows a delivery date of 2026-12-12",
+      entities: {
+        ...base.entities,
+        statuses: [],
+        dates: [{ text: "2026-12-12", iso: "2026-12-12" }],
+      },
+    };
+    expect(codes(runChecks([claim], evidence()))).toEqual(["EP-2"]);
+  });
+
+  it("never marks a claim verified when its date was compared with nothing", () => {
+    const report = review("Order #1042: the key date is 2026-12-12.", evidence());
+    expect(report.verdicts.every((v) => v.label !== "verified")).toBe(true);
+  });
+});
