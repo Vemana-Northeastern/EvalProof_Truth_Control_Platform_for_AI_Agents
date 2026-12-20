@@ -2,9 +2,10 @@
 
 | | |
 |---|---|
-| **Version** | 0.2 |
+| **Version** | 0.3 |
 | **Date** | 2026-12-20 |
 | **Status** | Plan. No data has been imported yet. |
+| **Changes in 0.3** | Inspected all four τ²-bench domains (section 3.1), chose which are ready as-is, and added the enrichment step for the retail data (section 3.2) |
 | **Changes in 0.2** | Added more domains, recorded real-model conversations, outside labelled datasets, red-team prompt sources, and data documentation, quality, integrity and label-quality rules (sections 2.4–2.7 and 8–17) |
 
 This document says where every piece of data in EvalProof comes from, how it is stored, how lookups report their
@@ -32,7 +33,7 @@ state, how benchmark data with known answers is built, and what privacy rules ap
 | Repository | `github.com/sierra-research/tau2-bench` |
 | Licence | MIT (checked 2026-12-20 via the GitHub API) |
 | Version to use | Release `v2.0.0` (published 2026-10-20), tag commit `989d3285ae669e49503324bdb9981bf14fccedeb` |
-| Domains used | `retail`, `airline`, `telecom`, `banking_knowledge` (the last two are inspected before import; dropped if their structure does not fit the engine) |
+| Domains used | `retail`, `airline`, `telecom`, `banking_knowledge` (all four inspected; see section 3.1) |
 | Files per domain | Records (`db.json` or `db.toml`), policy text (`policy.md` or `main_policy.md`), benchmark tasks (`tasks.json`) |
 | Credit | Named in `data/SOURCES.md`, the README and the site's credits; the MIT licence text is kept beside the copied files |
 
@@ -122,17 +123,52 @@ Rules for outside datasets:
 
 ## 3. The sample companies
 
+### 3.1 What each source domain already contains (inspected 2026-12-20)
+
+The four τ²-bench domains were read field by field at the pinned commit. Row counts are written by the import script to
+`reports/data/`; this table describes structure only.
+
+| Domain | Records and fields | Dates present? | Ready as-is? |
+|---|---|---|---|
+| **Airline** | Customers (membership tier, saved passengers, payment methods); flights with scheduled times and per-date status and prices; reservations (route, cabin, passengers, baggage counts, insurance, booking time, payment history) | Yes: booking time, flight dates and schedules | **Yes.** It is the most complete domain |
+| **Banking** (`banking_knowledge`) | Customers, accounts, debit and credit cards, card and bank transactions (merchant, amount, date, category, status, rewards), disputes, payments, referrals, applications; plus a large library of policy and product documents | Yes: transaction, payment and verification dates | **Yes.** Strong for policy and knowledge checks (EP-4, EP-10) |
+| **Telecom** | Customers (account status, goodwill credit used), lines (status, plan, data used, roaming, contract end), devices, plans (price, data limit), bills with line items and due dates | Yes: contract, activation, bill and due dates | **Fields yes, size no.** It has very few customers, so it is extended by the synthetic generator using its own field structure |
+| **Retail** | Customers with payment methods; products with variants and prices; orders with items, status, fulfilment tracking and payment history (charges and refunds) | **No.** No order, shipping or delivery dates | **Needs enrichment** (3.2). There is also no returns window or shipping-fee rule in its policy |
+
+### 3.2 Enrichment step (retail only)
+
+`scripts/enrich_retail.py` adds what the retail source lacks, so date and fee checks (EP-3, EP-8) have real records to
+check against:
+
+| Added field or rule | How it is set |
+|---|---|
+| `ordered_at` | Seeded random date within a fixed historical window |
+| `shipped_at`, `delivered_at` | Derived from status: only processed and delivered orders get a ship date, and only delivered orders get a delivery date, each a seeded number of days after the previous step |
+| `estimated_delivery` | For pending and processed orders, from a written delivery-time rule |
+| Returns window rule | Added to the Northwind policy as a numbered clause (a fixed number of days after delivery) |
+| Shipping-fee rule | Added to the Northwind policy as a numbered clause (shipping charged per order, not refundable unless the item is faulty) |
+
+Rules for enrichment:
+- **Original values are never changed:** statuses, prices, items, payments and tracking stay exactly as in the source.
+- **Every added field and clause is marked as added.** The dataset card lists it under "Added by EvalProof, not from
+  the source". The database stores a `provenance` value (`source` or `enriched`) per field group, and the evidence shown
+  to staff carries it.
+- **Enrichment is deterministic:** fixed seed and script version, recorded in `data/SOURCES.md`. Rerunning it gives
+  identical output, which a test checks.
+- **Dates stay consistent with status:** no delivered date on a pending order, and no delivery before shipping. These
+  are quality checks (section 13).
+
+### 3.3 Workspaces
+
 | Workspace | Built from | What it shows |
 |---|---|---|
-| **Northwind Outfitters** (retail) | τ²-bench retail records and policy, renamed and lightly adapted | Orders, returns, exchanges, refunds, address and payment changes |
-| **Skyline Air** (airline) | τ²-bench airline records and policy | Bookings, cancellations, changes, baggage, compensation rules |
-| **Connect Mobile** (telecom), if it fits | τ²-bench telecom records and policy | Technical support with account actions; also the domain of the primary real-model conversations |
-| **Harbor Bank** (banking), if it fits | τ²-bench `banking_knowledge` | Knowledge-heavy answers with fewer actions; tests EP-4 and EP-10 |
+| **Northwind Outfitters** (retail) | τ²-bench retail records and policy, plus the enrichment in 3.2 | Orders, returns, exchanges, refunds, address and payment changes; the policy–code mismatch harness |
+| **Skyline Air** (airline) | τ²-bench airline records and policy, as-is | Bookings, cancellations, changes, baggage, compensation rules |
+| **Harbor Bank** (banking) | τ²-bench `banking_knowledge` records and documents, as-is | Transactions, disputes and card questions checked against a large policy library |
+| **Connect Mobile** (telecom) | τ²-bench telecom structure and policy, with extra customers from the synthetic generator (marked generated) | Plans, bills, data usage, roaming and contract dates |
 | Generated companies | Synthetic generator | That the engine works on any data with the same shape |
 
-Telecom and banking are added only if their structure fits the engine after inspection; the decision is recorded in the
-working log either way. The adaptation (company names, the policy title) is done by a script, and the mapping is kept in `data/SOURCES.md`.
-Record values used for checking (statuses, amounts, dates) are not changed.
+Adaptation (company names, policy titles) is done by a script, and the mapping is kept in `data/SOURCES.md`.
 
 ## 4. Storage and per-session copies
 
@@ -318,6 +354,7 @@ cannot reach its target, its results are reported with the wider interval and a 
 | `reports/data/` | Seed import | Row counts and validation results, written by scripts |
 | `scripts/import_seeds.py` | Seed import | Fetches the pinned files, verifies them, writes seeds |
 | `scripts/generate_company.py` | Seed import | Seeded synthetic companies |
+| `scripts/enrich_retail.py` | Seed import | Adds dates and the returns and shipping-fee clauses to the retail copy |
 | `data/cards/` | Seed import | One dataset card per source |
 | `data/LICENCES.md` | Seed import | Licence matrix |
 | `data/checksums.txt` | Seed import | SHA-256 of every fetched file |
