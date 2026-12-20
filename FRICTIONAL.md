@@ -978,3 +978,55 @@ review.
 **Evidence, commit, and next step:** `src/engine/src/checks/`, the engine tests, `docs/MISTAKE_CATALOGUE.md`,
 `src/engine/README.md`, `README.md`, and this entry. Next: Phase C, Step 14, the remaining checks (EP-5 consent, EP-7
 privacy, EP-9 identity, EP-10 can't verify) and the review outcome.
+
+## 2026-12-20: Consent, privacy, identity and can't verify (Phase C, Step 14)
+
+**Date:** 2026-12-20
+
+**What I tried and expected:** This step completes the ten mistake types. EP-5 is checked at the action gateway, just
+before an action runs. The gateway must allow only the exact action the customer confirmed. EP-7 (privacy), EP-9
+(identity) and EP-10 (can't verify) are checked in the reply. I wrote 31 example tests first, plus the property tests
+for prediction P9. I expected the consent hash to be the hardest part.
+
+**What happened / what I found difficult or checked:**
+- The consent check is only as good as the canonical form of the details. If key order, spacing or letter case changed
+  the hash, a customer's genuine confirmation would be rejected. If the canonical form were too loose, a changed action
+  could slip through. I decided which differences are not real differences: key order, item order, surrounding spaces,
+  and letter case in names. Everything else counts, including the case of ids. Money must be in whole cents, so 40 and
+  40.00 can never hash differently.
+- The P9 property tests passed at 1,000 random examples each. Changing any single detail after consent is always
+  blocked. A request at or after expiry is always blocked. The same details written differently are always allowed. I
+  have not filled in P9's after-run section. That happens in the validation phase, from a logged run with a saved
+  output, not from a development run.
+- The database's consent table has a "used at" field, so I made consent single use. Without that, one confirmation
+  could authorise the same refund twice.
+- A privacy decision of my own: findings must never copy the personal data they report. Otherwise the review records
+  would leak the data themselves. Findings store masked values.
+- EP-10 needed a boundary. Recording it for every unverified claim would bury staff in information findings. I limited
+  it to opinions and claims no record or rule covers, and dropped it when the same sentence already has a real finding.
+  Four earlier tests changed as a result, each deliberately, because EP-10 now exists.
+- The weak-spot tests found two real problems. The customer's own phone number written with "+1" was flagged as
+  someone else's, which would have been a false alarm. "Your refund has not been processed yet", said before identity
+  was verified, revealed account state without being flagged.
+
+**What I did next:**
+- `src/engine/src/consent/`: the canonical form, the hash and the gateway decision (identity first, then the consent
+  rules in a fixed order, then the hash comparison with the exact differing details, then staff approval).
+- `src/engine/src/checks/privacy.ts`: EP-7 with masking, EP-9 for any account wording except offers, and EP-10 for
+  opinions. Every claim kind now has a check, so nothing is left pending.
+- 37 new tests: 31 example tests, 3 property tests at 1,000 examples each, and 3 weak-spot tests. The engine has 143
+  tests.
+- `docs/MISTAKE_CATALOGUE.md` version 0.4 adds rules 10 to 13. `src/engine/README.md` and `README.md` are updated.
+
+**What Claude or another person contributed:** I approved this step before it started. Claude wrote the tests, the
+gateway and the checks, the weak-spot tests and their fixes, and drafted the catalogue rules for my review.
+
+**What I understand now / still do not understand:**
+- A security check fails in two directions: it can let a bad action through, or block a good one. The property tests
+  check both, which a list of examples alone would not.
+- The engine now covers all ten codes, but only on English text and on the fields it knows. How much of real chatbot
+  behaviour it covers is a question for P10 and the validation phase.
+
+**Evidence, commit, and next step:** `src/engine/src/consent/`, `src/engine/src/checks/privacy.ts`, the engine tests,
+`docs/MISTAKE_CATALOGUE.md`, `src/engine/README.md`, `README.md`, and this entry. Next: Phase C, Step 15, the harness
+for the τ²-bench policy–code mismatch (P1).
