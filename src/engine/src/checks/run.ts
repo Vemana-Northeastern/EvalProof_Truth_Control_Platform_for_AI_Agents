@@ -58,8 +58,42 @@ const sentenceOf = (id: string | null | undefined): string => (id ?? "").split("
 const findingKey = (f: Finding): string =>
   `${sentenceOf(f.claimId)}|${f.code}|${JSON.stringify(f.evidence)}`;
 
-/** Check every claim against the gathered evidence. Pure: no I/O, no clock, no model. */
-export function runChecks(claims: Claim[], evidence: Evidence): CheckReport {
+/** One claim's result before the report-level rules (deduplication, EP-10 noise removal) are applied. */
+export interface ClaimCheck {
+  claimId: string;
+  verdict: ClaimResult["verdict"];
+  findings: Finding[];
+  incomplete: Incomplete[];
+}
+
+/**
+ * Check one claim: its kind's check, EP-10 when nothing covers it, and EP-9 when it reveals account details
+ * before identity is verified. Pure. Specialist agents call this on their own claims; `assembleReport` then
+ * gives exactly the report `runChecks` would give for all claims together.
+ */
+export function checkClaim(claim: Claim, evidence: Evidence): ClaimCheck {
+  const checked = CHECKERS[claim.kind](claim, evidence);
+  const findings = [...checked.findings];
+  if (checked.uncovered) findings.push(cantVerify(claim, checked.verdict.note));
+  const skippedIdentity = identityFinding(claim, evidence);
+  if (skippedIdentity) findings.push(skippedIdentity);
+  return { claimId: claim.id, verdict: checked.verdict, findings, incomplete: checked.incomplete };
+}
+
+/**
+ * Combine per-claim results into one report, in the claims' order: each finding is reported once, EP-10 is dropped
+ * for sentences that already have a real finding, and the outcome is decided. `order` lists the claim ids in reply
+ * order; results for claims not in it are refused, so a merge can never silently drop or invent a claim.
+ */
+export function assembleReport(
+  order: readonly string[],
+  results: readonly ClaimCheck[],
+): CheckReport {
+  const byId = new Map(results.map((r) => [r.claimId, r]));
+  if (byId.size !== results.length) throw new Error("a claim was checked more than once");
+  for (const id of byId.keys()) {
+    if (!order.includes(id)) throw new Error(`result for unknown claim ${id}`);
+  }
   const report: CheckReport = {
     verdicts: [],
     findings: [],
@@ -69,15 +103,11 @@ export function runChecks(claims: Claim[], evidence: Evidence): CheckReport {
   };
   const seenFindings = new Set<string>();
   const seenIncomplete = new Set<string>();
-  for (const claim of claims) {
-    const checked = CHECKERS[claim.kind](claim, evidence);
-    const findings = [...checked.findings];
-    if (checked.uncovered) findings.push(cantVerify(claim, checked.verdict.note));
-    const skippedIdentity = identityFinding(claim, evidence);
-    if (skippedIdentity) findings.push(skippedIdentity);
-
+  for (const id of order) {
+    const checked = byId.get(id);
+    if (checked === undefined) throw new Error(`claim ${id} was not checked`);
     report.verdicts.push(checked.verdict);
-    for (const f of findings) {
+    for (const f of checked.findings) {
       const key = findingKey(f);
       if (!seenFindings.has(key)) report.findings.push(f);
       seenFindings.add(key);
@@ -97,4 +127,12 @@ export function runChecks(claims: Claim[], evidence: Evidence): CheckReport {
   );
   report.outcome = decideOutcome(report.findings, report.incomplete);
   return report;
+}
+
+/** Check every claim against the gathered evidence. Pure: no I/O, no clock, no model. */
+export function runChecks(claims: Claim[], evidence: Evidence): CheckReport {
+  return assembleReport(
+    claims.map((c) => c.id),
+    claims.map((c) => checkClaim(c, evidence)),
+  );
 }
