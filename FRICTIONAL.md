@@ -1092,3 +1092,55 @@ P1 after-run section and the documentation for my review.
 **Evidence, commit, and next step:** `scripts/harness/`, `reports/harness/`, `RUN_LOG.md`,
 `src/engine/src/checks/action-policy.ts`, `src/engine/tests/action-policy.test.ts`, `PREDICTIONS.md` (P1), and this
 entry. Next: Phase C, Step 16, the hash-chained ledger and its verifier.
+
+## 2026-12-20: The hash-chained receipt ledger (Phase C, Step 16)
+
+**Date:** 2026-12-20
+
+**What I tried and expected:** EvalProof's decisions need a record that cannot be quietly edited afterwards. ADR 0010
+chose hash-chained receipts with an independent verifier, which the browser will also run. I expected this to be the
+simplest step of the phase, since hash chains are well understood.
+
+**What happened / what I found difficult or checked:**
+- The database comment said the hash covers the sequence, previous hash, kind, subject and payload. That would let
+  someone move a receipt to another workspace's chain or change its date without detection, so I also hashed the
+  workspace and the creation time, and updated the comment and the ADR.
+- The hash format must never drift, or old receipts would stop verifying after an upgrade. I computed two reference
+  hashes outside the code with `shasum`, one containing non-ASCII text, and pinned them in the tests.
+- The verifier uses Web Crypto rather than Node's crypto module, so the same code runs in the browser. The package's
+  type settings exclude Node's types, so any Node-only call would fail the type check.
+- The property tests (1,000 random cases each) first failed because the random objects had no prototype. My canonical
+  form refused them as "not plain data", which was too strict, so I widened the check.
+- The weak-spot tests found two real bugs. An export could carry an extra field such as `"outcome": "PASS"` that no
+  hash covered, and the verifier ignored it, so a page could show an unsigned verdict next to a valid receipt. A
+  payload with a `__proto__` key, read back from JSON, made an honest receipt look tampered with, because the
+  validation library's copy changed that key. The verifier now refuses extra fields and hashes the receipt exactly as
+  given.
+- I had to be careful with the word "tamper-proof". Someone with database access can rewrite a receipt and every one
+  after it, and the chain will still verify. Receipts dropped from the end are also invisible. Both are caught only by
+  comparing against a chain head recorded somewhere else, so the verifier accepts one, and the README says plainly
+  that the ledger is tamper-evident, not tamper-proof.
+- I also stopped myself from writing in the README that the ledger "records decisions". Nothing writes to it until
+  the receipt writer exists in Phase D.
+
+**What I did next:**
+- `src/ledger`: canonical JSON, receipt hashing and appending, and the verifier, which reports the first broken link
+  and its reason and never throws on bad input. 22 tests: examples, reference hashes, 4 property tests at 1,000 cases
+  each, and 4 weak-spot tests.
+- `src/ledger/README.md`, the ADR's implementation notes, the schema comment (no schema change) and `README.md`.
+- Audit reports for after Step 15 and after this step, kept exactly as the tool wrote them:
+  `reports/frictional/audit-4-2026-12-20/` and `audit-5-2026-12-20/`.
+
+**What Claude or another person contributed:** I approved this step before it started, and I decided that the audit
+reports stay exactly as the tool wrote them. Claude wrote the ledger, its tests and the weak-spot tests, found and fixed
+the two bugs, and drafted the documentation for my review.
+
+**What I understand now / still do not understand:**
+- A verifier can fail by trusting too little (false alarms on honest data) as well as too much (accepting unsigned
+  fields). Both bugs were of the second kind in disguise: each was about what exactly the hash covers.
+- Where the chain head should be published outside the database (a public page, a signed file, a timestamping
+  service) is still open. Until then, protection against a full rewrite depends on someone keeping a copy of the head.
+
+**Evidence, commit, and next step:** `src/ledger/`, `docs/decisions/0010-hash-chained-receipts.md`,
+`reports/frictional/audit-5-2026-12-20/`, and this entry. Phase C is complete. Next: Phase D, Step 17, the LangGraph
+multi-agent graph.
