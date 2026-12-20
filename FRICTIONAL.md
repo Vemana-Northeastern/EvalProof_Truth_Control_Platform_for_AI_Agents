@@ -1144,3 +1144,62 @@ the two bugs, and drafted the documentation for my review.
 **Evidence, commit, and next step:** `src/ledger/`, `docs/decisions/0010-hash-chained-receipts.md`,
 `reports/frictional/audit-5-2026-12-20/`, and this entry. Phase C is complete. Next: Phase D, Step 17, the LangGraph
 multi-agent graph.
+
+## 2026-12-20: The multi-agent review graph (Phase D, Step 17)
+
+**Date:** 2026-12-20
+
+**What I tried and expected:** This step builds the agents that run EvalProof's workflow on every chatbot answer. For
+each customer question, the chatbot's draft is reviewed before the customer sees it: sent, sent back with a
+correction, or held for staff. Actions go through a confirmation card and the gateway. Staff need the same review on
+their own replies, on past conversations and on test cases. I asked for proper models for each task and for every
+edge case to be covered.
+
+**What happened / what I found difficult or checked:**
+- The chatbot could not be a node in the graph: the system under review would share state with its reviewer (ADR
+  0001). The FIX loop therefore lives in a conversation runner outside the graph. The runner calls the bot, has each
+  draft reviewed, sends the correction back and reviews the revision, up to a limit.
+- Splitting the checks across parallel specialists risked changing verdicts, because the engine deduplicates findings
+  across a whole reply. I split the engine's runner into a per-claim check and a report assembly, and a property test
+  (300 random replies) shows that the specialists' merged result always equals the engine on its own.
+- Models: the laptop has 16 GB of memory and limited free disk, so I chose one small open model (qwen3:4b, through
+  Ollama) for the two language tasks, from a different family than the chatbot will use. Neither task decides
+  anything. A model's restatement of a sentence is used only if it contains exactly the same figures as the original.
+  A model-phrased correction is used only if every number in it was already in the template. Each task has a
+  deterministic fallback. I chose the model from current guides rather than by measuring, and it is not downloaded
+  yet.
+- The biggest gap found: a sentence full of figures that the rules cannot read ("Regarding #1042, the figure is
+  $40.00.") gave no claim, so the engine alone would have passed it unchecked. The graph now holds such a reply unless
+  a faithful restatement lets the rules check it.
+- A second gap, in the engine: "Order #1042: $40.00 refunded." was read as an action with unclear timing and passed,
+  although a customer reads it as done. I wrote the failing tests first, then fixed the extractor.
+- Edge cases: every failure around the graph holds the reply instead of passing it. That covers a lookup that errors,
+  throws or hangs; an unreadable identity status; a receipt that cannot be written; a bot that fails or never answers;
+  and a reply still wrong after the last allowed draft. A trace store failure does not change the verdict. Double
+  confirmations run an action once, and a revision cannot slip in a new action.
+- Defaults I chose and recorded as judgment, all workspace settings: 3 drafts per turn, staff approval for actions
+  above $200, 10-minute confirmation cards, and ticket due times.
+- Honest note on order: in this step I wrote the agents code first and the tests after it, unlike the earlier steps.
+  The engine fix was the exception (tests first). Two test failures were mistakes in my tests, not in the code.
+
+**What I did next:**
+- `src/agents`: the review graph (coordinator, claim extractor, evidence finder, five parallel specialists, judge,
+  corrector, receipt writer, hand-off), the action graph with the consent verifier, the conversation runner, the
+  transcript auditor, model clients (Ollama, recorded, recording) and in-memory ports with fault switches. 62 tests.
+- `src/engine`: `checkClaim` and `assembleReport`, the terse-wording fix, and 5 new tests; the engine has 166 tests.
+- `src/agents/README.md` with every agent, what each person sees, the edge cases and their tests, models and
+  settings; `docs/architecture/ARCHITECTURE.md` version 0.2 (a Fact Checker specialist was added); `README.md`.
+- The audit, rerun after this step: `reports/frictional/audit-6-2026-12-20/`, kept exactly as the tool wrote it.
+
+**What Claude or another person contributed:** I approved this step and asked for proper models, the full customer
+and staff flows and every edge case. Claude designed and wrote the graphs, the runner, the model clients and the tests,
+found the two gaps, chose the default settings and the model for my review, and drafted the documentation.
+
+**What I understand now / still do not understand:**
+- A reviewer can fail by saying nothing. The engine never produced a wrong finding on the unreadable sentence; it
+  produced no finding, and "no finding" looks like a pass. Coverage has to be checked, not assumed.
+- How well qwen3:4b restates real chatbot sentences is unknown until it runs. Until then, the restatement path is
+  tested only with recorded replies, and the hold rule protects the customer when it fails.
+
+**Evidence, commit, and next step:** `src/agents/`, `src/engine/`, `reports/frictional/audit-6-2026-12-20/`, and this
+entry. Next: Phase D, Step 18, the Policy Interpreter, Scenario Generator, Attacker and Test Builder.
