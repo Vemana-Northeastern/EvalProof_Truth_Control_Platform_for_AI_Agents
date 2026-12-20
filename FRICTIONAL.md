@@ -710,3 +710,67 @@ behind; I reviewed them before committing.
 
 **Evidence, commit, and next step:** `PREDICTIONS.md`, `reports/frictional/audit-1-2026-12-20/`, and this entry. This
 completes Phase B. Next: Phase C, Step 11, claim extraction, with tests written first.
+
+## 2026-12-20: Checking the predictions before any run (Phase B, Step 10b)
+
+**Date:** 2026-12-20
+
+**What I tried and expected:** Before building anything that tests the predictions, I wanted to know whether they could
+undermine the project later: whether the data they depend on exists, and whether the planned number of cases is large
+enough for each one to pass or fail on the evidence. I expected the predictions to hold up as written, perhaps with a
+few case counts to add.
+
+**What happened / what I found difficult or checked:**
+- I cloned τ²-bench at the pinned commit and wrote a script that counts what it contains instead of reading it by
+  hand. The policy–code mismatch behind P1 is real in recorded use. In the published conversations, models changed an
+  order's address or payment after changing its items, and the system allowed almost all of those changes. No order
+  in the pinned database starts in that status, so the harness must create one first. That answers the doubt I had
+  written into P1.
+- The real risk was P2, my main falsification condition. With too few cases, both intervals are wide and overlap, and
+  P2 would have made me withdraw the claim because of thin data rather than because the claim is wrong. P3 had the
+  same problem: below a certain number of clean replies, its upper-bound half fails on sample size alone. P4 means
+  nothing with only a handful of false alarms. A second script now computes, from a committed config, whether each
+  planned count is enough.
+- One calculation surprised me. The smallest sample that keeps the upper bound under the limit is not the first one
+  that works: a slightly larger sample can fail again, because the allowed count of false alarms steps up by one. The
+  script now returns the point after which every larger sample passes, and a test covers this.
+- A data science problem I had missed: the published results run each task 4 times per model. My data plan split
+  cases by conversation, which would put near-copies of one task in both the development and held-out sets. That is
+  leakage, and it would have made the results look better than they are.
+- Natural hidden failures (EP-6) turned out to be rare. A rough wording search produced candidates, and a hand check
+  of three found that none was real. So the EP-6 test set will mostly be constructed, and I now say so in P5.
+- The number-provenance check found two bugs in itself while checking the new document. It read "EP-1 false alarms"
+  as the number 1, and it did not recognise a version number in a metadata table. Both are fixed, with tests.
+- I first gave a wrong total for the published conversations when I added the files up by hand. The script's count
+  is the one in the record. That is why the numbers now come from scripts, not from my own arithmetic.
+
+**What I did next:**
+- `scripts/inspect_tau2_results.py` checks that the clone is at the pinned commit, counts the data, and writes
+  `reports/sanity/tau2_results.json`.
+- `scripts/stats/sample_size.py` and `scripts/plan_sample_size.py` read `scripts/config/sample_size.toml` and write
+  `reports/sanity/sample_size.json`. Both scripts have tests.
+- `docs/PREDICTION_CHECKS.md` records the results, the planned and backup case counts, and the backup rules. Every
+  number in it carries a footnote to the records, and the ethics gate now checks that document.
+- `PREDICTIONS.md` has a dated "Revision before the run" note under eight predictions. No threshold or confidence was
+  changed, and the original text is unchanged.
+- `docs/DATA_PLAN.md` version 0.4: split by task, the preparation and exploration steps for recorded conversations,
+  task-level intervals, and fixed case counts.
+- The audit was run again. It still reads all nine predictions with numeric confidences, and the report is saved in
+  `reports/frictional/audit-2-2026-12-20/`.
+
+**What Claude or another person contributed:** I asked for this check before moving on. I also asked that the
+predictions not be overconfident and that they have a proper threshold with a backup. Claude wrote the scripts and
+tests, ran the counts, and drafted the revisions. I kept every confidence where it was, including P1. The evidence for
+the gap is strong, but the harness that tests it is not built yet.
+
+**What I understand now / still do not understand:**
+- A falsification condition needs enough data to be fair in both directions. Too few cases would make the claim
+  impossible to support. Changing the thresholds afterwards would make it impossible to refute. Fixing the counts and
+  backup rules now, before any run, avoids both.
+- The backup floor is a commitment, not an escape. Below it, the prediction is recorded as not tested, never as held.
+- I do not yet know how many natural hidden failures exist in the recorded conversations. The hand check was too small
+  to say.
+
+**Evidence, commit, and next step:** `docs/PREDICTION_CHECKS.md`, `reports/sanity/`, the two scripts and their tests,
+`PREDICTIONS.md`, `docs/DATA_PLAN.md`, `reports/frictional/audit-2-2026-12-20/`, and this entry. Next: Phase C, Step 11,
+claim extraction, with tests written first.
