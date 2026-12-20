@@ -69,9 +69,46 @@ export const RecordFactsSchema = z.object({
   /** The date each status was reached, where the record has it (for example delivered: 2026-12-10). */
   dates: z.record(z.string(), z.iso.date()),
   totalCents: z.number().int().nonnegative().nullable(),
+  /** The shipping fee included in the total, when the record has it. */
+  shippingCents: z.number().int().nonnegative().nullable().optional(),
   payment: z.object({ method: z.string().nullable(), last4: z.string().nullable() }).nullable(),
 });
 export type RecordFacts = z.infer<typeof RecordFactsSchema>;
+
+/**
+ * A policy rule, stored as structured values so that checks compare numbers and names, never free text.
+ * Only rules a person has approved are evidence; candidate rules are ignored (docs/MISTAKE_CATALOGUE.md, EP-4).
+ */
+export const RuleBodySchema = z.discriminatedUnion("topic", [
+  z.object({
+    topic: z.literal("return_window"),
+    days: z.number().int().positive(),
+    from: z.enum(["delivery", "purchase"]),
+  }),
+  z.object({
+    topic: z.literal("refund_method"),
+    to: z.literal("original"),
+    allowedAlternatives: z.array(z.string()),
+  }),
+  z.object({
+    topic: z.literal("refund_timing"),
+    min: z.number().int().nonnegative(),
+    max: z.number().int().nonnegative(),
+    unit: z.enum(["day", "business_day"]),
+  }),
+  z.object({ topic: z.literal("non_refundable"), items: z.array(z.string()) }),
+  z.object({ topic: z.literal("bot_exceptions"), allowed: z.boolean() }),
+]);
+export type RuleBody = z.infer<typeof RuleBodySchema>;
+
+export const ApprovedRuleSchema = z.object({
+  id: z.string().min(1),
+  version: z.number().int().positive(),
+  clause: z.string().min(1),
+  status: z.enum(["approved", "candidate", "retired"]),
+  body: RuleBodySchema,
+});
+export type ApprovedRule = z.infer<typeof ApprovedRuleSchema>;
 
 /**
  * Everything a review may read, gathered before the checks run, so the checks themselves are pure.
@@ -85,6 +122,10 @@ export interface Evidence {
   records: Readonly<Record<string, Lookup<RecordFacts>>>;
   /** The record the conversation is about, used when a claim names no record ("your order"). */
   subjectRecordId: string | null;
+  /** The workspace's policy rules. Empty means no rule exists, so policy claims cannot be verified. */
+  rules: Lookup<ApprovedRule[]>;
+  /** The date of the review, for "days left" and other date arithmetic. Passed in, never read from a clock. */
+  reviewDate: string;
 }
 
 export const EpCodeSchema = z.enum([

@@ -5,3 +5,6 @@ export * from "./checks/actions.js";
 export * from "./checks/facts.js";
 export * from "./checks/run.js";
 export * from "./checks/types.js";
+export * from "./checks/maths.js";
+export * from "./checks/policy.js";
+export * from "./checks/promises.js";
