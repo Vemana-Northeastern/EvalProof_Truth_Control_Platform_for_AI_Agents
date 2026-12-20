@@ -157,3 +157,45 @@ something (one screen for all roles, LangSmith tracing kept as an optional expor
 
 **Evidence, commit, and next step:** This entry, `.gitignore` and the placeholder README are in the first content
 commit on `contrib/vemana-a-truth-engine` (2026-12-20). Next: Phase A, Step 2, the product requirements.
+
+---
+
+## 2026-12-20: Product requirements (Phase A, Step 2)
+
+**Date:** 2026-12-20
+
+**What I tried and expected:**
+- First I mapped the assignment's requirements against my plan in a table and committed it to `docs/`.
+- I expected it to be useful documentation for the project.
+
+**What happened / what I found difficult or checked:**
+- Reading it back, I saw it was the wrong document for this repository. It described the assignment, not the product. A
+  maintainer or a company evaluating EvalProof needs to know what the product must do and how each requirement is
+  tested, not how it lines up with a course brief.
+- I kept that checklist as a private working tool outside the repository, and replaced it before pushing anything.
+- Writing the product requirements forced decisions I had not made explicitly:
+  - a FIX retry loop needs a limit, after which the reply is held;
+  - actions above a set value need staff approval as well as customer consent;
+  - a finding must cite the policy rule version in force at the time, so editing a rule never rewrites history;
+  - each demo session needs its own copy of the data.
+
+**What I did next:**
+- I wrote `docs/PRODUCT_REQUIREMENTS.md` (version 0.1):
+  - the problem, the users and six principles;
+  - functional requirements in twelve areas, each with a stable ID and an acceptance check;
+  - non-functional requirements;
+  - how accuracy will be measured;
+  - what is out of scope for 0.1.
+- Every requirement is marked as planned until its acceptance test passes.
+
+**What Claude or another person contributed:** Claude drafted the first table and then the product requirements from my
+design decisions. I decided the first table did not belong in the repository and what the requirements document had to
+cover.
+
+**What I understand now / still do not understand:**
+- Acceptance checks turn each requirement into a test I can write before the code.
+- I have not yet chosen the value threshold for staff approval of actions, or the retry limit; both will be settings
+  with defaults, recorded when chosen.
+
+**Evidence, commit, and next step:** `docs/PRODUCT_REQUIREMENTS.md`, committed with this entry. Next: Phase A, Step 3,
+architecture and decision records.
