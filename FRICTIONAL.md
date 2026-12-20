@@ -390,7 +390,7 @@ that results per source are reported separately, and that nothing is imported be
 I expected the retail domain, the largest one, to be the most complete.
 
 **What happened / what I found difficult or checked:**
-- I read all four τ²-bench domains field by field at the pinned commit:
+- I read all four τ²-bench domains field by field at the pinned commit; what each one holds is below.
   - **Retail** is large and realistic, with customers, product variants, orders, tracking and payment history. But it
     has **no dates** at all, and its policy has no returns window or shipping-fee rule. Several checks I had planned
     (days left to return, delivery promises, non-refundable shipping) would have had nothing to check against.
@@ -660,3 +660,53 @@ NOT RUN never counts as a pass.
 
 **Evidence, commit, and next step:** `RUN_LOG.md`, `reports/ethics_gate/gate-20261220T161931Z.json`, and the commits for
 the gate. Next: Phase B, Step 10, predictions committed before the checker is built.
+
+---
+
+## 2026-12-20: Predictions before building, and the first audit run (Phase B, Step 10)
+
+**Date:** 2026-12-20
+
+**What I tried and expected:** I wanted my predictions on record before any checking code, baseline or benchmark
+exists, so the results cannot shape what I claim to have expected. I also ran the instructor's Frictional audit for the
+first time, early, to see what someone else could not yet verify. I expected the audit to list missing documents, not
+problems with ones I had written.
+
+**What happened / what I found difficult or checked:**
+- Writing predictions forced me to make the main claim falsifiable. Prediction P2 states the result that would make me
+  withdraw it: if a model judge given the same records and action log matches EvalProof's recall on invented actions
+  and hidden failures, with overlapping intervals at equal budget, record-grounded checking adds nothing for those
+  mistake types.
+- Some predictions are deliberately uncomfortable:
+  - P8, on real-model conversations, is close to a coin flip (50%), because EvalProof checks statements and
+    permissions, not whether the task succeeded.
+  - P7 expects outside datasets to look at least 10 points worse.
+- I checked the audit tool's source for how it reads predictions (the field labels, a numeric confidence, and
+  "Prediction held: yes / partly / no" after the run). The first audit confirmed it reads all 9 predictions, each with
+  a numeric confidence, and 0 after-run notes, which is correct before any run.
+- The audit also found a real problem in this log. One entry's friction field read as blank, because a bullet ending in
+  "at the pinned commit:" was parsed as a new labelled field. I reworded the line. The lesson is that a colon at the end
+  of a bullet can change how a parser reads the whole entry.
+- Its other next steps: add a LICENSE, and give the README Install and Usage sections. The README sections now list only
+  the commands that work today, each marked with whether it needs a model or internet. The licence choice is waiting
+  for my decision.
+
+**What I did next:**
+- `PREDICTIONS.md` with 9 predictions (P1–P9), each with the date, question, expected result, confidence and reason,
+  and an empty after-run section. The confidences are marked as my judgment.
+- `README.md` updated with an honest status, Install and Usage.
+- The first audit report saved as evidence in `reports/frictional/audit-1-2026-12-20/`.
+- The misparsed log line fixed.
+
+**What Claude or another person contributed:** Claude drafted the predictions from the design documents and ran the
+audit. The predictions, and especially the confidence values and the withdrawal condition in P2, are mine to stand
+behind; I reviewed them before committing.
+
+**What I understand now / still do not understand:**
+- A prediction is only useful if it can turn out wrong. Each one here names a number or a direction that the runs can
+  contradict.
+- The calibration of my confidences can only be judged once the after-run sections are filled in, and nine predictions
+  are too few to say much about calibration.
+
+**Evidence, commit, and next step:** `PREDICTIONS.md`, `reports/frictional/audit-1-2026-12-20/`, and this entry. This
+completes Phase B. Next: Phase C, Step 11, claim extraction, with tests written first.
