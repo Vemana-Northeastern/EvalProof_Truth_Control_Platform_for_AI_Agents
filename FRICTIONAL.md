@@ -67,8 +67,6 @@ on 20 December. No commit on this date. Next: decide what the application actual
   - a live demo that runs the real engine rather than a simplified copy;
   - a guided first-run tour, documentation, a changelog, accessibility and a phone layout;
   - lockfiles and a clean-machine run, so someone else can install it.
-- From my own earlier multi-agent work, I kept the router-then-tool agent pattern. I also wrote down what to avoid:
-  errors swallowed silently, no unit tests, API keys in configuration.
 - I also decided against Streamlit and FastAPI. I want a production-style React front end and a structured TypeScript
   back end.
 - I checked a question about data. The public τ²-bench retail data is a fixed snapshot. A live demo needs data that
