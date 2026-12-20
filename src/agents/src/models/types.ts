@@ -1,12 +1,20 @@
 import type { z } from "zod";
 
 /**
- * The language tasks a model may help with in the review graph (ADR 0002). None of them decides a verdict:
- * - `claim_rewrite`: restate a sentence the rule-based extractor could not read, so the rules can extract claims
- *   from it; the rewrite may not add any id, amount, date or contact detail the sentence did not contain;
- * - `correction`: phrase the correction note sent back to the chatbot; the facts in the note come from findings.
+ * The language tasks agents give to a model (ADR 0002, per-agent plan of 2026-12-20). None of them decides a
+ * verdict: each output is checked by code, and the engine decides from records and approved rules.
  */
-export type ModelTask = "claim_rewrite" | "correction";
+export type ModelTask =
+  | "coordinate"
+  | "extract_claims"
+  | "plan_evidence"
+  | "map_fact"
+  | "calc_intent"
+  | "map_policy"
+  | "read_action"
+  | "find_personal_data"
+  | "correction"
+  | "ticket_summary";
 
 export interface ModelRequest<T> {
   task: ModelTask;
@@ -31,7 +39,7 @@ export type ModelResult<T> =
     };
 
 export interface ModelClient {
-  /** A label for traces and receipts, such as "ollama:qwen3:4b" or "recorded". */
+  /** A label for traces and receipts, such as "claude-cli" or "recorded". */
   readonly name: string;
   complete<T>(request: ModelRequest<T>): Promise<ModelResult<T>>;
 }

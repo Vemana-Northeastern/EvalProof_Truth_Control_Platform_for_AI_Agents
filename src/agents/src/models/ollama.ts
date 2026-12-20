@@ -35,7 +35,7 @@ export class OllamaClient implements ModelClient {
 
   async complete<T>(request: ModelRequest<T>): Promise<ModelResult<T>> {
     const assignment = MODEL_ASSIGNMENTS[request.task];
-    const model = this.models?.[request.task] ?? assignment.model;
+    const model = this.models?.[request.task] ?? assignment.ollama;
     const label = `ollama:${model}`;
     const started = Date.now();
     const elapsed = (): number => Date.now() - started;

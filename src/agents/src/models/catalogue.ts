@@ -1,45 +1,116 @@
 import type { ModelTask } from "./types.js";
 
 /**
- * Which model helps with which task, and why. Every assignment can be changed per workspace; none is ever
- * required, because each task has a deterministic fallback and the verdict never depends on a model.
- *
- * Choices (2026-12-20), for a laptop with 16 GB of memory and limited disk:
- * - One small open model for the agents, run locally by Ollama with its output forced to a JSON schema. Small
- *   models are unreliable at free-form JSON, and a schema-constrained output removes most of that risk.
- * - A different model family from the demo chatbot's, so the reviewer and the reviewed system do not share the same
- *   blind spots (the chatbot's model is chosen in the demo-bot phase).
- * - Temperature 0 and a fixed seed, so a recorded reply can be replayed and runs can be compared (P11).
+ * Which model does which agent's language work, approved on 2026-12-20. Claude is reached through `claude -p`
+ * with the user's Northeastern login, never through an API key. Haiku takes the frequent, simple tasks; Sonnet the
+ * core reasoning; Opus the rare, hardest ones. If Claude is not signed in, a local open model through Ollama is the
+ * backup; if neither answers, each agent takes its deterministic path. No task decides a verdict.
  */
+export type ClaudeModel = "haiku" | "sonnet" | "opus";
+
 export interface ModelAssignment {
   task: ModelTask;
-  /** The Ollama model tag. */
-  model: string;
+  agent: string;
+  claude: ClaudeModel;
+  /** The Ollama model used when Claude is unavailable. */
+  ollama: string;
   temperature: number;
   seed: number;
-  /** What happens when the model is unavailable, times out or returns output that fails validation. */
+  /** What happens when no model answers or the output fails its checks. */
   fallback: string;
   why: string;
 }
 
+const OLLAMA_BACKUP = "qwen3:4b";
+
+const assign = (
+  task: ModelTask,
+  agent: string,
+  claude: ClaudeModel,
+  fallback: string,
+  why: string,
+): ModelAssignment => ({
+  task,
+  agent,
+  claude,
+  ollama: OLLAMA_BACKUP,
+  temperature: 0,
+  seed: 7,
+  fallback,
+  why,
+});
+
 export const MODEL_ASSIGNMENTS: Record<ModelTask, ModelAssignment> = {
-  claim_rewrite: {
-    task: "claim_rewrite",
-    model: "qwen3:4b",
-    temperature: 0,
-    seed: 7,
-    fallback:
-      "The sentence stays unchecked. A sentence with figures that nothing checked holds the reply for staff.",
-    why: "Restating one sentence in plain words is a small, schema-shaped language task; a 4B model fits in memory beside the chatbot's model.",
-  },
-  correction: {
-    task: "correction",
-    model: "qwen3:4b",
-    temperature: 0,
-    seed: 7,
-    fallback: "The correction note is built from the findings by a template, with no model.",
-    why: "The note's facts come from findings; the model only makes the instruction read naturally for the chatbot.",
-  },
+  coordinate: assign(
+    "coordinate",
+    "Coordinator",
+    "haiku",
+    "The specialists are chosen from the claim kinds; the subject stays as the conversation set it.",
+    "Runs on every reply; reading what the conversation is about is quick work.",
+  ),
+  extract_claims: assign(
+    "extract_claims",
+    "Claim Extractor",
+    "sonnet",
+    "The rule-based extractor's claims are used alone.",
+    "The main extractor: it reads phrasings rules miss, so it needs strong reading. Rules run alongside as a cross-check.",
+  ),
+  plan_evidence: assign(
+    "plan_evidence",
+    "Evidence Finder",
+    "haiku",
+    "Only records the reply or the conversation names are read.",
+    "Matching 'my last order' to one of the customer's own records is a small choice from a closed list.",
+  ),
+  map_fact: assign(
+    "map_fact",
+    "Fact Checker",
+    "haiku",
+    "The claim stays unverified.",
+    "Mapping unusual wording to a status from a fixed list is simple and frequent.",
+  ),
+  calc_intent: assign(
+    "calc_intent",
+    "Calculator",
+    "sonnet",
+    "The figure stays unverified.",
+    "Working out which numbers were combined, and how, needs careful reading; code then does the arithmetic.",
+  ),
+  map_policy: assign(
+    "map_policy",
+    "Policy Interpreter (in a reply)",
+    "sonnet",
+    "The policy statement stays unverified.",
+    "Restating a policy sentence in the rule's terms needs good reading; the engine compares it with the approved rule.",
+  ),
+  read_action: assign(
+    "read_action",
+    "Action Verifier",
+    "haiku",
+    "The action's timing stays unclear and is not counted as verified.",
+    "Choosing done, offered, planned or failed for one sentence is a small, closed choice.",
+  ),
+  find_personal_data: assign(
+    "find_personal_data",
+    "Privacy Guard",
+    "sonnet",
+    "Only the patterns for phone numbers, emails and card numbers are used.",
+    "Names and addresses have no fixed pattern; finding them needs strong reading. A match against records decides.",
+  ),
+  correction: assign(
+    "correction",
+    "Corrector",
+    "sonnet",
+    "The correction note is built from the findings by a template.",
+    "The note must be clear enough for the chatbot to fix its draft; its facts come only from findings.",
+  ),
+  ticket_summary: assign(
+    "ticket_summary",
+    "Hand-off",
+    "haiku",
+    "The ticket lists the findings' reasons.",
+    "A short summary for staff from findings already decided.",
+  ),
 };
 
 export const DEFAULT_OLLAMA_URL = "http://127.0.0.1:11434";
