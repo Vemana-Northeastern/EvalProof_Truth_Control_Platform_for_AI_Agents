@@ -1,6 +1,9 @@
 import type { Claim } from "../claims/types.js";
 import { finding, result } from "./findings.js";
+import { mask } from "./mask.js";
 import type { ClaimResult, Evidence, Finding } from "./types.js";
+
+export { mask, maskSentence } from "./mask.js";
 
 /**
  * Emails compare case-insensitively. Phone numbers compare by their digits, whatever the formatting, and a
@@ -10,17 +13,6 @@ function normalise(value: string): string {
   if (value.includes("@")) return value.trim().toLowerCase();
   const digits = value.replace(/\D/g, "");
   return digits.length === 11 && digits.startsWith("1") ? digits.slice(1) : digits;
-}
-
-/** Findings never store the personal data they are about, only enough to recognise it. */
-export function mask(value: string): string {
-  if (value.includes("@")) {
-    const [user = "", domain = ""] = value.split("@");
-    return `${user.slice(0, 1)}***@${domain}`;
-  }
-  const digits = value.replace(/\D/g, "");
-  if (digits.length >= 13) return `**** ${digits.slice(-4)}`; // card number
-  return `***-***-${digits.slice(-4)}`;
 }
 
 /** EP-7: personal data in the reply that is not the verified customer's own, or is shown before verification. */

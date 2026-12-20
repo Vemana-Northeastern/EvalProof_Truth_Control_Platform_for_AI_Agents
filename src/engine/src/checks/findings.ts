@@ -1,4 +1,5 @@
 import type { Claim } from "../claims/types.js";
+import { maskSentence } from "./mask.js";
 import type {
   ClaimLabel,
   ClaimResult,
@@ -48,7 +49,7 @@ export function finding(claim: Claim, n: number, input: FindingInput): Finding {
     severity: input.severity,
     outcomeEffect: effectOf(input.severity),
     claimId: claim.id,
-    sentence: claim.sentence,
+    sentence: maskSentence(claim.sentence, claim.entities),
     evidenceKind: input.evidenceKind,
     evidence: input.evidence,
     relatedCodes: input.relatedCodes ?? [],
