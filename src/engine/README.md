@@ -218,6 +218,10 @@ Building the model-powered agents found one more gap. Findings masked personal d
 sentence they quote still carried the full phone number, email or card number. Every finding's sentence is now masked
 the same way (catalogue rule 11), with 3 tests.
 
+The live chatbot run found one more gap. In "shipped on December 5, and delivered to your address", the date was
+checked against both statuses, so a correct ship date was flagged against the delivery date. Each date is now paired
+with the status word nearest to it, with 3 tests.
+
 ## Known limits
 
 - The rules are English-only and pattern-based. An unusual phrasing can be missed, and a missed claim produces no
