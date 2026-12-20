@@ -1,0 +1,167 @@
+# EvalProof architecture
+
+**Status:** design, version 0.1 (2026-12-20). Nothing here is implemented yet. Each component is marked with the folder
+it will live in, and the build step that creates it is recorded in the working log.
+
+Related documents:
+- [FLOWS.md](FLOWS.md): what happens, step by step, for a reply, an action and a held case.
+- [DEPLOYMENT.md](DEPLOYMENT.md): how the same system runs on a laptop and on the live site.
+- [../decisions/](../decisions/): why each major choice was made, and what was rejected.
+
+## 1. The system in one paragraph
+
+A company's chatbot talks to its customers. EvalProof sits between the chatbot and the customer. Every reply and every
+action the chatbot attempts is sent to EvalProof first:
+- a team of agents splits the reply into claims and finds the evidence for each claim in the company's records and
+  approved policy rules;
+- deterministic code decides whether each claim holds;
+- the reply is sent, corrected, or held for a person.
+
+Every decision is stored as a receipt in a hash-chained ledger, and every step is traced. The chatbot is never part of
+EvalProof: it is the system under review.
+
+## 2. System context
+
+```mermaid
+flowchart LR
+    customer(["Customer"])
+    staff(["Support staff"])
+    dev(["Developer / admin"])
+
+    subgraph company["Company side"]
+        bot["Chatbot<br/>(separate system, any model)"]
+        data[("Company records<br/>orders · payments · accounts")]
+        policy["Policy document"]
+    end
+
+    subgraph evalproof["EvalProof"]
+        ep["Review platform"]
+    end
+
+    customer -- "messages" --> bot
+    bot -- "draft reply / action request" --> ep
+    ep -- "PASS · FIX note · HOLD" --> bot
+    ep -- "checked reply, confirmation card" --> customer
+    ep -. "read-only lookups" .-> data
+    policy -- "uploaded, turned into approved rules" --> ep
+    staff -- "tickets, take-over" --> ep
+    dev -- "connect bot, data, policy; run tests and release gate" --> ep
+```
+
+## 3. Containers
+
+```mermaid
+flowchart TB
+    subgraph browser["Browser"]
+        web["Web app (Next.js)<br/>src/web"]
+        webbot["Demo bot in browser (WebLLM)<br/>src/demo_bot"]
+    end
+
+    subgraph server["EvalProof server"]
+        api["API (NestJS)<br/>src/api"]
+        agents["Review graph (LangGraph.js)<br/>src/agents"]
+        engine["Decision engine EP-1…EP-10<br/>src/engine"]
+        ledger["Receipt ledger<br/>src/ledger"]
+        tracing["Trace store<br/>src/tracing"]
+        gateway["Action gateway<br/>src/api (actions module)"]
+    end
+
+    subgraph local["Local-only services"]
+        ollama["Ollama (open model)<br/>demo bot + model-assisted agents"]
+        claude["claude -p (Northeastern login)<br/>baseline and labelling runs only"]
+    end
+
+    db[("PostgreSQL<br/>workspaces · records · findings · tickets · receipts · traces")]
+    bus[("Redis<br/>live session channel")]
+    tools["SDK · CLI · MCP add-on · release-gate Action<br/>src/sdk · src/cli · src/mcp_guard"]
+
+    web <--> api
+    webbot -- "draft replies" --> api
+    api --> agents --> engine
+    agents --> tracing
+    engine --> ledger
+    api --> gateway
+    api <--> db
+    ledger --> db
+    tracing --> db
+    api <--> bus
+    bus -- "server-sent events" --> web
+    ollama -. "local runs" .- agents
+    ollama -. "local runs" .- webbot
+    tools --> api
+```
+
+| Container | Folder | Responsibility |
+|---|---|---|
+| Web app | `src/web` | Home page, tour, docs, Customer interface, Staff interface, Evidence results, ledger verifier |
+| Demo bot | `src/demo_bot` | The separate chatbot under review: tools for orders and policy, careful / sloppy / buggy variants, fault switches |
+| API | `src/api` | Auth, workspaces, data upload, policy studio, conversations, tickets, live channel, action gateway |
+| Review graph | `src/agents` | The fourteen agents, orchestrated as one LangGraph graph |
+| Decision engine | `src/engine` | Pure functions that compare claims with records and rules and emit findings EP-1…EP-10 |
+| Ledger | `src/ledger` | Hash-chained receipts and an independent verifier, also used in the browser |
+| Trace store | `src/tracing` | OpenTelemetry-format spans for every bot message and agent step |
+| Shared schemas | `src/shared` | Zod schemas and types shared by every container |
+| Developer tools | `src/sdk`, `src/cli`, `src/mcp_guard` | What a company installs to send replies and actions through EvalProof |
+| Evaluation | `scripts/` (Python) | Benchmark build, scoring, statistics, plausibility audit, ethics gate, number-provenance check |
+
+## 4. The review graph (multi-agent)
+
+```mermaid
+flowchart LR
+    in["Draft reply or<br/>action request"] --> coord["Coordinator"]
+    coord --> extract["Claim Extractor"]
+    extract --> finder["Evidence Finder<br/>(read-only lookups)"]
+    finder --> spec{{"Specialists"}}
+    spec --> calc["Calculator"]
+    spec --> pol["Policy Interpreter<br/>(approved rules only)"]
+    spec --> act["Action Verifier"]
+    spec --> cons["Consent Verifier"]
+    spec --> priv["Privacy Guard"]
+    calc & pol & act & cons & priv --> judge["Judge<br/>(deterministic engine)"]
+    judge -- "PASS" --> send["Send to customer"]
+    judge -- "FIX" --> corr["Corrector → note to bot"]
+    judge -- "HOLD" --> ticket["Ticket for staff"]
+    judge --> receipt["Receipt Writer → ledger"]
+```
+
+Agents outside the per-reply path:
+
+| Agent | When it runs |
+|---|---|
+| Incident Analyst | Groups repeated findings into incidents and states a likely cause, labelled as a judgment |
+| Attacker | Sends adversarial customer messages to the bot on demand |
+| Test Builder | Turns confirmed findings and staff cases into regression tests |
+| Scenario Generator | Builds customer questions from a workspace's tables and rules |
+| Report Writer | Writes summaries using only computed values from the database |
+
+**The rule that holds the design together:** models may help with language. They can propose claims, read policy
+text into candidate rules, and phrase a correction. Only the deterministic engine sets a claim's verdict, from records
+and approved rules. A model's output is never the evidence.
+
+## 5. Main data entities
+
+Defined in full in Phase B (database schema):
+- Workspace, Member, Role
+- Dataset, Record
+- PolicyDocument, PolicyRule (versioned, approved-by)
+- Bot, BotVersion
+- Conversation, Message
+- Review, Claim, Finding (EP code, evidence kind, record reference, rule version)
+- ActionRequest, Consent (bound to a hash of the exact action details, expiry), ActionResult
+- Ticket
+- Incident
+- Case (prediction, falsifier, result)
+- Receipt (previous hash, hash)
+- TraceSpan
+- RunLogEntry
+
+## 6. Quality attributes and how the architecture serves them
+
+| Attribute | Mechanism |
+|---|---|
+| Verdicts can be believed | Deterministic engine; evidence references on every finding; benchmark with database ground truth |
+| History cannot be quietly changed | Hash-chained receipts; independent verifier |
+| No data is not an error | Lookups return `found` / `empty` / `error`, carried through engine, API and UI |
+| Runs without a model or an API key | Engine is pure code; recorded model replies in tests; open models locally and in the browser |
+| Transparent model use | Every model call traced with its full input and output |
+| Privacy | Read-only data access; Privacy Guard; no private data in the repository; ethics gate |
