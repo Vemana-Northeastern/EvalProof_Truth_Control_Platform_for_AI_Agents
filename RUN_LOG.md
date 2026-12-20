@@ -71,3 +71,24 @@ stored.
 - **Summary:** outcome FIX (EP-2 wrong delivery date); 4 calls: coordinate Haiku 2886 ms, extract_claims Sonnet 1965 ms, find_personal_data Sonnet 1869 ms, correction Sonnet 2802 ms; correction phrased by the model and passed the numbers check; replies saved for replay
 - **Full output:** `reports/agents/claude-smoke.json`
 
+## 2026-12-20 21:41:07 UTC: ethics gate
+
+- **Status:** FAIL
+- **Commit:** 7047e90+dirty
+- **Started / finished (UTC):** 2026-12-20T21:41:07Z / 2026-12-20T21:41:07Z
+- **Summary:** 7 passed, 2 failed, 1 not run
+
+## 2026-12-20 21:41:15 UTC: ethics gate
+
+- **Status:** FAIL
+- **Commit:** 7047e90+dirty
+- **Started / finished (UTC):** 2026-12-20T21:41:15Z / 2026-12-20T21:41:15Z
+- **Summary:** 7 passed, 2 failed, 1 not run
+
+## 2026-12-20 21:42:22 UTC: ethics gate
+
+- **Status:** PASS
+- **Commit:** 7047e90+dirty
+- **Started / finished (UTC):** 2026-12-20T21:42:22Z / 2026-12-20T21:42:23Z
+- **Summary:** 9 passed, 0 failed, 1 not run
+

@@ -1201,3 +1201,65 @@ found the two gaps, chose the default settings and the model for my review, and 
 
 **Evidence, commit, and next step:** `src/agents/`, `src/engine/`, `reports/frictional/audit-6-2026-12-20/`, and this
 entry. Next: Phase D, Step 18, the Policy Interpreter, Scenario Generator, Attacker and Test Builder.
+
+## 2026-12-20: Real models for the agents (Phase D, Step 17b)
+
+**Date:** 2026-12-20
+
+**What I tried and expected:** After Step 17, I challenged the idea that the agents could run without a model.
+LangGraph agents should do their work with a real model, and I proposed a Claude API key in `.env` for the agents and
+a cheap paid model for the chatbot. Claude then quoted the course brief to me: no API key anywhere, including `.env`;
+code must never read `ANTHROPIC_API_KEY`; the instructor runs the project with no key. I accepted that and chose
+Claude through `claude -p` with my Northeastern login instead. For the chatbot I chose a small open model through
+Ollama, on my laptop for the instructor's run and on a server I host for about 10 days for the public demo. I decided not
+to ask the instructor about hosting it: its endpoint has no token, only limits. I approved a per-agent model plan:
+Haiku for frequent simple work, Sonnet for core reasoning, Opus for turning policy documents into rules. The Judge's
+verdict stays code.
+
+**What happened / what I found difficult or checked:**
+- `claude -p` turned out to fit well: it accepts a model, a system prompt and a JSON schema, and returns the
+  structured answer in its own field. The first single call took 2.1 seconds. Tools, saved sessions and extra
+  connectors are switched off. The code never passes a variable ending in `API_KEY` to the process, so it always uses
+  the signed-in account, as the brief requires.
+- Every model answer is checked by code before it is used. A quote must be the bot's exact words; a restatement may
+  not change a figure; a calculation may use only amounts in the sentence or the record, and code does the
+  arithmetic; a record must be one of the customer's own; personal data counts only if the records say whose it is;
+  a correction or ticket summary may contain only numbers already in the findings.
+- I followed the brief's advice to run a few real calls and read them first. One full review with real Claude
+  (4 calls, about 10 seconds) caught the wrong delivery date as EP-2, and Sonnet's correction note was accurate.
+  Reading the replies showed Haiku writing the order as "1042" instead of "#1042". The check rejected it, which was
+  safe but wrong, so ids are now matched with or without "#".
+- Building the Privacy Guard exposed a bug from Step 14 that its tests had missed. Findings masked a phone number in
+  their evidence but quoted the full sentence containing it. I wrote failing tests first, then masked every finding's
+  sentence. The new guard had the same flaw at first (an address finding still showed the person's name), which a
+  test caught.
+- The ethics gate failed after I committed the recorded replies. The secret scanner read the field `"key"` (a
+  24-character hash of the prompt, used to look a reply up) as an API key. It is not a credential, but the format
+  should not look like one, so the field is now `requestHash`. The one old local commit is covered by a reviewed entry
+  in `.gitleaksignore` with its reason, and the gate passes again.
+- Honest note on order: as in Step 17, the agents' code came before most of its tests; the engine fix was test-first.
+- Defaults I approved after they were explained: staff approval above $200, 3 drafts per turn and 10-minute
+  confirmation cards.
+
+**What I did next:**
+- `src/agents`: the `claude -p` client, the per-agent model plan, the Ollama backup and a fallback chain; every agent's
+  model step with its guard; 85 tests with no model, plus 1 live test that runs only with `EVALPROOF_LIVE=1`.
+- `src/engine`: every finding's sentence is masked (3 new tests; 169 in all).
+- The real run: `reports/agents/claude-smoke.json` and `src/agents/fixtures/recorded/claude-smoke.json`, logged in
+  `RUN_LOG.md`.
+- ADR 0006 amendment; deployment, architecture and catalogue (version 0.6) updates; agents and main READMEs.
+- The audit, rerun after this step: `reports/frictional/audit-7-2026-12-20/`, kept exactly as the tool wrote it.
+
+**What Claude or another person contributed:** I made the model decisions: real models for the agents, `claude -p`,
+Ollama for the chatbot, hosting Ollama, and approving the per-agent plan and the defaults. Claude found the brief's rule,
+proposed the plan and the guards, wrote the client, the agents and the tests, ran and read the real calls, found the
+masking bug, and drafted the documentation for my review.
+
+**What I understand now / still do not understand:**
+- Using a model in an agent and letting a model decide are different things. The agents now use Claude for real work,
+  but every answer passes a check written in code, and the verdict is code.
+- One real review is not evidence of quality. How often each agent's model answer passes its check, and how much it
+  helps, is measured in the validation phase.
+
+**Evidence, commit, and next step:** `src/agents/`, `src/engine/`, `reports/agents/`, `RUN_LOG.md`, ADR 0006, and this
+entry. Next: Phase D, Step 18: the Policy Interpreter (Opus), Scenario Generator, Attacker and Test Builder.
