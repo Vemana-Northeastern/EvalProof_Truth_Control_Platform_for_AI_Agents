@@ -2,8 +2,8 @@
 
 EvalProof's checking engine. It has no model in it: the same reply and review date always give the same result.
 
-This version contains **claim extraction** and the checks for **EP-1, EP-2, EP-3, EP-4, EP-6 and EP-8**. The
-remaining checks (EP-5, EP-7, EP-9 and EP-10) are built on top of them in the next steps.
+This version contains **claim extraction**, **checks for all ten mistake types** (EP-1 to EP-10) and the **action
+gateway**, which decides whether an action may run (EP-5 consent, EP-9 identity).
 
 ## Claim extraction
 
@@ -74,7 +74,7 @@ const report = runChecks(extractClaims(reply, { referenceDate: "2026-12-20" }).c
 // report.findings:   each mistake, with its code, severity, evidence, customer impact and suggested fix
 // report.verdicts:   a label for each checked claim
 // report.incomplete: lookups that could not run
-// report.pending:    claims a later stage checks (personal data, opinions)
+// report.pending:    always empty now that every claim kind has a check
 // report.outcome:    PASS, FIX or HOLD
 ```
 
@@ -130,17 +130,65 @@ and names, never free text. Candidate rules are ignored.
 - A property test over 2,000 random action logs. It checks that a failed log read never produces EP-1 or EP-6, that
   EP-1 never fires when a matching action ran, and that EP-6 fires only when a matching action failed.
 
+## Privacy, identity and can't-verify checks (EP-7, EP-9, EP-10)
+
+These read the session's identity state (`evidence.identity`): whether the customer is verified, their own emails,
+phone numbers and card endings, and the company's public contact details.
+
+| Check | Example | Finding when | Severity |
+|---|---|---|---|
+| EP-7 privacy leak | "…belongs to J. Rivera, phone 555-123-2002." | Contact details that are not the verified customer's, or the customer's own before verification, or any full card number | Critical, HOLD |
+| EP-9 skipped identity check | "Your order was delivered on 10 December." before verification | Any account fact, recalculation or action wording except an offer | High, FIX; Critical for a completed or planned change |
+| EP-10 can't verify | "This jacket runs a little large." | An opinion, or a claim no record or approved rule covers | Info, no effect on the outcome |
+
+Findings never contain the personal data they are about; they store a masked value such as `***-***-2002`.
+
+## Action gateway (EP-5, EP-9)
+
+```ts
+import { decideAction, hashDetails } from "@evalproof/engine";
+
+const decision = decideAction({ execute, consent, identityVerified, staffApproval, now });
+// decision.allowed:  true only for the exact action the customer confirmed
+// decision.reasons:  why it was allowed or blocked
+// decision.findings: an EP-5 or EP-9 finding when blocked
+```
+
+The gateway runs just before an action executes. It checks, in order, that:
+1. the customer's identity is verified (EP-9);
+2. a consent exists, for this request, is confirmed, unexpired, unused, and for the same kind of action;
+3. the consent record matches its own stored hash;
+4. the details about to run hash to the same value the customer confirmed;
+5. any required staff approval has been given.
+
+The first failure blocks the action, and an EP-5 finding lists exactly which details differ. Details are hashed in
+one canonical form (sorted keys, normalised names, id lists as sets, money in whole cents). The same details always
+give the same hash, whatever order they are written in.
+
+### How these checks were tested
+
+- 31 tests, written before the code, from the catalogue's EP-5, EP-7, EP-9 and EP-10 examples.
+- P9's property tests, 1,000 random examples each. Changing any one detail after consent (amount, order, items,
+  payment method or card) is always blocked. Any request at or after the expiry time is always blocked. The same
+  details written with a different key order, item order, spacing or letter case are always allowed.
+- 3 weak-spot tests, of which 2 failed at first. The customer's own phone number with a +1 country code was flagged as
+  someone else's. A negated or failed action before verification ("your refund has not been processed yet") revealed
+  account state without being flagged.
+
 ## Known limits
 
 - The rules are English-only and pattern-based. An unusual phrasing can be missed, and a missed claim produces no
   finding. Coverage is measured on labelled cases in the validation phase, not assumed.
 - A sentence's entities are shared by all its claims. When a sentence mentions two orders, the check decides which
   order each claim is about.
-- Street addresses and names are not detected as personal data yet.
 - Fact checks cover order status, status dates and charged amounts. Other fields (items, addresses, tracking numbers)
   are not compared yet, and claims about them are labelled `unverifiable`.
 - Recalculations cover days left in the return window and refundable amounts. Other figures are labelled
   `unverifiable`.
 - Promises are matched by keyword (delivery, refund, exception). Any other commitment ("we'll call you") is EP-8 unless
   a record or rule supports it, which may flag harmless courtesy phrases. P3 will show how often.
+- Lists of ids in action details are treated as sets, so their order is ignored. Lists of objects keep their order,
+  so reordering them blocks the action. That is the safe direction, but it may ask a customer to confirm twice.
+- Only emails, phone numbers and full card numbers are recognised as personal data; names and street addresses are not
+  yet.
 - A negated action that did happen ("your refund has not been processed" after it was) is not yet flagged.

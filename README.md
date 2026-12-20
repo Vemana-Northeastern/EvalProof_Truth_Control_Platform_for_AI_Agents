@@ -2,8 +2,9 @@
 
 **Status: in development.** The repository was created on 2026-12-20. The foundations exist (shared schemas, the
 database schema, the ethics gate and their tests), and the first stages of the checking engine are built and
-tested (`src/engine`): claim extraction and the checks for EP-1, EP-2, EP-3, EP-4, EP-6 and EP-8. The other checks,
-the agents, the demo chatbot and the website do not exist yet, so
+tested (`src/engine`): claim extraction, checks for all ten mistake types (EP-1 to EP-10), and the action gateway
+that blocks any action the customer did not confirm exactly. The agents, the demo chatbot and the website do not exist
+yet, so
 this README makes no claims about what the system does. The full README (what it is, how to run
 it, how it was validated, and why each decision was made) will replace this file once those parts exist.
 
@@ -28,7 +29,7 @@ docker compose up -d                        # local Postgres (port 5433) and Red
 |---|---|---|---|
 | `npx pnpm@9.15.9 verify` | Formatting, lint, type checks and TypeScript unit tests | No | No |
 | `npx pnpm@9.15.9 --filter @evalproof/db test:db` | Applies migrations and runs database integration tests | No | No (needs Docker) |
-| `npx pnpm@9.15.9 --filter @evalproof/engine test` | Claim extraction and record check tests, including property tests | No | No |
+| `npx pnpm@9.15.9 --filter @evalproof/engine test` | Claim extraction, the ten checks and the action gateway, including property tests | No | No |
 | `uv run pytest` | Python tests (statistics, run log, number check, ethics gate) | No | No |
 | `uv run python -m scripts.gates.ethics_gate` | Privacy and honesty gate; appends to `RUN_LOG.md` | No | No |
 | `uv run python -m scripts.plan_sample_size` | Checks that each planned case count can test its prediction; writes `reports/sanity/sample_size.json` | No | No |

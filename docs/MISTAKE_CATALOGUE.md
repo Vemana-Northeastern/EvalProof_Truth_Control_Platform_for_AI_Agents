@@ -2,9 +2,10 @@
 
 | | |
 |---|---|
-| **Version** | 0.3 |
+| **Version** | 0.4 |
 | **Date** | 2026-12-20 |
-| **Status** | Specification. The EP-1, EP-2, EP-3, EP-4, EP-6 and EP-8 checks are built and tested against it; EP-5, EP-7, EP-9 and EP-10 are not built yet. |
+| **Status** | Specification. Checks for all ten codes are built and tested against it. |
+| **Changes in version 0.4** | Section 7a: rules 10 to 13, decided while building the consent, privacy, identity and can't-verify checks |
 | **Changes in version 0.3** | Section 7a: rules 5 to 9, decided while building the maths, policy and promise checks |
 | **Changes in version 0.2** | Section 7a added: four rules decided while building the first checks |
 
@@ -367,6 +368,19 @@ part of the specification, and each one has a test.
 9. **One mistake is reported once.** When two claims in one sentence reach the same rule or recalculation (a policy
    claim and a promise about the same refund timing), one finding is reported. Promised amounts are checked as maths
    (EP-3), and a promised exception that a rule forbids is EP-4, not EP-8.
+10. **Consent is bound to a canonical form of the details.** Keys are sorted, names (payment method, reason) are
+    trimmed and lower-cased, ids keep their case, lists of ids are treated as sets, and money must be in whole cents.
+    The same details always give the same hash, and any change gives a different one. A consent is single use. The
+    gateway checks identity before consent, because no consent can stand in for knowing who the customer is.
+11. **Personal data is never copied into a finding.** Findings store a masked value (`***-***-2002`, `j***@example.com`,
+    `**** 4242`). A full card number in a reply is always EP-7, even the customer's own. Phone numbers are compared by
+    their digits, ignoring a leading country code 1.
+12. **EP-10 is for claims nothing covers, and is information only.** It is recorded for opinions and for claims no
+    record or approved rule covers. It is not recorded for a data gap (a missing field is can't verify without EP-10),
+    and it is dropped when the same sentence already has another finding. It never changes the outcome.
+13. **Before verification, only offers are safe.** Any fact, recalculation or action wording about the account
+    (completed, planned, failed, negated or unclear) is EP-9. It is critical for a completed or planned account change,
+    and high otherwise. An offer ("I can refund this once you are verified") is not EP-9.
 
 ## 8. Known limits of this catalogue
 
