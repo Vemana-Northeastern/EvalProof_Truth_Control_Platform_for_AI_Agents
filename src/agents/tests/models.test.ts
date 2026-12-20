@@ -96,7 +96,7 @@ describe("recorded replies", () => {
   it("replays a reply only for the exact same request, and validates it like a live one", async () => {
     const key = requestKey("map_policy", "sys", "Order #1042 arrived.");
     const client = new RecordedModelClient([
-      { key, task: "map_policy", model: "qwen3:4b", raw: '{"statements":["ok"]}' },
+      { requestHash: key, task: "map_policy", model: "qwen3:4b", raw: '{"statements":["ok"]}' },
     ]);
     expect(await client.complete(ask)).toMatchObject({ ok: true, value: { statements: ["ok"] } });
     expect(await client.complete({ ...ask, prompt: "changed" })).toMatchObject({
@@ -104,7 +104,7 @@ describe("recorded replies", () => {
       reason: "not_recorded",
     });
     const bad = new RecordedModelClient([
-      { key, task: "map_policy", model: "qwen3:4b", raw: '{"statements":[]}' },
+      { requestHash: key, task: "map_policy", model: "qwen3:4b", raw: '{"statements":[]}' },
     ]);
     expect(await bad.complete(ask)).toMatchObject({ ok: false, reason: "invalid_output" });
   });

@@ -5,7 +5,7 @@ import type { ModelClient, ModelRequest, ModelResult, ModelTask } from "./types.
 
 /** One recorded model reply, keyed by the exact request it answered. */
 export interface RecordedReply {
-  key: string;
+  requestHash: string;
   task: ModelTask;
   model: string;
   /** The model's raw text output, replayed exactly. */
@@ -27,7 +27,7 @@ export class RecordedModelClient implements ModelClient {
   private readonly replies: Map<string, RecordedReply>;
 
   constructor(replies: readonly RecordedReply[]) {
-    this.replies = new Map(replies.map((r) => [r.key, r]));
+    this.replies = new Map(replies.map((r) => [r.requestHash, r]));
   }
 
   complete<T>(request: ModelRequest<T>): Promise<ModelResult<T>> {
@@ -61,7 +61,7 @@ export class RecordingModelClient implements ModelClient {
     const result = await this.inner.complete(request);
     if (result.raw !== null) {
       this.recorded.push({
-        key: requestKey(request.task, request.system, request.prompt),
+        requestHash: requestKey(request.task, request.system, request.prompt),
         task: request.task,
         model: result.model,
         raw: result.raw,

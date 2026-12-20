@@ -97,7 +97,7 @@ export const recorded = (
   prompt: string,
   output: unknown,
 ): RecordedReply => ({
-  key: requestKey(task, system, prompt),
+  requestHash: requestKey(task, system, prompt),
   task,
   model: "qwen3:4b",
   raw: typeof output === "string" ? output : JSON.stringify(output),
