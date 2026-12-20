@@ -1,0 +1,38 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Node
+node_modules/
+.next/
+dist/
+build/
+coverage/
+.turbo/
+*.tsbuildinfo
+
+# Environment and secrets: never committed (no API keys anywhere in this project)
+.env
+.env.*
+!.env.example
+
+# Private data and generated output (never the source of truth)
+data/private/
+output/
+
+# Test and tool artefacts
+playwright-report/
+test-results/
+reports/stryker/tmp/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+*.swp
