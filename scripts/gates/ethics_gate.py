@@ -5,7 +5,7 @@ Privacy
   P2  Secret scan of the full git history (gitleaks).
   P3  No tracked file matches .gitignore (nothing private forced into git).
   P4  No personal email addresses in tracked text files.
-  P5  No source code reads an API-key environment variable.
+  P5  No source code reads an API-key environment variable, except the documented live-app files.
   P6  Every commit author and committer email is a noreply address.
 
 Honesty
@@ -52,7 +52,11 @@ EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@((?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,})\b")
 # Assembled so this file does not itself match the pattern it searches for.
 _KEY = "API" + "_KEY"
 KEY_READ = re.compile(
-    r"(process\.env(?:\.|\[\s*['\"])\w*"
+    # `env.X` and `env["X"]` catch a key read through an env object or parameter, not only
+    # through process.env.
+    r"(\benv(?:\.|\[\s*['\"])\w*"
+    + _KEY
+    + r"|process\.env(?:\.|\[\s*['\"])\w*"
     + _KEY
     + r"|os\.environ(?:\.get\(|\[)\s*['\"]\w*"
     + _KEY
@@ -165,16 +169,23 @@ def check_emails(repo: Path, files: list[str], cfg: dict[str, Any]) -> CheckResu
 def check_key_reads(repo: Path, files: list[str], cfg: dict[str, Any]) -> CheckResult:
     roots = tuple(f"{root}/" for root in cfg["source_roots"])
     found: list[str] = []
+    excepted: list[str] = []
     for name in files:
         if not name.startswith(roots) or _skipped(name, cfg["skip_globs"]):
             continue
         text = _read_text(repo / name)
         if text is None:
             continue
+        allowed = name in cfg.get("key_read_exceptions", [])
         for number, line in enumerate(text.splitlines(), start=1):
             if KEY_READ.search(line):
-                found.append(f"{name}:{number}")
-    return CheckResult("P5", "No code reads an API-key variable", FAIL if found else PASS, found)
+                if allowed:
+                    excepted.append(f"{name}:{number}: documented exception (live app only)")
+                else:
+                    found.append(f"{name}:{number}")
+    return CheckResult(
+        "P5", "No code reads an API-key variable", FAIL if found else PASS, found + excepted
+    )
 
 
 def check_author_emails(repo: Path, cfg: dict[str, Any]) -> CheckResult:

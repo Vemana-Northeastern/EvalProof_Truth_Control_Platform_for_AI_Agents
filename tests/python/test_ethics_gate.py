@@ -142,3 +142,28 @@ def test_not_run_never_counts_as_pass(tmp_path: Path) -> None:
     repo = make_repo(tmp_path, {})
     report = run_gate(repo, REAL_CONFIG, release=True)
     assert not gate_passed(report)
+
+
+def test_api_key_read_through_an_env_object_is_caught(tmp_path: Path) -> None:
+    # Reading the key from an `env` parameter is still reading it (found when the live-app
+    # clients were added).
+    line = "const k = env." + "ANTHROPIC_" + "API_KEY;\n"
+    assert status_of(make_repo(tmp_path, {"src/agents/src/other.ts": line}), "P5") == FAIL
+
+
+def test_documented_exception_passes_but_is_reported(tmp_path: Path) -> None:
+    line = "const k = env." + "ANTHROPIC_" + "API_KEY;\n"
+    repo = make_repo(tmp_path, {"src/agents/src/models/anthropic-api.ts": line})
+    report = run_gate(repo, REAL_CONFIG)
+    result = next(r for r in report.results if r.id == "P5")
+    assert result.status == PASS
+    assert any("documented exception" in d for d in result.details)
+
+
+def test_exception_covers_only_the_listed_files(tmp_path: Path) -> None:
+    line = "const k = process.env." + "ANTHROPIC_" + "API_KEY;\n"
+    repo = make_repo(
+        tmp_path,
+        {"src/agents/src/models/anthropic-api.ts": line, "src/agents/src/sneaky.ts": line},
+    )
+    assert status_of(repo, "P5") == FAIL

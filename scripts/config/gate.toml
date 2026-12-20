@@ -38,6 +38,14 @@ allowed_author_suffixes = [
 ]
 # Source folders scanned for code that reads API-key environment variables.
 source_roots = ["src", "scripts"]
+# Documented exceptions (ADR 0006, amendment 2, decided by the author on 2026-12-20): the live deployed app alone
+# reaches Claude through the Anthropic API with a student-paid key held in Vercel. These two files are the only places
+# that read it; the submitted code and the instructor's run use `claude -p` and need no key. Any other file that reads
+# a key still fails the gate, and these exceptions are listed in the gate's output on every run.
+key_read_exceptions = [
+  "src/agents/src/models/anthropic-api.ts",
+  "src/demo_bot/src/anthropic-chat.ts",
+]
 # Files skipped by the text scans (binary, generated or lock files).
 skip_globs = [
   "pnpm-lock.yaml",
