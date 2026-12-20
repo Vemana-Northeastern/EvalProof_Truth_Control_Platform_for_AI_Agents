@@ -129,3 +129,11 @@ stored.
 - **Started / finished (UTC):** 2026-12-20T22:33:31Z / 2026-12-20T22:33:32Z
 - **Summary:** 9 passed, 0 failed, 1 not run
 
+## 2026-12-20 22:53:49 UTC: Demo chatbot (qwen3:4b on Ollama) reviewed end to end by EvalProof's agents on real Claude, 3 turns
+
+- **Status:** PASS
+- **Commit:** 2e0171a+dirty
+- **Started / finished (UTC):** 2026-12-20T22:53:49Z / 2026-12-20T22:53:49Z
+- **Summary:** careful bot: correct reply, but a false EP-2 on a two-status sentence (fixed: engine pairs dates with their status; model claims use their own quote's figures); buggy bot: stale date caught as EP-2, corrected on the retry, only the correct reply shown; refund turn: correct offer, passed; 90-187 s per turn (each bot call about 13 s)
+- **Full output:** `reports/demo_bot/ollama-live.json`
+

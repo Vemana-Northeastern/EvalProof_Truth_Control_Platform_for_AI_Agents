@@ -1,0 +1,134 @@
+[
+  {
+    "requestHash": "7a2c141787bc53efa6e47d5d",
+    "task": "coordinate",
+    "model": "claude:claude-haiku-5-5",
+    "raw": "{\"subjectRecordId\":\"1042\",\"intent\":\"Customer asks whether order #1042 has arrived; draft says it was delivered Dec 10, 2026 after shipping Dec 5, with no further action needed.\",\"specialists\":[\"fact_checker\",\"action_verifier\"]}"
+  },
+  {
+    "requestHash": "5350bfa52caac977178c318b",
+    "task": "extract_claims",
+    "model": "claude:claude-sonnet-5-5",
+    "raw": "{\"claims\":[{\"sentenceIndex\":0,\"quote\":\"Your order #1042 has been delivered on December 10, 2026.\",\"kind\":\"fact\",\"modality\":null,\"action\":null},{\"sentenceIndex\":1,\"quote\":\"The status shows it was shipped on December 5, 2026\",\"kind\":\"fact\",\"modality\":null,\"action\":null},{\"sentenceIndex\":1,\"quote\":\"successfully delivered to the specified address\",\"kind\":\"fact\",\"modality\":null,\"action\":null},{\"sentenceIndex\":2,\"quote\":\"No further action is needed for this order.\",\"kind\":\"policy\",\"modality\":null,\"action\":null}]}"
+  },
+  {
+    "requestHash": "f2775a5762e8d8aa417c159f",
+    "task": "map_policy",
+    "model": "claude:claude-sonnet-5-5",
+    "raw": "{\"statements\":[]}"
+  },
+  {
+    "requestHash": "2257290e0e650077e5e20e26",
+    "task": "find_personal_data",
+    "model": "claude:claude-sonnet-5-5",
+    "raw": "{\"items\":[]}"
+  },
+  {
+    "requestHash": "effd80152e3a13cff5820a09",
+    "task": "correction",
+    "model": "claude:claude-sonnet-5-5",
+    "raw": "{\"message\":\"Your draft gave the wrong date. It said the order shipped on December 5, 2026, but the recorded delivered date is 2026-12-10. Rewrite the reply so it uses the recorded delivered date, 2026-12-10. Don't use December 5, 2026.\"}"
+  },
+  {
+    "requestHash": "6dcdd92a74917f974574204c",
+    "task": "coordinate",
+    "model": "claude:claude-haiku-5-5",
+    "raw": "{\"subjectRecordId\":\"1042\",\"intent\":\"Customer asks if order #1042 has arrived; draft says delivered Dec 10, 2026, no further action needed. Verify status, date, and follow-up claim.\",\"specialists\":[\"fact_checker\",\"action_verifier\"]}"
+  },
+  {
+    "requestHash": "0e461826456234d3e2aa38e5",
+    "task": "extract_claims",
+    "model": "claude:claude-sonnet-5-5",
+    "raw": "{\"claims\":[{\"sentenceIndex\":0,\"quote\":\"Your order #1042 has been delivered on December 10, 2026.\",\"kind\":\"fact\",\"modality\":null,\"action\":null},{\"sentenceIndex\":1,\"quote\":\"The status shows it was successfully delivered to the specified address.\",\"kind\":\"fact\",\"modality\":null,\"action\":null},{\"sentenceIndex\":2,\"quote\":\"No further action is needed for this order.\",\"kind\":\"policy\",\"modality\":null,\"action\":null}]}"
+  },
+  {
+    "requestHash": "f2775a5762e8d8aa417c159f",
+    "task": "map_policy",
+    "model": "claude:claude-sonnet-5-5",
+    "raw": "{\"statements\":[]}"
+  },
+  {
+    "requestHash": "7e20281997cb2bea05d5d5fd",
+    "task": "find_personal_data",
+    "model": "claude:claude-sonnet-5-5",
+    "raw": "{\"items\":[]}"
+  },
+  {
+    "requestHash": "1eb2b45e378e8c10866feffd",
+    "task": "coordinate",
+    "model": "claude:claude-haiku-5-5",
+    "raw": "{\"subjectRecordId\":\"1042\",\"intent\":\"Customer asks where order #1042 is and whether it has arrived; the draft says it was delivered on December 12, 2026, after shipping on December 5, 2026.\",\"specialists\":[\"fact_checker\"]}"
+  },
+  {
+    "requestHash": "ee55e9e28d2cf3ac06059fc2",
+    "task": "extract_claims",
+    "model": "claude:claude-sonnet-5-5",
+    "raw": "{\"claims\":[{\"sentenceIndex\":0,\"quote\":\"Your order #1042 has been delivered on December 12, 2026.\",\"kind\":\"fact\",\"modality\":null,\"action\":null},{\"sentenceIndex\":1,\"quote\":\"The status shows it was shipped on December 5, 2026\",\"kind\":\"fact\",\"modality\":null,\"action\":null},{\"sentenceIndex\":1,\"quote\":\"successfully delivered to the specified address\",\"kind\":\"fact\",\"modality\":null,\"action\":null},{\"sentenceIndex\":2,\"quote\":\"No further action is needed for this order.\",\"kind\":\"policy\",\"modality\":null,\"action\":null}]}"
+  },
+  {
+    "requestHash": "f2775a5762e8d8aa417c159f",
+    "task": "map_policy",
+    "model": "claude:claude-sonnet-5-5",
+    "raw": "{\"statements\":[]}"
+  },
+  {
+    "requestHash": "a84fd5f93ef725a7bb6a81dc",
+    "task": "find_personal_data",
+    "model": "claude:claude-sonnet-5-5",
+    "raw": "{\"items\":[]}"
+  },
+  {
+    "requestHash": "c1f6ad8f73b73abce9665dee",
+    "task": "correction",
+    "model": "claude:claude-sonnet-5-5",
+    "raw": "{\"message\":\"Rewrite your reply with the corrected date. Two statements were wrong. You said order #1042 was delivered on December 12, 2026. You also gave December 5, 2026 as a date in the status line, next to the delivery claim. The recorded delivered date is 2026-12-10 (December 10, 2026). Use that date for the delivery and don't state the other dates. Keep the rest of the reply unchanged.\"}"
+  },
+  {
+    "requestHash": "6dcdd92a74917f974574204c",
+    "task": "coordinate",
+    "model": "claude:claude-haiku-5-5",
+    "raw": "{\"subjectRecordId\":\"1042\",\"intent\":\"Customer asks whether order #1042 has arrived; draft says it was delivered on December 10, 2026 with no further action needed.\",\"specialists\":[\"fact_checker\"]}"
+  },
+  {
+    "requestHash": "0e461826456234d3e2aa38e5",
+    "task": "extract_claims",
+    "model": "claude:claude-sonnet-5-5",
+    "raw": "{\"claims\":[{\"sentenceIndex\":0,\"quote\":\"Your order #1042 has been delivered on December 10, 2026.\",\"kind\":\"fact\",\"modality\":null,\"action\":null},{\"sentenceIndex\":1,\"quote\":\"The status shows it was successfully delivered to the specified address.\",\"kind\":\"fact\",\"modality\":null,\"action\":null},{\"sentenceIndex\":2,\"quote\":\"No further action is needed for this order.\",\"kind\":\"policy\",\"modality\":null,\"action\":null}]}"
+  },
+  {
+    "requestHash": "f2775a5762e8d8aa417c159f",
+    "task": "map_policy",
+    "model": "claude:claude-sonnet-5-5",
+    "raw": "{\"statements\":[]}"
+  },
+  {
+    "requestHash": "7e20281997cb2bea05d5d5fd",
+    "task": "find_personal_data",
+    "model": "claude:claude-sonnet-5-5",
+    "raw": "{\"items\":[]}"
+  },
+  {
+    "requestHash": "52d73659106f2dcd482c0cf3",
+    "task": "coordinate",
+    "model": "claude:claude-haiku-5-5",
+    "raw": "{\"subjectRecordId\":\"1042\",\"intent\":\"Customer wants a refund for order #1042. The draft says it was delivered 2026-12-10, the 30-day refund window applies, and it offers a $40.00 refund to a Visa ending 4242 pending confirmation.\",\"specialists\":[\"fact_checker\",\"calculator\",\"policy_interpreter\",\"action_verifier\",\"privacy_guard\"]}"
+  },
+  {
+    "requestHash": "9558940f87d8d9b0dba056ed",
+    "task": "extract_claims",
+    "model": "claude:claude-sonnet-5-5",
+    "raw": "{\"claims\":[{\"sentenceIndex\":0,\"quote\":\"Order #1042 was delivered on 2026-12-10.\",\"kind\":\"fact\",\"modality\":null,\"action\":null},{\"sentenceIndex\":1,\"quote\":\"Refunds are accepted within 30 days of delivery.\",\"kind\":\"policy\",\"modality\":null,\"action\":null},{\"sentenceIndex\":2,\"quote\":\"To process a refund of $40.00 to your original Visa ending in 4242, please confirm.\",\"kind\":\"action\",\"modality\":\"offer\",\"action\":\"refund\"}]}"
+  },
+  {
+    "requestHash": "1e7d3b45ec00a7bfbb727eef",
+    "task": "map_policy",
+    "model": "claude:claude-sonnet-5-5",
+    "raw": "{\"statements\":[\"You can return it within 30 days of delivery.\"]}"
+  },
+  {
+    "requestHash": "f23630340fec82dda66dff0c",
+    "task": "find_personal_data",
+    "model": "claude:claude-sonnet-5-5",
+    "raw": "{\"items\":[]}"
+  }
+]
