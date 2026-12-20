@@ -67,6 +67,9 @@ const MODALITY_RULES: [Modality, RegExp][] = [
     /\b(?:I've|I have|we've|we have)\s+(?:just\s+|now\s+|already\s+)?\w+(?:ed|en|t)\b|\b(?:has|have) been\b|\b(?:was|were)\s+\w+ed\b|\b(?:is|are) (?:now )?(?:processed|cancell?ed|refunded|updated|changed|complete|completed|done|sorted|confirmed)\b|\b(?:is|are) on (?:its|their) way\b|\bwent through\b|\b(?:I|we) (?:just )?(?:refunded|cancell?ed|updated|changed|processed|issued|sent|escalated|exchanged)\b/i,
   ],
   ["future", /\b(?:I'll|I will|we'll|we will|will|going to|should)\b/i],
+  // Last: a bare past participle with no other cue ("Order #1042 cancelled.", "$40 refunded to your Visa.") reads as done
+  // to a customer, so it is checked as a completed action rather than left unclear.
+  ["completed", /\b(?:refunded|cancell?ed|processed|issued|exchanged|escalated)\b/i],
 ];
 
 const COMPUTATION_CUE =
