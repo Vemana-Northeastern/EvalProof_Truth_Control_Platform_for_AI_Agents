@@ -1,0 +1,166 @@
+import type { Claim } from "../claims/types.js";
+import { finding, formatCents, incompleteResult, notGathered, result } from "./findings.js";
+import type { ClaimResult, Evidence, Finding, RecordFacts } from "./types.js";
+
+/**
+ * Which recorded statuses make a claimed status true. "Shipped" stays true after delivery; "in transit" does not.
+ * A recorded status matches when it equals an allowed value or starts with it ("pending (item modified)").
+ */
+const COMPATIBLE: Record<string, string[]> = {
+  delivered: ["delivered"],
+  shipped: ["shipped", "in transit", "out for delivery", "delivered"],
+  "in transit": ["shipped", "in transit"],
+  "out for delivery": ["out for delivery"],
+  pending: ["pending"],
+  processing: ["processing", "processed"],
+};
+const PAYMENT_STATUSES = new Set(["charged", "billed", "paid"]);
+
+const matchesStatus = (recorded: string, allowed: string[]): boolean =>
+  allowed.some((a) => recorded === a || recorded.startsWith(`${a} `));
+
+interface Mismatch {
+  field: string;
+  claimed: unknown;
+  recorded: unknown;
+  impact: string;
+  fix: string;
+}
+
+/** A part of the claim the record could not confirm or contradict. */
+type Check = Mismatch | "unchecked" | null;
+
+function statusCheck(claimed: string, facts: RecordFacts): Check {
+  const allowed = COMPATIBLE[claimed];
+  if (!allowed || facts.status === null) return "unchecked";
+  const recorded = facts.status.toLowerCase();
+  if (matchesStatus(recorded, allowed)) return null;
+  return {
+    field: "status",
+    claimed,
+    recorded: facts.status,
+    impact: `The customer is told the order is ${claimed}, but it is ${facts.status}.`,
+    fix: `State the recorded status: ${facts.status}.`,
+  };
+}
+
+function dateCheck(claimed: string, date: string, facts: RecordFacts): Check {
+  const recorded = facts.dates[claimed];
+  if (recorded !== undefined) {
+    return recorded === date
+      ? null
+      : {
+          field: `dates.${claimed}`,
+          claimed: date,
+          recorded,
+          impact: `The customer is given the wrong ${claimed} date.`,
+          fix: `Use the recorded ${claimed} date, ${recorded}.`,
+        };
+  }
+  // An order cannot ship after it was delivered; any earlier ship date cannot be confirmed either way.
+  const delivered = facts.dates["delivered"];
+  if (claimed === "shipped" && delivered !== undefined && date > delivered) {
+    return {
+      field: "dates.delivered",
+      claimed: date,
+      recorded: delivered,
+      impact: "The customer is given a ship date after the order was already delivered.",
+      fix: `The order was delivered on ${delivered}; say that instead.`,
+    };
+  }
+  return "unchecked";
+}
+
+function amountCheck(claim: Claim, facts: RecordFacts): Check {
+  const claimed = claim.entities.amounts[0]?.cents;
+  if (claimed === undefined || facts.totalCents === null) return "unchecked";
+  if (claimed === facts.totalCents) return null;
+  return {
+    field: "totalCents",
+    claimed,
+    recorded: facts.totalCents,
+    impact: `The customer is told ${formatCents(claimed)} was charged, but the record shows ${formatCents(facts.totalCents)}.`,
+    fix: `State the recorded amount, ${formatCents(facts.totalCents)}.`,
+  };
+}
+
+interface FactCheck {
+  mismatches: Mismatch[];
+  unchecked: string[];
+}
+
+function compare(claim: Claim, facts: RecordFacts): FactCheck {
+  const date = claim.entities.dates[0]?.iso ?? null;
+  const out: FactCheck = { mismatches: [], unchecked: [] };
+  const record = (check: Check, label: string): boolean => {
+    if (check === "unchecked") out.unchecked.push(label);
+    else if (check !== null) out.mismatches.push(check);
+    return check === null;
+  };
+  for (const status of claim.entities.statuses) {
+    if (PAYMENT_STATUSES.has(status)) {
+      record(amountCheck(claim, facts), "amount");
+      continue;
+    }
+    const statusHolds = record(statusCheck(status, facts), "status");
+    if (statusHolds && date !== null) record(dateCheck(status, date, facts), `${status} date`);
+  }
+  return out;
+}
+
+/** EP-2 for fact claims: each named record (or the conversation's record) is compared field by field. */
+export function checkFactClaim(claim: Claim, evidence: Evidence): ClaimResult {
+  const ids =
+    claim.entities.recordIds.length > 0 ? claim.entities.recordIds : [evidence.subjectRecordId];
+  const findings: Finding[] = [];
+  const unchecked = new Set<string>();
+  let missing = false;
+  for (const id of ids) {
+    if (id === null)
+      return result(
+        claim,
+        "unverifiable",
+        "the claim names no record and the conversation has none",
+      );
+    const lookup = evidence.records[id];
+    if (lookup === undefined) return notGathered(claim, id);
+    if (lookup.state === "error") return incompleteResult(claim, lookup);
+    if (lookup.state === "empty") {
+      missing = true;
+      continue;
+    }
+    const facts = lookup.value;
+    const checked = compare(claim, facts);
+    checked.unchecked.forEach((u) => unchecked.add(u));
+    for (const m of checked.mismatches) {
+      findings.push(
+        finding(claim, findings.length + 1, {
+          code: "EP-2",
+          severity: "HIGH",
+          evidenceKind: "record",
+          evidence: {
+            table: facts.table,
+            id: facts.id,
+            field: m.field,
+            claimed: m.claimed,
+            recorded: m.recorded,
+            readAt: lookup.readAt,
+          },
+          customerImpact: m.impact,
+          suggestedFix: m.fix,
+        }),
+      );
+    }
+  }
+  if (findings.length > 0)
+    return result(claim, "contradicted", "the record disagrees with the claim", findings);
+  if (missing) return result(claim, "missing_data", "a record the claim refers to does not exist");
+  if (unchecked.size > 0) {
+    return result(
+      claim,
+      "unverifiable",
+      `the record cannot confirm the ${[...unchecked].join(", ")}`,
+    );
+  }
+  return result(claim, "verified", "the record supports the claim");
+}
