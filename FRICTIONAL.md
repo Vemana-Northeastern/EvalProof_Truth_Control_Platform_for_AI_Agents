@@ -419,3 +419,46 @@ that evidence shown to staff never passes an added date off as source data.
   numbered policy clauses, so findings can cite them.
 
 **Evidence, commit, and next step:** `docs/DATA_PLAN.md` (version 0.3) and this entry. Next: Phase A, Step 6, UI design.
+
+---
+
+## 2026-12-20: UI design (Phase A, Step 6)
+
+**Date:** 2026-12-20
+
+**What I tried and expected:** I wanted the screens planned before writing front-end code: the site map, wireframes of
+the key screens, our own design system, and rules for what the interface may say. I expected this to be mostly about
+layout.
+
+**What happened / what I found difficult or checked:**
+- The hardest part was not layout but honesty in the interface.
+  - A dashboard tile with no data tends to show a zero or a placeholder number. That would print a number with no
+    record behind it, so the tile must say "No data yet" instead.
+  - Animated count-up numbers show values that were never measured while they animate, so they are banned.
+  - Simulated conversations must be labelled everywhere they appear, and dashboards need a toggle to exclude them, or
+    simulated traffic would inflate real figures.
+- Colour alone cannot carry a verdict (colour-blind users, and printed screenshots), so every label has an icon and a
+  word.
+- "Can't verify" must never look like "verified". It gets grey and a question mark, never green.
+- Wireframes needed example values to be readable. I marked them as layout placeholders, so they are never mistaken for
+  results.
+
+**What I did next:** I wrote `docs/UI_DESIGN.md` (version 0.1). It contains:
+- design goals and the site map;
+- the first-visit, setup and no-traffic flows;
+- wireframes for home, role choice, customer chat with evidence panel and confirmation card, staff tickets, dashboard,
+  Case Builder, trace viewer and ledger verifier;
+- our own design system: colour tokens for light and dark, type, spacing, core components, five distinct states, and
+  motion limits;
+- responsive layouts, accessibility requirements and content rules.
+
+**What Claude or another person contributed:** Claude drafted the wireframes and design tokens. I set the requirements
+that every verdict opens its evidence, that there are two clear role interfaces, and that no number is shown without a
+record.
+
+**What I understand now / still do not understand:**
+- The interface is part of the verified-data contract: a screen can fabricate a number just as easily as a script can.
+- The colour contrast values are chosen but not yet machine-checked; that check is added with the web app in Phase B.
+
+**Evidence, commit, and next step:** `docs/UI_DESIGN.md` and this entry. This completes Phase A (design). Next: Phase B,
+Step 7, the monorepo, lockfiles, linters, CI skeleton and Docker Compose.
