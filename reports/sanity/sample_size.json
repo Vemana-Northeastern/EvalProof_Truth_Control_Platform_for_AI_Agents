@@ -78,5 +78,22 @@
     "inputs": {
       "minimum_examples": 1000
     }
+  },
+  "p10": {
+    "inputs": {
+      "expected_recall": 0.8,
+      "min_lower": 0.7,
+      "planned_n": 150,
+      "minimum_n": 100
+    },
+    "lower_at_planned_n": 0.7289,
+    "planned_n_meets_lower": true,
+    "lower_at_minimum_n": 0.7112,
+    "minimum_n_meets_lower": true
+  },
+  "p11": {
+    "inputs": {
+      "runs_per_case": 3
+    }
   }
 }

@@ -17,6 +17,8 @@ def test_committed_plan_meets_every_minimum() -> None:
     report = build_report(_config())
     assert report["p3"]["planned_meets_minimum"] is True
     assert report["p7"]["planned_meets_margin"] is True
+    assert report["p10"]["planned_n_meets_lower"] is True
+    assert report["p10"]["minimum_n_meets_lower"] is True
 
 
 def test_p2_has_a_judge_ceiling_in_every_scenario() -> None:

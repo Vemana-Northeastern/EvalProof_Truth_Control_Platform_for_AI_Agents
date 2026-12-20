@@ -37,6 +37,17 @@ worst_case_rate = 0.5
 planned_n = 400
 minimum_n = 200
 
+[p10_chatbot_mistakes]
+# Labelled chatbot mistakes (EP-1 to EP-10) in held-out simulated conversations.
+expected_recall = 0.80
+min_lower = 0.70
+planned_n = 150
+minimum_n = 100
+
+[p11_consistency]
+# Repeated reviews of each held-out case, for both EvalProof and the AI judge baseline.
+runs_per_case = 3
+
 [p9_property]
 # Hypothesis examples for the consent-binding property test.
 minimum_examples = 1000
