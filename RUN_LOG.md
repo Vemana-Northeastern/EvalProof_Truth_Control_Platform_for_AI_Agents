@@ -92,3 +92,18 @@ stored.
 - **Started / finished (UTC):** 2026-12-20T21:42:22Z / 2026-12-20T21:42:23Z
 - **Summary:** 9 passed, 0 failed, 1 not run
 
+## 2026-12-20 22:17:53 UTC: ethics gate
+
+- **Status:** PASS
+- **Commit:** 0e2dc27+dirty
+- **Started / finished (UTC):** 2026-12-20T22:17:53Z / 2026-12-20T22:17:54Z
+- **Summary:** 9 passed, 0 failed, 1 not run
+
+## 2026-12-20 22:19:47 UTC: Staff agents smoke test with real Claude via claude -p (Policy Interpreter on Opus, Scenario Generator on Sonnet)
+
+- **Status:** PASS
+- **Commit:** 0e2dc27+dirty
+- **Started / finished (UTC):** 2026-12-20T22:19:47Z / 2026-12-20T22:19:47Z
+- **Summary:** Opus 5765 ms: 5 candidate rules from a 5-clause policy, none refused; Sonnet 8664 ms: 6 scenarios, one per category, none refused; reading them showed rule names in customer wording (gift card, shipping fees), now converted to the engine's terms
+- **Full output:** `reports/agents/staff-smoke.json`
+
