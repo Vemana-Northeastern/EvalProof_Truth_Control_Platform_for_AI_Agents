@@ -71,6 +71,19 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@24.19.5)(vite@7.3.8(@types/node@24.19.5)(jiti@2.7.0))
 
+  src/ledger:
+    dependencies:
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
+    devDependencies:
+      fast-check:
+        specifier: ^5.0.1
+        version: 5.0.1
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@24.19.5)(vite@7.3.8(@types/node@24.19.5)(jiti@2.7.0))
+
   src/shared:
     dependencies:
       zod:
