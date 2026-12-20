@@ -1,0 +1,72 @@
+{
+  "started_at": "2026-12-20T16:19:31.937006+00:00",
+  "finished_at": "2026-12-20T16:19:32.916454+00:00",
+  "commit": "4381a61",
+  "release": false,
+  "results": [
+    {
+      "id": "P1",
+      "name": "Secret scan of files",
+      "status": "PASS",
+      "details": []
+    },
+    {
+      "id": "P2",
+      "name": "Secret scan of git history",
+      "status": "PASS",
+      "details": []
+    },
+    {
+      "id": "P3",
+      "name": "No tracked file matches .gitignore",
+      "status": "PASS",
+      "details": []
+    },
+    {
+      "id": "P4",
+      "name": "No personal email addresses",
+      "status": "PASS",
+      "details": []
+    },
+    {
+      "id": "P5",
+      "name": "No code reads an API-key variable",
+      "status": "PASS",
+      "details": []
+    },
+    {
+      "id": "P6",
+      "name": "Commit emails are noreply",
+      "status": "PASS",
+      "details": []
+    },
+    {
+      "id": "H1",
+      "name": "Numbers trace to records",
+      "status": "PASS",
+      "details": []
+    },
+    {
+      "id": "H2",
+      "name": "No unfinished placeholders",
+      "status": "PASS",
+      "details": []
+    },
+    {
+      "id": "H3",
+      "name": "No overclaiming phrases",
+      "status": "PASS",
+      "details": []
+    },
+    {
+      "id": "H4",
+      "name": "Attestation signed by a person",
+      "status": "NOT RUN",
+      "details": [
+        "ATTESTATION.md does not exist yet"
+      ]
+    }
+  ],
+  "environment_notes": [],
+  "passed": true
+}
