@@ -462,3 +462,48 @@ record.
 
 **Evidence, commit, and next step:** `docs/UI_DESIGN.md` and this entry. This completes Phase A (design). Next: Phase B,
 Step 7, the monorepo, lockfiles, linters, CI skeleton and Docker Compose.
+
+---
+
+## 2026-12-20: Sign-in without personal information, and session states
+
+**Date:** 2026-12-20
+
+**What I tried and expected:** The design had email-and-password sign-in plus a guest option. I expected to keep it,
+since it is the usual pattern.
+
+**What happened / what I found difficult or checked:**
+- I decided EvalProof should not collect emails or any personal information. It only needs to know which session did
+  what: which workspace, which role, which approvals.
+- My first idea was to ask only for a username. Thinking it through, a username alone is not safe: anyone typing the
+  same name could open that person's workspace and act on its tickets.
+- The design I settled on:
+  - **"Try now"** asks for a display name only, with a note not to use anything personal. A random session key in a
+    secure cookie is what actually identifies the session.
+  - **"Save my workspace"** is optional: username and password, no email, with the password stored as a hash.
+  - The trade-off is stated openly: with no email, a forgotten password cannot be recovered.
+- I also required proper session state management. People switch tabs, open two tabs, reload, lose connection, or join
+  from a phone, and two staff can open the same ticket. Each of these needs a defined behaviour, or the interface will
+  show stale or duplicated state, or perform an action twice.
+
+**What I did next:**
+- I wrote `docs/architecture/SESSIONS_AND_STATE.md`: identity modes, session lifecycle, cookie and key rules, where each
+  kind of state lives (the URL for navigation, the server for everything that matters), multi-tab and multi-device
+  behaviour, catch-up after a hidden tab or a dropped connection using event ids, idempotency keys so actions run
+  exactly once, ticket versioning for concurrent staff, the state machines the UI follows, and the tests that will hold
+  it.
+- I added ADR 0011 for the identity decision.
+- I updated the product requirements (version 0.2), the UI design (version 0.2: the Try-now screen and session states in
+  the interface) and the architecture overview.
+
+**What Claude or another person contributed:** Claude pointed out the security gap in a username-only approach and
+drafted the session design. Removing personal data, making the username and password optional, and requiring explicit
+session-state handling were my decisions.
+
+**What I understand now / still do not understand:**
+- Identity and privacy are separable: a session can be secure without knowing anything about the person.
+- Idle and absolute session limits still need default values; they are chosen when sessions are implemented and recorded
+  then.
+
+**Evidence, commit, and next step:** `docs/architecture/SESSIONS_AND_STATE.md`, `docs/decisions/0011-…`, and updates to
+`docs/PRODUCT_REQUIREMENTS.md`, `docs/UI_DESIGN.md` and `docs/architecture/ARCHITECTURE.md`. Next: Phase B, Step 7.
