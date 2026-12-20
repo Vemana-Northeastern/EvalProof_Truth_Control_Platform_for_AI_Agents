@@ -2,9 +2,10 @@
 
 | | |
 |---|---|
-| **Version** | 0.3 |
+| **Version** | 0.4 |
 | **Date** | 2026-12-20 |
 | **Status** | Plan. No data has been imported yet. |
+| **Changes in 0.4** | Split by task instead of by conversation, added preparation and exploration of recorded conversations (6.6), grouping by task for intervals (6.7), and fixed case counts with backup floors (section 16, from `docs/PREDICTION_CHECKS.md`) |
 | **Changes in 0.3** | Inspected all four τ²-bench domains (section 3.1), chose which are ready as-is, and added the enrichment step for the retail data (section 3.2) |
 | **Changes in 0.2** | Added more domains, recorded real-model conversations, outside labelled datasets, red-team prompt sources, and data documentation, quality, integrity and label-quality rules (sections 2.4–2.7 and 8–17) |
 
@@ -231,8 +232,10 @@ The outside datasets (section 2.5) are scored with their own labels mapped to ou
 
 ### 6.4 Split and freeze
 
-- Cases are split into **development** and **held-out** sets with a fixed seed, by conversation, so no conversation
-  appears in both.
+- Cases are split into **development** and **held-out** sets with a fixed seed, **by task**, so no task appears in
+  both. Splitting by conversation is not enough: the published results run each task 4 times per model, and those runs
+  are near-copies, so a conversation-level split would leak a task's answer into the held-out set. Generated cases
+  are grouped by the template and seed record they were made from, for the same reason.
 - The split, and the predictions for the held-out results, are committed **before** any tuning of the engine on
   development cases.
 - The held-out set is scored only when a version is finished. Every re-score is logged with its reason.
@@ -243,6 +246,26 @@ The measurement plan is in the product requirements, section 7:
 - per EP code: caught, missed, and wrong flags, with counts and intervals;
 - false alarms on clean replies;
 - the same cases run through the model-as-judge and keyword baselines.
+
+### 6.6 Preparing and exploring recorded conversations
+
+Before recorded conversations become cases, a script prepares them in fixed steps, and each step writes its counts:
+
+1. **Load** only from the pinned clone; the commit is checked first (`scripts/inspect_tau2_results.py` does this).
+2. **Clean**: normalise message roles and tool results, mark a tool result as an error when the record says so or
+   its text starts with "Error", and drop conversations with no messages. Every dropped conversation is counted with
+   its reason.
+3. **Explore** before labelling: class balance per EP code, tool-error rates per domain and model, conversation length,
+   and runs per task. Anything unexpected is written down before the split is frozen.
+4. **Features for the baselines only**: the keyword checker's word lists, and sentence tense and modality used to
+   study offers versus completed claims. EvalProof's decision step uses records, not learned features.
+
+### 6.7 Grouping and intervals
+
+- A rate over generated cases uses a Wilson interval, one case per generated case.
+- A rate over recorded conversations is decided per conversation, but its interval comes from resampling whole tasks
+  (a task-level bootstrap with a fixed seed), and the per-task share is reported beside it.
+- Each reported rate states its unit (case, conversation or task) and its count.
 
 ## 7. Privacy rules
 
@@ -333,9 +356,20 @@ look better than it really is on those cases. Mitigations:
 
 ## 16. Sample size
 
-Before the split is frozen, a short calculation in `scripts/plan_sample_size.py` sets how many cases each EP code and
-the clean set need, for a target interval width. The targets and the result are committed with the split. If a code
-cannot reach its target, its results are reported with the wider interval and a note, not dropped.
+`scripts/plan_sample_size.py` reads the planned counts in `scripts/config/sample_size.toml` and writes
+`reports/sanity/sample_size.json`, which shows whether each count can actually test its prediction. The results and
+the backup rules are in `docs/PREDICTION_CHECKS.md`. In short:
+
+| Set | Planned | Backup floor |
+|---|---|---|
+| Held-out cases per code, EP-1 and EP-6 | 100 | 50 |
+| Held-out EP-6 cases for the text-only comparison | 50 | 30 |
+| Held-out clean replies | 150 | 127 |
+| Cases per outside subset | 400 | 200 |
+
+Between the floor and the plan, results are reported with the smaller count stated. Below the floor, the affected
+prediction is recorded as "not tested: too few cases", more cases are generated, and the run is repeated with a note.
+A set is never quietly dropped.
 
 ## 17. Retention and deletion
 
@@ -361,4 +395,6 @@ cannot reach its target, its results are reported with the wider interval and a 
 | `data/redteam/attacks.yaml` | Red-team work | Our own attack list |
 | `docs/DATA_DICTIONARY.md` | Database schema | Every table and field |
 | `docs/LABEL_GUIDE.md` | Validation phase | How hand labels are assigned |
-| `scripts/plan_sample_size.py` | Validation phase | Cases needed per EP code |
+| `scripts/plan_sample_size.py` | Prediction checks (done) | Whether each planned case count can test its prediction |
+| `scripts/inspect_tau2_results.py` | Prediction checks (done) | Counts from the pinned τ²-bench release and its published results |
+| `reports/sanity/` | Prediction checks (done) | The two scripts' JSON output |
