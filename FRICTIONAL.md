@@ -605,3 +605,58 @@ port, Node and Prisma 7 issues. I installed Node 24, and approved moving the por
 **Evidence, commit, and next step:** Local results: `pnpm verify` passed (shared 6 tests, db 6 unit tests); `test:db`
 passed (5 integration tests); pytest passed (8 tests). Next: Phase B, Step 9, the ethics gate and the number-provenance
 check.
+
+---
+
+## 2026-12-20: Ethics gate, number-provenance check and run log (Phase B, Step 9)
+
+**Date:** 2026-12-20
+
+**What I tried and expected:** I wanted the privacy and honesty checks built before any results exist, so no number can
+be published without a record behind it. I expected the gate to pass on our repository on its first run, since I had
+been careful about personal data.
+
+**What happened / what I found difficult or checked:**
+- **The first real run failed** with seven personal-email findings. None was an email:
+  - database URLs such as `evalproof@127.0.0.1`;
+  - the package spec `pnpm@9.15.9`.
+
+  My pattern accepted any dotted text after "@". I required the last part to be a real top-level domain (letters
+  only) and added a regression test with both false-positive shapes. The gate then passed. A check that cries wolf would
+  soon be ignored, so fixing false alarms matters as much as catching real problems.
+- **Testing the gate honestly** meant planting real problems for it to catch: a secret-shaped AWS key, a personal email,
+  code that reads an API-key variable, a force-added private file, a non-noreply commit author, an unsourced
+  percentage, an `[ASK ME]` placeholder, the word "tamper-proof", and an AI-signed attestation. The fake key is assembled
+  at runtime, so the test file itself does not trip the secret scanner.
+- **Negation.** Our own documents say "tamper-evident, not tamper-proof". The overclaim check therefore ignores a phrase
+  when a negation comes before it on the same line, and a test covers both cases.
+- **"Not run" is not "pass".** The attestation does not exist yet, so that check reports NOT RUN. Outside release mode it
+  is listed but not required; in release mode it fails until a person signs. A test asserts that NOT RUN can never make
+  the gate pass.
+- **Provenance mechanism.** For the number check I chose visible Markdown footnotes that name a committed JSON file and
+  a JSON Pointer. The check opens the record and compares values at the precision shown, so a reader can follow a number
+  to its source by clicking, and the script verifies it.
+- gitleaks was not installed; I installed it with Homebrew, and CI downloads the same pinned version.
+
+**What I did next:**
+- `scripts/gates/ethics_gate.py` with ten checks (P1–P6 privacy, H1–H4 honesty), configured by
+  `scripts/config/gate.toml`.
+- `scripts/gates/check_numbers.py` for number provenance.
+- `scripts/run_log.py` for append-only run log entries.
+- 29 new tests; the Python suite now has 37 tests, all passing.
+- A CI job that runs the gate over the full history.
+- The first recorded gate run: `RUN_LOG.md` and `reports/ethics_gate/gate-20261220T161931Z.json` (9 checks passed, 1
+  not run: the attestation).
+
+**What Claude or another person contributed:** Claude wrote the gate, the checks and the tests, and found the cause of
+the false positives. I installed gitleaks, decided that numbers are traced through visible footnotes, and required that
+NOT RUN never counts as a pass.
+
+**What I understand now / still do not understand:**
+- A gate is only trustworthy if it has been seen to fail on the thing it guards against. Every check here has a test
+  that makes it fail.
+- The number check recognises specific patterns (percentages, fractions, decimals, `n =`, counted nouns). A number
+  phrased differently is not checked. The patterns are listed in the script, so this limit is visible.
+
+**Evidence, commit, and next step:** `RUN_LOG.md`, `reports/ethics_gate/gate-20261220T161931Z.json`, and the commits for
+the gate. Next: Phase B, Step 10, predictions committed before the checker is built.
