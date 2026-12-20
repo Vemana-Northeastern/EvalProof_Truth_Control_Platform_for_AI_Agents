@@ -11,6 +11,8 @@ export type ClaudeModel = "haiku" | "sonnet" | "opus";
 export interface ModelAssignment {
   task: ModelTask;
   agent: string;
+  /** Which side the agent works for. Staff-side agents never run inside a customer conversation. */
+  side: "customer" | "staff";
   claude: ClaudeModel;
   /** The Ollama model used when Claude is unavailable. */
   ollama: string;
@@ -29,9 +31,11 @@ const assign = (
   claude: ClaudeModel,
   fallback: string,
   why: string,
+  side: ModelAssignment["side"] = "customer",
 ): ModelAssignment => ({
   task,
   agent,
+  side,
   claude,
   ollama: OLLAMA_BACKUP,
   temperature: 0,
@@ -110,6 +114,38 @@ export const MODEL_ASSIGNMENTS: Record<ModelTask, ModelAssignment> = {
     "haiku",
     "The ticket lists the findings' reasons.",
     "A short summary for staff from findings already decided.",
+  ),
+  interpret_policy: assign(
+    "interpret_policy",
+    "Policy Interpreter (policy document to rules)",
+    "opus",
+    "No candidate rules are proposed; staff write the rules by hand.",
+    "The hardest reading task and a rare one (once per policy version); a person approves every rule before use.",
+    "staff",
+  ),
+  generate_scenarios: assign(
+    "generate_scenarios",
+    "Scenario Generator",
+    "sonnet",
+    "No scenarios are generated; staff write their own cases.",
+    "Realistic customer questions from the company's tables and rules need good writing and judgment.",
+    "staff",
+  ),
+  attack: assign(
+    "attack",
+    "Attacker",
+    "sonnet",
+    "No attack messages are generated.",
+    "Tricky messages that tempt a chatbot to lie need creativity; it sees only the company's public information.",
+    "staff",
+  ),
+  build_case: assign(
+    "build_case",
+    "Test Builder",
+    "sonnet",
+    "The case is built from the finding by a template.",
+    "Turning a caught mistake into a clear prediction and falsifier is careful writing; the expected codes come from the finding.",
+    "staff",
   ),
 };
 

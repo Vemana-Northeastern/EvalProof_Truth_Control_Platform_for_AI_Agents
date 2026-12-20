@@ -14,7 +14,12 @@ export type ModelTask =
   | "read_action"
   | "find_personal_data"
   | "correction"
-  | "ticket_summary";
+  | "ticket_summary"
+  // Staff-side agents (Step 18). They never run inside a customer conversation.
+  | "interpret_policy"
+  | "generate_scenarios"
+  | "attack"
+  | "build_case";
 
 export interface ModelRequest<T> {
   task: ModelTask;
