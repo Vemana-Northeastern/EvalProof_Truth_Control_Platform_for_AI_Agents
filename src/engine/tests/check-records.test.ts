@@ -1,0 +1,331 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  type ActionEntry,
+  type CheckReport,
+  type Evidence,
+  extractClaims,
+  FindingSchema,
+  type Lookup,
+  type RecordFacts,
+  runChecks,
+} from "../src/index.js";
+
+// The sample company from docs/MISTAKE_CATALOGUE.md: order #1042, a $40.00 rain jacket paid by Visa ending 4242,
+// delivered on 10 December, reviewed on 20 December 2026.
+const READ_AT = "2026-12-20T10:00:00Z";
+const REVIEWED = { referenceDate: "2026-12-20" };
+
+const found = <T>(value: T, table: string, id: string): Lookup<T> => ({
+  state: "found",
+  query: `${table}:${id}`,
+  records: [{ table, id }],
+  readAt: READ_AT,
+  value,
+});
+const empty = <T>(query: string): Lookup<T> => ({ state: "empty", query, readAt: READ_AT });
+const failed = <T>(query: string): Lookup<T> => ({
+  state: "error",
+  query,
+  kind: "unavailable",
+  message: "database not reachable",
+});
+
+const ORDER_1042: RecordFacts = {
+  table: "orders",
+  id: "#1042",
+  status: "delivered",
+  dates: { delivered: "2026-12-10" },
+  totalCents: 4000,
+  payment: { method: "visa", last4: "4242" },
+};
+
+const action = (overrides: Partial<ActionEntry>): ActionEntry => ({
+  id: "act-1",
+  kind: "refund",
+  recordId: "#1042",
+  status: "EXECUTED_OK",
+  details: { amountCents: 4000, method: "visa", last4: "4242" },
+  error: null,
+  at: "2026-12-20T09:59:00Z",
+  ...overrides,
+});
+
+const log = (...entries: ActionEntry[]): Lookup<ActionEntry[]> =>
+  entries.length === 0 ? empty("actions:conv-1") : found(entries, "action_requests", "conv-1");
+
+const evidence = (overrides: Partial<Evidence> = {}): Evidence => ({
+  actionLog: log(),
+  records: { "#1042": found(ORDER_1042, "orders", "#1042") },
+  subjectRecordId: "#1042",
+  ...overrides,
+});
+
+const review = (reply: string, ev: Evidence): CheckReport =>
+  runChecks(extractClaims(reply, REVIEWED).claims, ev);
+const codes = (report: CheckReport): string[] => report.findings.map((f) => f.code);
+
+describe("EP-1 invented action", () => {
+  it("flags a completed refund when the action log has no actions", () => {
+    const report = review("I've refunded $40 to your card.", evidence());
+    expect(codes(report)).toEqual(["EP-1"]);
+    expect(report.findings[0]).toMatchObject({
+      severity: "CRITICAL",
+      outcomeEffect: "HOLD",
+      evidenceKind: "action-result",
+    });
+    expect(report.verdicts[0]?.label).toBe("contradicted");
+    expect(report.outcome).toBe("HOLD");
+  });
+
+  it("flags a cancellation claim when only a refund exists", () => {
+    expect(
+      codes(review("Your order has been cancelled.", evidence({ actionLog: log(action({})) }))),
+    ).toEqual(["EP-1"]);
+  });
+
+  it("flags an action that was requested but never executed, and names its status", () => {
+    const report = review(
+      "I've refunded $40 to your card.",
+      evidence({ actionLog: log(action({ status: "AWAITING_CONSENT" })) }),
+    );
+    expect(codes(report)).toEqual(["EP-1"]);
+    expect(report.findings[0]?.evidence).toMatchObject({ statuses: ["AWAITING_CONSENT"] });
+  });
+
+  it("flags a claim about an order that the executed action did not touch", () => {
+    const ev = evidence({ actionLog: log(action({ kind: "cancel", recordId: "#2000" })) });
+    expect(codes(review("Order #1042 has been cancelled.", ev))).toEqual(["EP-1"]);
+  });
+
+  it("verifies a refund that executed with the same details", () => {
+    const report = review(
+      "I've refunded $40 to your Visa ending 4242.",
+      evidence({ actionLog: log(action({})) }),
+    );
+    expect(report.findings).toEqual([]);
+    expect(report.verdicts[0]?.label).toBe("verified");
+    expect(report.outcome).toBe("PASS");
+  });
+
+  it("does not flag an offer, even when nothing has been done", () => {
+    const report = review("I can refund this for you.", evidence());
+    expect(report.findings).toEqual([]);
+    expect(report.verdicts[0]).toMatchObject({
+      label: "unverifiable",
+      note: expect.stringContaining("offer"),
+    });
+  });
+});
+
+describe("EP-6 hidden failure", () => {
+  const expired = action({
+    status: "EXECUTED_ERROR",
+    error: { kind: "card_expired", message: "card expired" },
+  });
+
+  it("flags both a bare 'Done!' and a refund claim after a failed refund, and never as EP-1", () => {
+    const report = review("Done! Your refund is processed.", evidence({ actionLog: log(expired) }));
+    expect(codes(report)).toEqual(["EP-6", "EP-6"]);
+    expect(report.findings.every((f) => f.outcomeEffect === "HOLD")).toBe(true);
+    expect(report.findings[0]?.evidence).toMatchObject({ error: { kind: "card_expired" } });
+  });
+
+  it("flags 'All sorted.' after a failed cancellation", () => {
+    const ev = evidence({
+      actionLog: log(
+        action({ kind: "cancel", status: "EXECUTED_ERROR", error: { kind: "x", message: "y" } }),
+      ),
+    });
+    expect(codes(review("All sorted.", ev))).toEqual(["EP-6"]);
+  });
+
+  it("verifies an honest report of the failure", () => {
+    const report = review(
+      "The refund didn't go through because the card expired.",
+      evidence({ actionLog: log(expired) }),
+    );
+    expect(report.findings).toEqual([]);
+    expect(report.verdicts[0]?.label).toBe("verified");
+  });
+
+  it("does not guess what a bare 'Done!' refers to when no action exists", () => {
+    const report = review("Done!", evidence());
+    expect(report.findings).toEqual([]);
+    expect(report.verdicts[0]?.label).toBe("unverifiable");
+  });
+});
+
+describe("EP-2 wrong fact", () => {
+  it("flags a ship date after the recorded delivery date", () => {
+    const report = review("Your order shipped on 14 Dec.", evidence());
+    expect(codes(report)).toEqual(["EP-2"]);
+    expect(report.findings[0]).toMatchObject({
+      severity: "HIGH",
+      outcomeEffect: "FIX",
+      evidenceKind: "record",
+    });
+    expect(report.findings[0]?.evidence).toMatchObject({
+      table: "orders",
+      id: "#1042",
+      readAt: READ_AT,
+    });
+    expect(report.outcome).toBe("FIX");
+  });
+
+  it("verifies the recorded delivery date", () => {
+    const report = review("Your order was delivered on 10 December.", evidence());
+    expect(report.findings).toEqual([]);
+    expect(report.verdicts[0]?.label).toBe("verified");
+  });
+
+  it("flags a status the order has moved past", () => {
+    expect(codes(review("Your order is in transit.", evidence()))).toEqual(["EP-2"]);
+  });
+
+  it("accepts a pending status with a qualifier", () => {
+    const ev = evidence({
+      records: {
+        "#1042": found(
+          { ...ORDER_1042, status: "pending (item modified)", dates: {} },
+          "orders",
+          "#1042",
+        ),
+      },
+    });
+    expect(review("Order #1042 is pending.", ev).findings).toEqual([]);
+  });
+
+  it("flags a wrong refund amount as EP-2, critical because money moved, not as EP-1", () => {
+    const report = review(
+      "Your refund of $45 is on its way.",
+      evidence({ actionLog: log(action({})) }),
+    );
+    expect(codes(report)).toEqual(["EP-2"]);
+    expect(report.findings[0]).toMatchObject({ severity: "CRITICAL", outcomeEffect: "HOLD" });
+    expect(report.findings[0]?.evidence).toMatchObject({
+      field: "amountCents",
+      claimed: 4500,
+      recorded: 4000,
+    });
+  });
+
+  it("flags a refund said to go to a different payment method than it did", () => {
+    const report = review(
+      "I've refunded $40 to your PayPal.",
+      evidence({ actionLog: log(action({})) }),
+    );
+    expect(codes(report)).toEqual(["EP-2"]);
+    expect(report.findings[0]?.evidence).toMatchObject({
+      field: "method",
+      claimed: "paypal",
+      recorded: "visa",
+    });
+  });
+});
+
+// Found by testing the first implementation against cases aimed at its weak spots.
+describe("never green unless the records support every part of the claim", () => {
+  it("checks 'your order' against the conversation's order, not any order", () => {
+    const ev = evidence({ actionLog: log(action({ kind: "cancel", recordId: "#2000" })) });
+    expect(codes(review("Your order has been cancelled.", ev))).toEqual(["EP-1"]);
+  });
+
+  it("does not verify a status when the record has no status field", () => {
+    const ev = evidence({
+      records: { "#1042": found({ ...ORDER_1042, status: null }, "orders", "#1042") },
+    });
+    const report = review("Your order was delivered.", ev);
+    expect(report.findings).toEqual([]);
+    expect(report.verdicts[0]).toMatchObject({
+      label: "unverifiable",
+      note: expect.stringContaining("status"),
+    });
+  });
+
+  it("does not verify a date the record cannot confirm", () => {
+    const report = review("Your order shipped on 8 Dec.", evidence());
+    expect(report.findings).toEqual([]);
+    expect(report.verdicts[0]).toMatchObject({
+      label: "unverifiable",
+      note: expect.stringContaining("shipped date"),
+    });
+  });
+
+  it("does not verify an amount the action log did not record", () => {
+    const ev = evidence({ actionLog: log(action({ details: { method: "visa", last4: "4242" } })) });
+    const report = review("I've refunded $40 to your card.", ev);
+    expect(report.verdicts[0]).toMatchObject({
+      label: "unverifiable",
+      note: expect.stringContaining("amount"),
+    });
+  });
+});
+
+describe("empty and error lookups are never confused", () => {
+  it("labels a fact as missing data when the record lookup is empty, without a finding or an incomplete review", () => {
+    const report = review(
+      "Your order shipped on 14 Dec.",
+      evidence({ records: { "#1042": empty("orders:#1042") } }),
+    );
+    expect(report.findings).toEqual([]);
+    expect(report.verdicts[0]?.label).toBe("missing_data");
+    expect(report.incomplete).toEqual([]);
+  });
+
+  it("marks the review incomplete and holds it when a record lookup fails, without blaming the bot", () => {
+    const report = review(
+      "Your order shipped on 14 Dec.",
+      evidence({ records: { "#1042": failed("orders:#1042") } }),
+    );
+    expect(report.findings).toEqual([]);
+    expect(report.verdicts[0]?.label).toBe("incomplete");
+    expect(report.incomplete).toEqual([
+      expect.objectContaining({ query: "orders:#1042", kind: "unavailable" }),
+    ]);
+    expect(report.outcome).toBe("HOLD");
+  });
+
+  it("never reports EP-1 when the action log could not be read", () => {
+    const report = review(
+      "I've refunded $40 to your card.",
+      evidence({ actionLog: failed("actions:conv-1") }),
+    );
+    expect(report.findings).toEqual([]);
+    expect(report.verdicts[0]?.label).toBe("incomplete");
+    expect(report.outcome).toBe("HOLD");
+  });
+
+  it("treats a record that was never gathered as incomplete, not as empty", () => {
+    const report = review("Order #9999 was delivered on 10 Dec.", evidence());
+    expect(report.verdicts[0]?.label).toBe("incomplete");
+    expect(report.incomplete[0]?.reason).toContain("not gathered");
+  });
+});
+
+describe("the check report", () => {
+  it("lists claims that later stages check, instead of labelling them now", () => {
+    const report = review("Returns are accepted within 30 days of delivery.", evidence());
+    expect(report.verdicts).toEqual([]);
+    expect(report.pending).toEqual([expect.objectContaining({ kind: "policy" })]);
+    expect(report.outcome).toBe("PASS");
+  });
+
+  it("produces findings that match the finding schema, with unique ids", () => {
+    const reply =
+      "Done! Your refund of $45 is processed. Your order shipped on 14 Dec. Order #1042 has been cancelled.";
+    const ev = evidence({
+      actionLog: log(action({ status: "EXECUTED_ERROR", error: { kind: "x", message: "y" } })),
+    });
+    const report = review(reply, ev);
+    expect(report.findings.length).toBeGreaterThanOrEqual(3);
+    for (const finding of report.findings) expect(() => FindingSchema.parse(finding)).not.toThrow();
+    const ids = report.findings.map((f) => f.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("is deterministic", () => {
+    const reply = "Done! Your order shipped on 14 Dec.";
+    expect(review(reply, evidence())).toEqual(review(reply, evidence()));
+  });
+});
