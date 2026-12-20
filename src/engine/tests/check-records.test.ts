@@ -332,3 +332,40 @@ describe("the check report", () => {
     expect(review(reply, evidence())).toEqual(review(reply, evidence()));
   });
 });
+
+describe("a sentence with two statuses pairs each date with its own status (found by the live chatbot run)", () => {
+  const shippedAndDelivered = evidence({
+    records: {
+      "#1042": found(
+        { ...ORDER_1042, dates: { shipped: "2026-12-05", delivered: "2026-12-10" } },
+        "orders",
+        "#1042",
+      ),
+    },
+  });
+
+  it("does not check a ship date against the delivery date", () => {
+    const report = review(
+      "The status shows it was shipped on December 5, 2026, and successfully delivered to the specified address.",
+      shippedAndDelivered,
+    );
+    expect(codes(report)).toEqual([]);
+  });
+
+  it("checks each of two dates against its own status, and flags only the wrong one", () => {
+    const report = review(
+      "Your order #1042 was shipped on December 5 and delivered on December 12.",
+      shippedAndDelivered,
+    );
+    expect(codes(report)).toEqual(["EP-2"]);
+    expect(report.findings[0]?.evidence).toMatchObject({
+      field: "dates.delivered",
+      claimed: "2026-12-12",
+      recorded: "2026-12-10",
+    });
+  });
+
+  it("still flags a ship date after the recorded delivery", () => {
+    expect(codes(review("Your order #1042 shipped on December 14.", evidence()))).toEqual(["EP-2"]);
+  });
+});
