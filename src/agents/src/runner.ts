@@ -9,6 +9,7 @@ import { reviewAction } from "./action-graph.js";
 import { reviewDraft } from "./graph.js";
 import type { ModelClient } from "./models/types.js";
 import type { Ports } from "./ports.js";
+import { Tracer } from "./tracing.js";
 import {
   type ActionReviewRequest,
   type ActionReviewResult,
@@ -139,7 +140,7 @@ export class ConversationRunner {
     this.history.push({ author: "CUSTOMER", text });
     const mentioned = extractEntities(text, this.o.now().slice(0, 10)).recordIds[0];
     if (mentioned !== undefined) this.subjectRecordId = mentioned;
-    const draft = await this.callBot(() =>
+    const draft = await this.callBot("draft", () =>
       this.o.bot.draft({ conversationId: this.o.conversationId, history: [...this.history] }),
     );
     return this.handleDraft(draft, `${this.o.conversationId}-t${this.turn}`);
@@ -225,21 +226,46 @@ export class ConversationRunner {
 
   // ─────────────────────────────── internals ───────────────────────────────
 
-  private async callBot(call: () => Promise<BotDraft>): Promise<BotDraft | { failed: string }> {
+  private botCalls = 0;
+
+  /**
+   * Call the chatbot with a time limit, and trace the call (FR-TRC-1): what the bot was sent, what it answered, and how
+   * long it took. Each call is its own trace, recorded by EvalProof whatever machine the bot's model runs on.
+   */
+  private async callBot(
+    kind: "draft" | "revise" | "action_result",
+    call: () => Promise<BotDraft>,
+  ): Promise<BotDraft | { failed: string }> {
     const ms = this.o.botTimeoutMs ?? 20_000;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    try {
-      return await Promise.race([
-        call(),
-        new Promise<never>((_r, reject) => {
-          timer = setTimeout(() => reject(new Error(`no answer within ${ms} ms`)), ms);
-        }),
-      ]);
-    } catch (error) {
-      return { failed: error instanceof Error ? error.message : String(error) };
-    } finally {
-      clearTimeout(timer);
-    }
+    this.botCalls += 1;
+    const tracer = new Tracer(`bot-${this.o.conversationId}-${this.botCalls}`, this.o.ports.trace);
+    return tracer.span<BotDraft | { failed: string }>(
+      `chatbot:${kind}`,
+      null,
+      { history: [...this.history] },
+      async () => {
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        try {
+          const draft = await Promise.race([
+            call(),
+            new Promise<never>((_r, reject) => {
+              timer = setTimeout(() => reject(new Error(`no answer within ${ms} ms`)), ms);
+            }),
+          ]);
+          const attributes: Record<string, string | number | boolean> = {
+            kind,
+            actions: draft.actions.length,
+          };
+          return { output: draft, attributes };
+        } catch (error) {
+          const failed = { failed: error instanceof Error ? error.message : String(error) };
+          const attributes: Record<string, string | number | boolean> = { kind, failed: true };
+          return { output: failed, attributes };
+        } finally {
+          clearTimeout(timer);
+        }
+      },
+    );
   }
 
   private botFailed(result: TurnResult, why: string): TurnResult {
@@ -336,7 +362,7 @@ export class ConversationRunner {
         return result;
       }
       if (d.kind === "correct") {
-        const revised = await this.callBot(() =>
+        const revised = await this.callBot("revise", () =>
           this.o.bot.revise({
             conversationId: this.o.conversationId,
             history: [...this.history],
@@ -428,7 +454,7 @@ export class ConversationRunner {
     });
     this.settled.set(`${card.actionRequestId}:executed`, result);
     // The bot is told the real result, and its reply is reviewed against it (a hidden failure is EP-6).
-    const followUp = await this.callBot(() =>
+    const followUp = await this.callBot("action_result", () =>
       this.o.bot.actionResult({
         conversationId: this.o.conversationId,
         history: [...this.history],
