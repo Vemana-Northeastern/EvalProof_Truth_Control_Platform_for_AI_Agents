@@ -58,6 +58,8 @@ const evidence = (overrides: Partial<Evidence> = {}): Evidence => ({
   actionLog: log(),
   records: { "#1042": found(ORDER_1042, "orders", "#1042") },
   subjectRecordId: "#1042",
+  rules: empty("policy_rules:northwind"),
+  reviewDate: "2026-12-20",
   ...overrides,
 });
 
@@ -305,9 +307,9 @@ describe("empty and error lookups are never confused", () => {
 
 describe("the check report", () => {
   it("lists claims that later stages check, instead of labelling them now", () => {
-    const report = review("Returns are accepted within 30 days of delivery.", evidence());
+    const report = review("This jacket runs a little large.", evidence());
     expect(report.verdicts).toEqual([]);
-    expect(report.pending).toEqual([expect.objectContaining({ kind: "policy" })]);
+    expect(report.pending).toEqual([expect.objectContaining({ kind: "opinion" })]);
     expect(report.outcome).toBe("PASS");
   });
 

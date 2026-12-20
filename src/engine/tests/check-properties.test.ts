@@ -49,6 +49,8 @@ const evidenceFor = (entries: ActionEntry[], broken: boolean): Evidence => ({
         },
   records: {},
   subjectRecordId: "#1042",
+  rules: { state: "empty", query: "rules", readAt: "2026-12-20T10:00:00Z" },
+  reviewDate: "2026-12-20",
 });
 
 describe("action checks hold for any action log", () => {
@@ -80,6 +82,43 @@ describe("action checks hold for any action log", () => {
         },
       ),
       { numRuns: 2000 },
+    );
+  });
+});
+
+describe("policy checks hold for any rule value", () => {
+  it("flags a stated return window exactly when it differs from the approved rule", () => {
+    fc.assert(
+      fc.property(
+        fc.integer({ min: 1, max: 365 }),
+        fc.integer({ min: 1, max: 365 }),
+        (ruleDays, statedDays) => {
+          const ev: Evidence = {
+            ...evidenceFor([], false),
+            rules: {
+              state: "found",
+              query: "rules",
+              records: [{ table: "policy_rules", id: "w" }],
+              readAt: "2026-12-20T10:00:00Z",
+              value: [
+                {
+                  id: "R-1",
+                  version: 1,
+                  clause: "§1",
+                  status: "approved",
+                  body: { topic: "return_window", days: ruleDays, from: "delivery" },
+                },
+              ],
+            },
+          };
+          const claims = extractClaims(`You can return it within ${statedDays} days.`, {
+            referenceDate: "2026-12-20",
+          }).claims;
+          const codes = runChecks(claims, ev).findings.map((f) => f.code);
+          expect(codes).toEqual(ruleDays === statedDays ? [] : ["EP-4"]);
+        },
+      ),
+      { numRuns: 1000 },
     );
   });
 });
