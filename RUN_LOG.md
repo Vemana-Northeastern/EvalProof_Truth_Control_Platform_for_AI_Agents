@@ -122,3 +122,10 @@ stored.
 - **Summary:** 1 incident (EP-2, 3 times) with a model-written likely cause; report narrative by the model, every number matching a computed figure (checked by hand); report write 4251 ms
 - **Full output:** `reports/agents/insights-smoke.json`
 
+## 2026-12-20 22:33:31 UTC: ethics gate
+
+- **Status:** PASS
+- **Commit:** 4e79568+dirty
+- **Started / finished (UTC):** 2026-12-20T22:33:31Z / 2026-12-20T22:33:32Z
+- **Summary:** 9 passed, 0 failed, 1 not run
+

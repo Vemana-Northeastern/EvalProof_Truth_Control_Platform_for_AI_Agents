@@ -1318,3 +1318,52 @@ and drafted the documentation for my review.
 **Evidence, commit, and next step:** `src/agents/src/staff/`, `src/agents/tests/leakage.test.ts`,
 `reports/agents/staff-smoke.json`, and this entry. Next: Phase D, Step 19: the Incident Analyst and Report Writer,
 with numbers only from records, and tracing checked on every step.
+
+## 2026-12-20: Incidents, reports and complete traces (Phase D, Step 19)
+
+**Date:** 2026-12-20
+
+**What I tried and expected:** The last step of the multi-agent phase:
+- the Incident Analyst, which groups repeated mistakes and names a likely cause;
+- the Report Writer, which writes summaries whose numbers come only from records;
+- a check that every step leaves a trace.
+
+The leakage tests had to cover the new agents too.
+
+**What happened / what I found difficult or checked:**
+- I split each agent's work by who can be trusted with what. Code groups findings (same mistake type, same rule or
+  record field, at least 3 times) and computes every report figure: outcomes, hold rate, findings by code and
+  severity, claim counts, and a truth score shown with its counts. The model only writes the incident's title and
+  likely cause (labelled as judgment) and the report's text.
+- The report check accepts a number only if it is one of the computed figures. Writing it, I saw that a date such as
+  2026-12-20 would make "12" and "20" acceptable as counts, so dates now count as whole tokens.
+- Two real Sonnet calls, read before going further. The incident's likely cause was sensible: the bot not reading the
+  delivered-date field, or using a shipped or estimated date. I checked every number in the real report by hand
+  against the computed figures, and all were correct.
+- Doing that check showed the limit of the number check: it confirms each number is a real figure, not that it is
+  attached to the right label. "3 got HOLD" would pass when 3 is the FIX count. I documented this as a known limit
+  rather than claiming the check guarantees a correct report.
+- The trace checker confirms each trace is a complete tree: one root, every parent present, every expected step, and
+  every model call under an agent span, never under the Judge, the Receipt Writer or the Consent Verifier. It runs on
+  a customer review, an action review and a staff job. To pass, every staff agent now runs in its own span.
+- All 13 new tests passed on their first run. As in the other Phase D steps, the code came before its tests.
+
+**What I did next:**
+- `src/agents/src/staff/insights.ts` and `src/agents/src/trace-check.ts`; staff agents wrapped in their own spans.
+- 13 new tests, including leakage checks on both new agents (masked examples only; no reply text in the report
+  prompt) and a replay of the real replies. The agents package has 117 tests, plus 3 live tests.
+- The real run in `reports/agents/insights-smoke.json`, logged in `RUN_LOG.md`; the agents README and the main README.
+- The audit, rerun after this step: `reports/frictional/audit-9-2026-12-20/`, kept exactly as the tool wrote it.
+
+**What Claude or another person contributed:** I approved the step. Claude wrote the agents, the trace checker and the
+tests, ran the two real calls, checked the report's numbers against the figures, found the date-token gap, identified
+the number check's limit, and drafted the documentation for my review.
+
+**What I understand now / still do not understand:**
+- A check on numbers is not a check on meaning. It stops invented and rounded figures, but a correct report still
+  needs a reader, or a stricter check that ties each number to its label.
+- Phase D is complete: the customer-side review graph, the action path, the staff agents, incidents, reports and
+  tracing, all on real Claude models through `claude -p`, with leakage tests between the two sides.
+
+**Evidence, commit, and next step:** `src/agents/src/staff/insights.ts`, `src/agents/src/trace-check.ts`,
+`reports/agents/insights-smoke.json`, and this entry. Next: Phase E, Step 20, the separate demo chatbot (Ollama).
