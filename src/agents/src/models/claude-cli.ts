@@ -3,7 +3,7 @@ import { spawn } from "node:child_process";
 import { z } from "zod";
 
 import { MODEL_ASSIGNMENTS } from "./catalogue.js";
-import { parseModelOutput } from "./ollama.js";
+import { parseModelOutput } from "./parse.js";
 import type { ModelClient, ModelRequest, ModelResult } from "./types.js";
 
 export interface ProcessOutput {

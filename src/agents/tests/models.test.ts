@@ -2,10 +2,14 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
 import {
+  AnthropicApiClient,
+  CLAUDE_MODEL_IDS,
   MODEL_ASSIGNMENTS,
-  OllamaClient,
+  modelClientForEnvironment,
   RecordedModelClient,
   RecordingModelClient,
+  type ModelResult,
+  parseModelOutput,
   requestKey,
 } from "../src/index.js";
 
@@ -17,78 +21,117 @@ const ask = {
   schema: Schema,
 };
 
-function fakeFetch(reply: () => Promise<Response>) {
-  const calls: { url: string; init: RequestInit }[] = [];
-  const impl = ((url: string, init: RequestInit) => {
-    calls.push({ url, init });
-    return reply();
-  }) as unknown as typeof fetch;
-  return { impl, calls };
-}
-
-const chat = (content: string): Promise<Response> =>
-  Promise.resolve(
-    new Response(JSON.stringify({ message: { role: "assistant", content } }), { status: 200 }),
-  );
-
-describe("the local Ollama client", () => {
-  it("asks for schema-shaped output at temperature 0 with a fixed seed, and sends no credentials", async () => {
-    const { impl, calls } = fakeFetch(() =>
-      chat(JSON.stringify({ statements: ["Order #1042 arrived."] })),
+describe("the Anthropic API client (the live deployed app only)", () => {
+  type Sent = { url: string; headers: Headers; body: Record<string, unknown> };
+  function fakeApi(reply: (body: Record<string, unknown>) => Response) {
+    const sent: Sent[] = [];
+    const impl = (async (url: string | URL | Request, init?: RequestInit) => {
+      const body = JSON.parse(String(init?.body)) as Record<string, unknown>;
+      sent.push({ url: String(url), headers: new Headers(init?.headers), body });
+      return reply(body);
+    }) as unknown as typeof fetch;
+    return { impl, sent };
+  }
+  const message = (text: string, model: string, stop = "end_turn") =>
+    new Response(
+      JSON.stringify({
+        id: "msg_1",
+        type: "message",
+        role: "assistant",
+        model,
+        content: [{ type: "text", text }],
+        stop_reason: stop,
+        stop_sequence: null,
+        usage: { input_tokens: 10, output_tokens: 5 },
+      }),
+      { status: 200, headers: { "content-type": "application/json" } },
     );
-    const client = new OllamaClient({ fetchImpl: impl });
+
+  it("asks the agent's model for schema-shaped output at its effort, with server-side fallbacks for Sonnet", async () => {
+    const api = fakeApi((b) => message(JSON.stringify({ statements: ["ok"] }), String(b.model)));
+    const client = new AnthropicApiClient({ apiKey: "test-key", fetchImpl: api.impl });
     const r = await client.complete(ask);
     expect(r).toMatchObject({
       ok: true,
-      value: { statements: ["Order #1042 arrived."] },
-      model: "ollama:qwen3:4b",
+      value: { statements: ["ok"] },
+      model: "anthropic:claude-sonnet-5-5",
     });
-    const call = calls[0];
-    expect(call?.url).toBe("http://127.0.0.1:11434/api/chat");
-    const body = JSON.parse(String(call?.init.body)) as Record<string, unknown>;
-    expect(body).toMatchObject({
-      model: MODEL_ASSIGNMENTS.map_policy.ollama,
-      stream: false,
-      options: { temperature: 0, seed: 7 },
+    const sent = api.sent[0];
+    expect(sent?.body).toMatchObject({
+      model: "claude-sonnet-5-5",
+      system: "sys",
+      fallbacks: "default",
     });
-    expect(body.format).toMatchObject({ type: "object" });
-    const headers = new Headers(call?.init.headers);
-    expect(headers.has("authorization")).toBe(false);
-    expect(JSON.stringify(call?.init)).not.toMatch(/api[_-]?key/i);
+    expect(sent?.body.output_config).toMatchObject({
+      effort: "medium",
+      format: { type: "json_schema" },
+    });
+    expect(sent?.headers.get("anthropic-beta")).toContain("server-side-fallback-2026-07-01");
   });
 
-  it("lets a workspace choose another model per task", async () => {
-    const { impl, calls } = fakeFetch(() => chat(JSON.stringify({ statements: ["x"] })));
-    await new OllamaClient({ fetchImpl: impl, models: { map_policy: "gemma3:4b" } }).complete(ask);
-    expect(JSON.parse(String(calls[0]?.init.body))).toMatchObject({ model: "gemma3:4b" });
+  it("sends Haiku tasks at low effort without fallbacks", async () => {
+    const api = fakeApi((b) =>
+      message(
+        JSON.stringify({ subjectRecordId: null, intent: "x", specialists: [] }),
+        String(b.model),
+      ),
+    );
+    const r = await new AnthropicApiClient({ apiKey: "k", fetchImpl: api.impl }).complete({
+      task: "coordinate",
+      system: "s",
+      prompt: "p",
+      schema: z.object({
+        subjectRecordId: z.string().nullable(),
+        intent: z.string(),
+        specialists: z.array(z.string()),
+      }),
+    });
+    expect(r.ok).toBe(true);
+    expect(api.sent[0]?.body).toMatchObject({ model: "claude-haiku-5-5" });
+    expect(api.sent[0]?.body).not.toHaveProperty("fallbacks");
+    expect(api.sent[0]?.body.output_config).toMatchObject({ effort: "low" });
   });
 
-  it("reports each kind of failure instead of throwing", async () => {
-    const cases: [() => Promise<Response>, string][] = [
-      [() => Promise.resolve(new Response("busy", { status: 503 })), "unavailable"],
-      [() => Promise.reject(new TypeError("fetch failed: connection refused")), "unavailable"],
-      [() => chat("not json"), "invalid_output"],
-      [() => chat(JSON.stringify({ statements: [] })), "invalid_output"],
+  it("reports a refusal, invalid output and an API error as failures instead of throwing", async () => {
+    const cases: [(b: Record<string, unknown>) => Response, string][] = [
+      [(b) => message("", String(b.model), "refusal"), "unavailable"],
+      [(b) => message("not json", String(b.model)), "invalid_output"],
       [
-        () => Promise.resolve(new Response(JSON.stringify({ unexpected: true }), { status: 200 })),
-        "invalid_output",
+        () =>
+          new Response(
+            JSON.stringify({
+              type: "error",
+              error: { type: "invalid_request_error", message: "bad" },
+            }),
+            { status: 400 },
+          ),
+        "unavailable",
       ],
     ];
     for (const [reply, reason] of cases) {
-      const r = await new OllamaClient({ fetchImpl: fakeFetch(reply).impl }).complete(ask);
+      const r = await new AnthropicApiClient({
+        apiKey: "k",
+        fetchImpl: fakeApi(reply).impl,
+      }).complete(ask);
       expect(r).toMatchObject({ ok: false, reason });
     }
   });
 
-  it("times out a model that does not answer", async () => {
-    const hang = ((_url: string, init: RequestInit) =>
-      new Promise((_resolve, reject) => {
-        init.signal?.addEventListener("abort", () =>
-          reject(new DOMException("timed out", "TimeoutError")),
-        );
-      })) as unknown as typeof fetch;
-    const r = await new OllamaClient({ fetchImpl: hang, timeoutMs: 20 }).complete(ask);
-    expect(r).toMatchObject({ ok: false, reason: "timeout" });
+  it("is used only when the deployment setting asks for it; otherwise the agents use claude -p", () => {
+    expect(modelClientForEnvironment({}).name).toBe("claude-cli");
+    expect(modelClientForEnvironment({ EVALPROOF_MODEL_ACCESS: "cli" }).name).toBe("claude-cli");
+    expect(
+      modelClientForEnvironment({ EVALPROOF_MODEL_ACCESS: "api", ANTHROPIC_API_KEY: "test-key" })
+        .name,
+    ).toBe("anthropic-api");
+    expect(() => modelClientForEnvironment({ EVALPROOF_MODEL_ACCESS: "api" })).toThrow(
+      /no Anthropic API key/,
+    );
+  });
+
+  it("every agent task has a current Claude model id", () => {
+    for (const a of Object.values(MODEL_ASSIGNMENTS))
+      expect(CLAUDE_MODEL_IDS[a.claude]).toMatch(/^claude-(haiku|sonnet|opus)-5-5$/);
   });
 });
 
@@ -96,7 +139,12 @@ describe("recorded replies", () => {
   it("replays a reply only for the exact same request, and validates it like a live one", async () => {
     const key = requestKey("map_policy", "sys", "Order #1042 arrived.");
     const client = new RecordedModelClient([
-      { requestHash: key, task: "map_policy", model: "qwen3:4b", raw: '{"statements":["ok"]}' },
+      {
+        requestHash: key,
+        task: "map_policy",
+        model: "claude-sonnet-5-5",
+        raw: '{"statements":["ok"]}',
+      },
     ]);
     expect(await client.complete(ask)).toMatchObject({ ok: true, value: { statements: ["ok"] } });
     expect(await client.complete({ ...ask, prompt: "changed" })).toMatchObject({
@@ -104,15 +152,24 @@ describe("recorded replies", () => {
       reason: "not_recorded",
     });
     const bad = new RecordedModelClient([
-      { requestHash: key, task: "map_policy", model: "qwen3:4b", raw: '{"statements":[]}' },
+      {
+        requestHash: key,
+        task: "map_policy",
+        model: "claude-sonnet-5-5",
+        raw: '{"statements":[]}',
+      },
     ]);
     expect(await bad.complete(ask)).toMatchObject({ ok: false, reason: "invalid_output" });
   });
 
   it("a recording client keeps what a live client said, ready to replay", async () => {
-    const live = new OllamaClient({
-      fetchImpl: fakeFetch(() => chat('{"statements":["saved"]}')).impl,
-    });
+    const live = {
+      name: "live",
+      complete: <T>(r: Parameters<RecordedModelClient["complete"]>[0]) =>
+        Promise.resolve(
+          parseModelOutput(r.schema, '{"statements":["saved"]}', "live", 1),
+        ) as Promise<ModelResult<T>>,
+    };
     const recorder = new RecordingModelClient(live);
     await recorder.complete(ask);
     const replay = new RecordedModelClient(recorder.recorded);

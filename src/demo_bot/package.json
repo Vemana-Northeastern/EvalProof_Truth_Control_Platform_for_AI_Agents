@@ -2,7 +2,7 @@
   "name": "@evalproof/demo-bot",
   "version": "0.1.0",
   "private": true,
-  "description": "The demo customer-support chatbot that EvalProof reviews. A separate service on an open model (Ollama locally or hosted, WebLLM in the browser), with careful, sloppy and buggy variants and fault switches.",
+  "description": "The demo customer-support chatbot that EvalProof reviews. A separate service on Claude Haiku (claude -p locally; the API in the live app only), with careful, sloppy and buggy variants and fault switches.",
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",
@@ -20,6 +20,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {

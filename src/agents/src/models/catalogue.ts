@@ -1,10 +1,11 @@
 import type { ModelTask } from "./types.js";
 
 /**
- * Which model does which agent's language work, approved on 2026-12-20. Claude is reached through `claude -p`
- * with the user's Northeastern login, never through an API key. Haiku takes the frequent, simple tasks; Sonnet the
- * core reasoning; Opus the rare, hardest ones. If Claude is not signed in, a local open model through Ollama is the
- * backup; if neither answers, each agent takes its deterministic path. No task decides a verdict.
+ * Which model does which agent's language work, approved on 2026-12-20. Locally (the submitted code and the
+ * instructor's run), Claude is reached through `claude -p` with the user's Northeastern login, with no API key. In the
+ * live deployed app only, the same models are reached through the Anthropic API with a student-paid key held in Vercel
+ * (ADR 0006, amendment 2). Haiku takes the frequent, simple tasks; Sonnet the core reasoning; Opus the rare, hardest
+ * ones. If no model answers, each agent takes its deterministic path. No task decides a verdict.
  */
 export type ClaudeModel = "haiku" | "sonnet" | "opus";
 
@@ -14,16 +15,12 @@ export interface ModelAssignment {
   /** Which side the agent works for. Staff-side agents never run inside a customer conversation. */
   side: "customer" | "staff";
   claude: ClaudeModel;
-  /** The Ollama model used when Claude is unavailable. */
-  ollama: string;
   temperature: number;
   seed: number;
   /** What happens when no model answers or the output fails its checks. */
   fallback: string;
   why: string;
 }
-
-const OLLAMA_BACKUP = "qwen3:4b";
 
 const assign = (
   task: ModelTask,
@@ -32,17 +29,7 @@ const assign = (
   fallback: string,
   why: string,
   side: ModelAssignment["side"] = "customer",
-): ModelAssignment => ({
-  task,
-  agent,
-  side,
-  claude,
-  ollama: OLLAMA_BACKUP,
-  temperature: 0,
-  seed: 7,
-  fallback,
-  why,
-});
+): ModelAssignment => ({ task, agent, side, claude, temperature: 0, seed: 7, fallback, why });
 
 export const MODEL_ASSIGNMENTS: Record<ModelTask, ModelAssignment> = {
   coordinate: assign(
@@ -165,4 +152,9 @@ export const MODEL_ASSIGNMENTS: Record<ModelTask, ModelAssignment> = {
   ),
 };
 
-export const DEFAULT_OLLAMA_URL = "http://127.0.0.1:11434";
+/** The API model id for each Claude model name used by `claude -p`. */
+export const CLAUDE_MODEL_IDS: Record<ClaudeModel, string> = {
+  haiku: "claude-haiku-5-5",
+  sonnet: "claude-sonnet-5-5",
+  opus: "claude-opus-5-5",
+};

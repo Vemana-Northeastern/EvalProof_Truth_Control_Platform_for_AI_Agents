@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 
-import { parseModelOutput } from "./ollama.js";
+import { parseModelOutput } from "./parse.js";
 import type { ModelClient, ModelRequest, ModelResult, ModelTask } from "./types.js";
 
 /** One recorded model reply, keyed by the exact request it answered. */
