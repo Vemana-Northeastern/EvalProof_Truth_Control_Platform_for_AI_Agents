@@ -7,17 +7,29 @@ three calls (`draft`, `revise`, `actionResult`), and its shapes match EvalProof'
 ```ts
 import { DemoBot, OllamaChat } from "@evalproof/demo-bot";
 
-const bot = new DemoBot({ chat: new OllamaChat("qwen3:4b"), variant: "careful", faults: [] });
+const bot = new DemoBot({ chat: new OllamaChat(), variant: "careful", faults: [] });
 ```
 
 ## Model
 
 | Where | Model access | Key? |
 |---|---|---|
-| This laptop (the instructor's run) | `OllamaChat("qwen3:4b")` on `http://127.0.0.1:11434` | None |
+| This laptop (the instructor's run) | `OllamaChat()`: qwen2.5:3b on `http://127.0.0.1:11434` (qwen3:4b by name) | None |
 | The public demo | The same `OllamaChat` pointed at a self-hosted Ollama server (the base URL is a setting) | None |
 | A visitor's browser | `WebLlmChat(engine)`, with the engine created by the web app | None |
 | Tests | `ScriptedChat` and a tool-echoing test model | None |
+
+**Default model: qwen2.5:3b, chosen by measurement** (2026-12-20, `reports/demo_bot/speed.json`). The same question
+was asked twice of each model:
+
+| Model | Draft time (tool lookup and answer) | Used its tool | Correct date |
+|---|---|---|---|
+| qwen3:4b (thinking) | 19.4 s, 19.0 s | Yes | Yes |
+| qwen2.5:3b | 5.4 s, 2.2 s | Yes | Yes |
+
+With qwen2.5:3b and the review's first three agent steps running in parallel, a full real turn (chatbot plus review
+on real Claude) took 8.2 seconds, against 90 to 187 seconds before. The client asks Ollama for each model's
+capabilities once, and requests thinking only from models that can think.
 
 qwen3 is a thinking model. The client asks Ollama for thinking explicitly, so the reasoning comes back in a separate
 field and is discarded; only the answer reaches the customer. Tested on 2026-12-20: with thinking switched off, qwen3:4b
@@ -71,9 +83,10 @@ qwen3:4b on this Mac, reviewed by EvalProof's agents on real Claude, 3 customer 
   Visa, asking the customer to confirm. It passed. It asked for confirmation in words instead of using
   `request_refund`, so no card appeared on that turn.
 - **Speed:** 90 to 187 seconds per turn. Each qwen3:4b call took about 13 seconds whatever the thinking setting, and a
-  turn makes several bot calls plus about 5 Claude review calls per draft.
+  turn makes several bot calls plus about 5 Claude review calls per draft. This led to the measured switch to
+  qwen2.5:3b and the parallel review described above.
 
-To run it again (needs Ollama with qwen3:4b, and `claude -p` signed in):
+To run it again (needs Ollama with qwen3:4b and qwen2.5:3b, and `claude -p` signed in):
 
 ```bash
 EVALPROOF_LIVE=1 npx pnpm@9.15.9 --filter @evalproof/demo-bot exec vitest run
@@ -81,6 +94,6 @@ EVALPROOF_LIVE=1 npx pnpm@9.15.9 --filter @evalproof/demo-bot exec vitest run
 
 ## Known limits
 
-- The bot is slow on a laptop (about 13 seconds per model call), so a full turn with a correction takes minutes.
+- qwen2.5:3b is fast on this Mac's GPU. On a CPU-only hosted server it will be slower; that is measured when deployed.
 - The WebLLM path is tested with a fake engine only; it is checked in a real browser with the web app.
 - An external company's bot connecting over HTTP (FR-BOT-4) comes with the API.

@@ -37,11 +37,16 @@ flowchart LR
 | Calculator | Says which amounts were combined and how | Sonnet | Every amount must be in the sentence or the record; code does the arithmetic (EP-3) |
 | Policy Interpreter (in a reply) | Restates a policy sentence in the rule's terms | Sonnet | No new figures; the engine compares the restatement with the approved rule |
 | Action Verifier | Reads the timing of an action the rules left unclear | Haiku | The engine checks the action log |
-| Privacy Guard | Finds names, street addresses and account numbers | Sonnet | The quote must be in the draft; a finding only when the records say it is someone else's (EP-7), or the customer's own before verification (EP-9); values are masked |
+| Privacy Guard | Finds names, street addresses and account numbers (scans the whole draft, in parallel with the first steps) | Sonnet | The quote must be in the draft; a finding only when the records say it is someone else's (EP-7), or the customer's own before verification (EP-9); values are masked |
 | Judge | Merges the specialists' results with the engine's report rules and decides the outcome | **None** | — |
 | Corrector | Writes the correction note for the chatbot | Sonnet | Every number must already be in the template built from the findings |
 | Receipt Writer | Writes the decision to the hash-chained ledger | None | — |
 | Hand-off | Turns the outcome into what each person sees; writes the staff ticket summary | Haiku | The summary may only use numbers in the reasons |
+
+**The first three steps run in parallel.** The Coordinator, the Claim Extractor and the Privacy Guard's scan for names
+and addresses each need only the draft, so they run at the same time and join before the evidence lookups. In the
+measured real turn, their three Claude calls (3.7, 2.9 and 2.4 seconds) overlapped. The stop flag is an OR, so a step
+can stop the review and no parallel step can undo it.
 
 Each model-assisted reading is kept as its own claim (`derivedFrom` names the original) and checked in its own right;
 the original claim's result is always kept too.
