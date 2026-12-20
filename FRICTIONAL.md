@@ -774,3 +774,53 @@ the gap is strong, but the harness that tests it is not built yet.
 **Evidence, commit, and next step:** `docs/PREDICTION_CHECKS.md`, `reports/sanity/`, the two scripts and their tests,
 `PREDICTIONS.md`, `docs/DATA_PLAN.md`, `reports/frictional/audit-2-2026-12-20/`, and this entry. Next: Phase C, Step 11,
 claim extraction, with tests written first.
+
+## 2026-12-20: Core and reach predictions (Phase B, Step 10c)
+
+**Date:** 2026-12-20
+
+**What I tried and expected:** After the prediction checks, I questioned whether the AI judge comparison was needed at
+all. My first thought was that the real comparison is the open-model chatbot on its own versus the chatbot with
+EvalProof in front of it. I expected to drop the judge.
+
+**What happened / what I found difficult or checked:**
+- The two comparisons answer different questions. Chatbot alone versus chatbot with EvalProof asks whether EvalProof is
+  useful at all. The chatbot makes the mistakes and has no check of its own, so it cannot catch them. EvalProof versus an
+  AI judge asks whether EvalProof's record-checking design is needed, or whether one simple AI check would do as well.
+  Without the judge, nothing in the project could prove the main claim wrong.
+- I was not sure EvalProof could beat a strong AI judge on accuracy. Given the same records and action log, a strong
+  model may catch many of the same mistakes. Betting the project on that one comparison would have been risky.
+- EvalProof's value is not only accuracy. It gives the same verdict every time, it blocks a bad action before it
+  happens, it shows the exact record and rule behind each finding, and it needs no model call to decide. These can all
+  be measured.
+
+**What I did next:**
+- I split the predictions into tiers, decided before any run. **Core**: what EvalProof is built to do, held with high
+  confidence. **Reach**: beating the AI judge on accuracy (P2), which I hope for but do not expect. **Exploratory**:
+  descriptive questions.
+- I lowered P2's confidence from 60% to 40%, my decision, before any run. P2's withdrawal condition is unchanged. If it
+  triggers, only the "more accurate than an AI judge" claim is withdrawn.
+- I added three predictions. P10 (core, 85%): the chatbot alone lets every catalogue mistake through, and EvalProof
+  flags at least 80% of them before the reply is sent. P11: EvalProof gives the same verdict on repeated reviews and the
+  judge does not always. P12: EvalProof's decision needs no model call.
+- The case-count check now covers P10: at the planned and the backup counts, the lower bound stays above P10's target.
+  The product requirements (version 0.3) list the chatbot-alone baseline first. The data plan lists the P10 case
+  counts.
+- I ran the audit again. It reads all 12 predictions with numeric confidences, and the report is saved in
+  `reports/frictional/audit-3-2026-12-20/`.
+
+**What Claude or another person contributed:** I asked why a judge was needed and whether the claim was too big. I
+decided that the chatbot comparison should be the confident, achievable claim and that the judge should be a reach. I
+also lowered the judge's confidence. Claude explained the difference between the two comparisons, suggested measuring
+consistency and model calls, and wrote the changes.
+
+**What I understand now / still do not understand:**
+- Being honest about difficulty does not mean dropping the hard test. Keeping a reach goal on record, with a lower
+  confidence, shows what I am aiming for without making the whole project depend on it.
+- I do not know yet how many of the open-model chatbot's mistakes will fall outside the catalogue. P10 counts them
+  separately, so the number will show how much of the chatbot's behaviour EvalProof covers.
+
+**Evidence, commit, and next step:** `PREDICTIONS.md` (tiers, the P2 revision, P10 to P12), `docs/PREDICTION_CHECKS.md`
+version 0.2, `scripts/config/sample_size.toml`, `reports/sanity/sample_size.json`, `docs/PRODUCT_REQUIREMENTS.md`
+version 0.3, `docs/DATA_PLAN.md`, `reports/frictional/audit-3-2026-12-20/`, and this entry. Next: Phase C, Step 11,
+claim extraction, with tests written first.
