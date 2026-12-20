@@ -36,3 +36,6 @@ reports/stryker/tmp/
 .idea/
 .vscode/
 *.swp
+
+# Generated Prisma client (regenerated from schema.prisma)
+src/db/src/generated/
