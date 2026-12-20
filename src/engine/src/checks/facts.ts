@@ -101,12 +101,25 @@ interface FactCheck {
  * with the status word nearest to it (the one before it when there is one), so a ship date is never compared with
  * the delivery date. With a single status, every date belongs to it. Found by the live chatbot run on 2026-12-20.
  */
+const UNPAIRED = "__unpaired";
+
 function datesByStatus(claim: Claim): Map<string, string[]> {
   const text = claim.sentence.toLowerCase();
   const statuses = claim.entities.statuses.filter((s) => !PAYMENT_STATUSES.has(s));
   const out = new Map<string, string[]>(statuses.map((s) => [s, []]));
   const dates = claim.entities.dates.filter((d): d is typeof d & { iso: string } => d.iso !== null);
   for (const d of dates) {
+    if (statuses.length === 0) {
+      // No status word: take the date's meaning from the wording ("delivery date" is the delivered date), or leave
+      // it unchecked; a date compared with nothing never makes a claim verified (found by the live chatbot run).
+      const inferred = /deliver|arriv/.test(text)
+        ? "delivered"
+        : /\bship/.test(text)
+          ? "shipped"
+          : UNPAIRED;
+      out.set(inferred, [...(out.get(inferred) ?? []), d.iso]);
+      continue;
+    }
     if (statuses.length === 1) {
       out.get(statuses[0] as string)?.push(d.iso);
       continue;
@@ -131,6 +144,13 @@ function compare(claim: Claim, facts: RecordFacts): FactCheck {
     else if (check !== null) out.mismatches.push(check);
     return check === null;
   };
+  for (const date of paired.get(UNPAIRED) ?? []) out.unchecked.push(`date ${date}`);
+  // Dates whose status came from the wording are compared directly with that status's recorded date.
+  for (const inferred of ["delivered", "shipped"]) {
+    if (claim.entities.statuses.includes(inferred)) continue;
+    for (const date of paired.get(inferred) ?? [])
+      record(dateCheck(inferred, date, facts), `${inferred} date`);
+  }
   for (const status of claim.entities.statuses) {
     if (PAYMENT_STATUSES.has(status)) {
       record(amountCheck(claim, facts), "amount");
