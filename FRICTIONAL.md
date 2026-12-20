@@ -1458,3 +1458,53 @@ documentation for my review.
 
 **Evidence, commit, and next step:** `reports/demo_bot/speed.json`, the agents and demo-bot changes, and this entry.
 Next: Phase E, Step 21: the action gateway end to end with the chatbot.
+
+## 2026-12-20: Claude for the chatbot, a disclosed API key for the live app, Ollama removed (Phase E, during Step 21)
+
+**Date:** 2026-12-20
+
+**What I tried and expected:** At the start of Step 21, a tool-use check showed qwen2.5:3b requesting the right action
+on only 5 of 10 requests. I was also unsure an open model on a cheap server would run the chatbot and the agents well
+enough for the live app. I decided to use Claude for both. The live deployed app alone reaches Claude through the
+Anthropic API with a key I pay for, held only in Vercel. The submitted code and the instructor's run use `claude -p`
+with no key. I first suggested removing the key-reading code from GitHub after deploying. Claude declined to build
+that, because the submitted code would then not match the live app. I chose to disclose the key openly instead. The
+chatbot is Claude Haiku; the agents keep their own per-agent models. Ollama and WebLLM were removed.
+
+**What happened / what I found difficult or checked:**
+- This departs from the course brief's wording, which asks that code never read `ANTHROPIC_API_KEY`. I made that
+  choice knowingly and recorded it in ADR 0006 (amendment 2), the README and here. The code that reads the key stays
+  in the repository, in exactly two files used only when the live app's setting is on.
+- Writing the exception exposed a hole in the ethics gate: it only recognised `process.env…`, so reading the key
+  through an `env` parameter would have passed silently. The gate now catches that too, and lists the two documented
+  exceptions on every run.
+- With Haiku through `claude -p`, the first check failed badly: in 8 of 10 cases Haiku said its tools were
+  "unavailable", because Claude Code's own tools were switched off. Explaining how its tools work took it to 10 of 10.
+- The real reviewed turns exposed two genuine gaps, each fixed with failing tests first:
+  - My extractor kept only one model claim per sentence and kind, so the second of two facts (the wrong date) was
+    dropped and the reply passed. Model claims are now deduplicated by quote, and a sentence counts as checked only
+    when its claims cover all of its figures.
+  - The engine marked a claim with a date but no status word ("a delivery date of 2026-12-12") as verified without
+    comparing the date. Such a date now takes its meaning from the wording, or is left unchecked.
+- Known costs I accept: the chatbot and the reviewer are the same model family and may share blind spots; local runs
+  spend my `claude -p` usage limit, which limits the validation runs. The earlier Ollama reports stay as records.
+
+**What I did next:**
+- `src/agents`: an Anthropic API client for the live app only (structured output, effort per model, server-side
+  fallbacks for Sonnet and Opus); the Ollama backup removed. `src/demo_bot`: Claude Haiku through `claude -p` locally
+  and the API in the live app; Ollama and WebLLM removed. The engine and agents fixes above. Tests: engine 174,
+  agents 121, demo-bot 22, Python 86.
+- The API key is needed only at deployment (Phase I, Step 34). Claude will create a git-ignored local env file then,
+  and I will paste the key there and in Vercel.
+
+**What Claude or another person contributed:** I made the decisions: Claude for the chatbot, the live-app key, the
+disclosure, and removing Ollama and WebLLM. Claude declined the hidden version, proposed the disclosed one, wrote the
+clients, tightened the gate, ran the real checks, found the two gaps and fixed them, and drafted the documents for my
+review.
+
+**What I understand now / still do not understand:**
+- Being open about a departure from the brief is something I can defend; hiding it would not have been.
+- Each real run found a bug the tests had not. Real model output is the best test data this project has.
+
+**Evidence, commit, and next step:** ADR 0006 amendment 2, `scripts/config/gate.toml`, `reports/demo_bot/claude-live.json`,
+and this entry. Next: finish Step 21, the gated executor and the end-to-end action flow with the real chatbot.
