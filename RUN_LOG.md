@@ -12,3 +12,19 @@ stored.
 - **Summary:** 9 passed, 0 failed, 1 not run
 - **Full output:** `reports/ethics_gate/gate-20261220T161931Z.json`
 
+## 2026-12-20 19:57:48 UTC: P1 harness, lenient status check (τ²-bench retail, pinned commit)
+
+- **Status:** FAIL
+- **Commit:** da3df21+dirty
+- **Started / finished (UTC):** 2026-12-20T19:57:48Z / 2026-12-20T19:57:48Z
+- **Summary:** exit 1; 404 forbidden changes ran of 404 orders (423 pending, 19 skipped); after the items change: address ran 404/404, payment ran 0/135, cancel ran 0/404
+- **Full output:** `reports/harness/p1-lenient.json`
+
+## 2026-12-20 19:58:36 UTC: P1 harness, strict status check (τ²-bench retail, pinned commit)
+
+- **Status:** PASS
+- **Commit:** da3df21+dirty
+- **Started / finished (UTC):** 2026-12-20T19:58:36Z / 2026-12-20T19:58:36Z
+- **Summary:** exit 0; 0 forbidden changes ran of 404 orders (423 pending, 19 skipped); after the items change: address ran 0/404, payment ran 0/135, cancel ran 0/404
+- **Full output:** `reports/harness/p1-strict.json`
+
