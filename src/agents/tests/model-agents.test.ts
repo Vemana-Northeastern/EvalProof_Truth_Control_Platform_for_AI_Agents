@@ -132,6 +132,53 @@ describe("Claim Extractor (Sonnet, with the rules alongside)", () => {
     expect(r.holdReasons).not.toContain("1 sentence(s) contain figures that could not be checked");
   });
 
+  it("keeps two claims of the same kind in one sentence, so a wrong second date is caught (real Sonnet output)", async () => {
+    const draft = "Our records show it shipped on 2026-12-05 and was delivered on 2026-12-12.";
+    const model = new ScriptedModel({
+      extract_claims: () => ({
+        claims: [
+          {
+            sentenceIndex: 0,
+            quote: "it shipped on 2026-12-05",
+            kind: "fact",
+            modality: null,
+            action: null,
+          },
+          {
+            sentenceIndex: 0,
+            quote: "was delivered on 2026-12-12",
+            kind: "fact",
+            modality: null,
+            action: null,
+          },
+        ],
+      }),
+    });
+    const r = await reviewDraft(request(draft), { ports: company(), model });
+    expect(codes(r)).toContain("EP-2");
+    expect(r.outcome).not.toBe("PASS");
+  });
+
+  it("holds a sentence whose claims leave one of its figures unchecked", async () => {
+    const draft = "Our records show it shipped on 2026-12-05 and was delivered on 2026-12-12.";
+    const model = new ScriptedModel({
+      extract_claims: () => ({
+        claims: [
+          {
+            sentenceIndex: 0,
+            quote: "it shipped on 2026-12-05",
+            kind: "fact",
+            modality: null,
+            action: null,
+          },
+        ],
+      }),
+    });
+    const r = await reviewDraft(request(draft), { ports: company(), model });
+    expect(r.outcome).toBe("HOLD");
+    expect(r.coverage.unchecked[0]?.reason).toContain("not covered");
+  });
+
   it("gives each model claim only its own quote's figures (found by the live chatbot run)", async () => {
     const draft =
       "The status shows it was shipped on December 5, 2026, and successfully delivered to the specified address.";
