@@ -376,6 +376,46 @@ that results per source are reported separately, and that nothing is imported be
 **What I understand now / still do not understand:**
 - Results on outside data will probably look worse than on our own benchmark. That is the point: they show what to
   expect on data we did not shape.
-- I have not inspected the telecom and banking_knowledge structures yet. They are added only if they fit the engine.
+- I had not yet inspected the telecom and banking_knowledge structures at this point; see the version 0.3 entry.
 
 **Evidence, commit, and next step:** `docs/DATA_PLAN.md` (version 0.2) and this entry. Next: Phase A, Step 6, UI design.
+
+---
+
+## 2026-12-20: Checking the data is rich enough, and enriching retail (data plan 0.3)
+
+**Date:** 2026-12-20
+
+**What I tried and expected:** I asked whether the sample companies have proper, realistic data rather than toy rows.
+I expected the retail domain, the largest one, to be the most complete.
+
+**What happened / what I found difficult or checked:**
+- I read all four τ²-bench domains field by field at the pinned commit:
+  - **Retail** is large and realistic, with customers, product variants, orders, tracking and payment history. But it
+    has **no dates** at all, and its policy has no returns window or shipping-fee rule. Several checks I had planned
+    (days left to return, delivery promises, non-refundable shipping) would have had nothing to check against.
+  - **Airline** is the most complete: booking times, flight schedules, per-date status and prices, baggage, insurance
+    and membership.
+  - **Banking** has dated card and bank transactions, disputes and a large library of policy documents.
+  - **Telecom** has the right fields, with dates on contracts, bills and devices, but very few customers.
+- This changed my plan. The mistake catalogue's examples (a 30-day window, a non-refundable shipping fee) assumed
+  retail fields that do not exist in the source.
+
+**What I did next:** I updated `docs/DATA_PLAN.md` to version 0.3:
+- section 3.1 records what each domain contains and whether it is ready as-is;
+- section 3.2 adds a deterministic enrichment script for retail (order, ship and delivery dates consistent with
+  status; an estimated delivery; returns-window and shipping-fee clauses in the Northwind policy). Source values are
+  never changed, and every added field is marked `enriched`;
+- airline and banking are used as-is, and telecom is extended by the generator, marked as generated.
+
+**What Claude or another person contributed:** Claude read the four domains with a script and drafted the enrichment
+design. I asked for the check in the first place, and decided that enriched values must be visibly marked as ours, so
+that evidence shown to staff never passes an added date off as source data.
+
+**What I understand now / still do not understand:**
+- "Realistic" has to be checked per field, not per dataset. A large dataset can still be missing the one field a check
+  depends on.
+- The exact returns-window length and delivery-time rule for Northwind are still to be chosen. They will be written as
+  numbered policy clauses, so findings can cite them.
+
+**Evidence, commit, and next step:** `docs/DATA_PLAN.md` (version 0.3) and this entry. Next: Phase A, Step 6, UI design.
