@@ -167,6 +167,18 @@ export interface ExtractedByModel {
  * found no claim of the same kind (and action) in that sentence; when both found an action with different timing,
  * the rule's claim stands and the disagreement is counted.
  */
+/**
+ * A model claim's figures come from its own quote, not the whole sentence: "shipped on December 5" and "delivered to
+ * your address" are two claims, and the date belongs only to the first. The sentence's record id is kept when the quote
+ * names none. Found by the live chatbot run on 2026-12-20.
+ */
+function quoteEntities(quote: string, sentence: string, referenceDate: string): Entities {
+  const norm = (t: string) => t.replace(/[\u2018\u2019]/g, "'");
+  const own = extractEntities(norm(quote), referenceDate);
+  if (own.recordIds.length > 0) return own;
+  return { ...own, recordIds: extractEntities(norm(sentence), referenceDate).recordIds };
+}
+
 export async function extractWithModel(
   deps: ModelDeps,
   spanId: string,
@@ -218,7 +230,7 @@ export async function extractWithModel(
       kind: c.kind,
       modality,
       action,
-      entities: extractEntities(sentence.text.replace(/[\u2018\u2019]/g, "'"), referenceDate),
+      entities: quoteEntities(c.quote.trim(), sentence.text, referenceDate),
       cues: [c.quote.trim()],
       extractedBy: "MODEL",
     });

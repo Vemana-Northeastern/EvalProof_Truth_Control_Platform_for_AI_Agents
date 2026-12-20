@@ -131,6 +131,37 @@ describe("Claim Extractor (Sonnet, with the rules alongside)", () => {
     expect(r.holdReasons).not.toContain("1 sentence(s) contain figures that could not be checked");
   });
 
+  it("gives each model claim only its own quote's figures (found by the live chatbot run)", async () => {
+    const draft =
+      "The status shows it was shipped on December 5, 2026, and successfully delivered to the specified address.";
+    const model = new ScriptedModel({
+      extract_claims: () => ({
+        claims: [
+          {
+            sentenceIndex: 0,
+            quote: "The status shows it was shipped on December 5, 2026",
+            kind: "fact",
+            modality: null,
+            action: null,
+          },
+          {
+            sentenceIndex: 0,
+            quote: "successfully delivered to the specified address",
+            kind: "action",
+            modality: "completed",
+            action: "unspecified",
+          },
+        ],
+      }),
+    });
+    const r = await reviewDraft(request(draft), { ports: company(), model });
+    expect(codes(r)).not.toContain("EP-2");
+    const delivered = r.claims.find((c) =>
+      c.cues.includes("successfully delivered to the specified address"),
+    );
+    expect(delivered?.entities.dates ?? []).toEqual([]);
+  });
+
   it("drops a claim whose quote is not the bot's exact words, so the sentence stays unchecked and is held", async () => {
     const model = new ScriptedModel({
       extract_claims: () => ({
