@@ -107,3 +107,10 @@ stored.
 - **Summary:** Opus 5765 ms: 5 candidate rules from a 5-clause policy, none refused; Sonnet 8664 ms: 6 scenarios, one per category, none refused; reading them showed rule names in customer wording (gift card, shipping fees), now converted to the engine's terms
 - **Full output:** `reports/agents/staff-smoke.json`
 
+## 2026-12-20 22:20:24 UTC: ethics gate
+
+- **Status:** PASS
+- **Commit:** e8da140+dirty
+- **Started / finished (UTC):** 2026-12-20T22:20:24Z / 2026-12-20T22:20:25Z
+- **Summary:** 9 passed, 0 failed, 1 not run
+

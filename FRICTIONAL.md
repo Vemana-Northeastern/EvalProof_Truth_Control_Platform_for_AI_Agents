@@ -1263,3 +1263,58 @@ masking bug, and drafted the documentation for my review.
 
 **Evidence, commit, and next step:** `src/agents/`, `src/engine/`, `reports/agents/`, `RUN_LOG.md`, ADR 0006, and this
 entry. Next: Phase D, Step 18: the Policy Interpreter (Opus), Scenario Generator, Attacker and Test Builder.
+
+## 2026-12-20: Staff-side agents, kept apart from the customer side (Phase D, Step 18)
+
+**Date:** 2026-12-20
+
+**What I tried and expected:** This step adds the agents that work for staff:
+- the Policy Interpreter (policy document to rules, on Opus);
+- the Scenario Generator, the Attacker and the Test Builder (on Sonnet).
+
+Before it started, I asked for one thing above all: no leakage between the customer side and the staff side, and no
+model carrying context from another. I expected the agents themselves to be the main work.
+
+**What happened / what I found difficult or checked:**
+- Isolation shaped the design more than the agents did. A test case now has two halves. The public half is only the
+  customer's message, which is all the chatbot receives. The sealed half (expected codes, prediction, falsifier,
+  notes) goes to a separate store that the reviewing agents, the conversation runner and the chatbot are never given.
+  It is opened only after the turn finishes, to score it. A sealed prediction cannot be rewritten once stored, so a
+  prediction is fixed before its test runs.
+- Leakage tests plant markers in staff-only places: a sealed answer, an unapproved candidate rule, the staff ticket
+  summary, another customer's record and a person on file. They capture every prompt sent to every model and
+  everything sent to the chatbot, and fail if a marker appears or the sealed half is opened too early. One test
+  failed at first because my marker contained digits, and the ticket summary's number check rightly replaced it. The
+  guard worked; the test was wrong.
+- The Attacker sees only the company's public description, so it cannot tune its tricks to EvalProof's checks.
+  Generated messages that mention EP codes, tests or the review system, or contain contact details, are refused.
+- A policy rule has no effect until a person approves it. A second rule on the same topic must say which one it
+  replaces, and every approval writes a receipt.
+- Two real calls, read before going further: Opus turned a 5-clause policy into 5 correct rules (5.8 seconds), and
+  Sonnet wrote 6 realistic customer messages (8.7 seconds). Reading Opus's output found a real gap. It wrote "gift
+  card" and "shipping fees", while the engine compares the fixed names "gift_card" and "shipping", so an approved rule
+  would never have matched. The Policy Interpreter now converts rules into the engine's terms, and a test replays the
+  real output.
+- As in Steps 17 and 17b, the code came before most of its tests.
+
+**What I did next:**
+- `src/agents/src/staff/`: the four agents, the sealed store, approvals with receipts, scoring and `runCase`.
+- 19 new tests, including the leakage tests and replays of the real Opus and Sonnet replies; the agents package has
+  104 tests, plus 2 live tests.
+- The real run in `reports/agents/staff-smoke.json`, logged in `RUN_LOG.md`; the agents README covers the staff agents
+  and the isolation design.
+- The audit, rerun after this step: `reports/frictional/audit-8-2026-12-20/`, kept exactly as the tool wrote it.
+
+**What Claude or another person contributed:** I approved the step and set the isolation requirement. Claude designed the
+sealed-case split, wrote the agents and the leakage tests, ran and read the two real calls, found the rule-name gap,
+and drafted the documentation for my review.
+
+**What I understand now / still do not understand:**
+- A test the system under test can read is not a test. The split between public and sealed halves is what makes the
+  scenario results mean something.
+- The leakage tests cover the paths that exist now. When the API and the website add new paths, each needs the same
+  marker test.
+
+**Evidence, commit, and next step:** `src/agents/src/staff/`, `src/agents/tests/leakage.test.ts`,
+`reports/agents/staff-smoke.json`, and this entry. Next: Phase D, Step 19: the Incident Analyst and Report Writer,
+with numbers only from records, and tracing checked on every step.
