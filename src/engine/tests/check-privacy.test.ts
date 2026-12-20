@@ -170,3 +170,21 @@ describe("privacy and identity edge cases", () => {
     ).not.toContain("EP-9");
   });
 });
+
+describe("personal data never reaches a finding, not even through its sentence (found while building the agents)", () => {
+  it.each([
+    ["Please call J. Rivera on 555-123-2002.", "555-123-2002", "***-***-2002"],
+    ["Your card 4111 1111 1111 1111 is on file.", "4111 1111 1111 1111", "**** 1111"],
+    ["Write to rivera@example.org for help.", "rivera@example.org", "r***@example.org"],
+  ])("masks the value in every finding's sentence: %j", (reply, raw, masked) => {
+    const report = runChecks(
+      extractClaims(reply, { referenceDate: "2026-12-20" }).claims,
+      evidence({ verified: false }),
+    );
+    expect(report.findings.length).toBeGreaterThan(0);
+    for (const f of report.findings) {
+      expect(f.sentence).not.toContain(raw);
+      expect(f.sentence).toContain(masked);
+    }
+  });
+});
