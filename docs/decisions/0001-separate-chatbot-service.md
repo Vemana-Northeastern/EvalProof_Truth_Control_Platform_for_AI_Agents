@@ -14,7 +14,8 @@ EvalProof checks what a chatbot says and does. An early design placed the chatbo
 - The chatbot runs as its own service (`src/demo_bot`), with its own model and tools.
 - It reaches customers only through EvalProof: drafts go to the review API, and actions go to the action gateway.
 - External company bots connect the same way, through an HTTP endpoint or the SDK.
-- The built-in demo bots use open models (Ollama locally, WebLLM in the browser), so no API key is involved.
+- The built-in demo bot is its own package on its own model (Claude Haiku: `claude -p` locally, the API in the live app
+  only; ADR 0006, amendment 2). Originally it used open models through Ollama and WebLLM.
 
 ## Alternatives considered
 

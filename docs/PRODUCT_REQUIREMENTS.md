@@ -49,7 +49,8 @@ The company's staff work the held cases in a review workspace. Every decision le
 4. **No data is not an error.** "Nothing found" and "the lookup failed" are different states everywhere: data, API, UI
    and reports.
 5. **"Not implemented yet" beats pretending.** A feature that does not exist says so.
-6. **No API keys and no private data in the product or its repository.**
+6. **No API keys and no private data in the repository.** The live deployed app alone uses a disclosed, author-paid key held
+   outside the repository (ADR 0006, amendment 2).
 
 ## 5. Functional requirements
 
@@ -90,7 +91,7 @@ IDs are stable. Each requirement lists its acceptance check, the test or observa
 
 | ID | Requirement | Acceptance check |
 |---|---|---|
-| FR-BOT-1 | Built-in demo bots run as a separate service on open models (Ollama locally, WebLLM in the browser) | The bot runs and is reviewed with no API key |
+| FR-BOT-1 | The built-in demo bot runs as a separate service on its own model (Claude Haiku: `claude -p` locally, the API in the live app only) | The bot runs and is reviewed with no API key |
 | FR-BOT-2 | Demo bot variants: careful, sloppy, and one with a known bug | Each variant produces its expected kind of mistake in tests |
 | FR-BOT-3 | Fault switches turn specific bot faults on and off (hide errors, misquote policy, skip identity check) | Turning a fault on produces matching findings |
 | FR-BOT-4 | An external bot can connect through an HTTP endpoint or the SDK | Contract tests with a stub external bot |
@@ -189,7 +190,7 @@ IDs are stable. Each requirement lists its acceptance check, the test or observa
 
 | ID | Requirement | Acceptance check |
 |---|---|---|
-| NFR-1 | No API key is needed or stored anywhere; code never reads model API keys | Secret scan and key-read check pass |
+| NFR-1 | No API key is needed for the local run or stored in the repository; only the two documented live-app files read one | Secret scan and key-read check pass |
 | NFR-2 | No personal or private data in the product's repository or history | Privacy check passes |
 | NFR-3 | Every number shown in the product, docs or reports comes from a stored record or is labelled a judgment | Number-provenance check passes |
 | NFR-4 | All tests run with no model available (recorded model replies) | Test suite passes offline |

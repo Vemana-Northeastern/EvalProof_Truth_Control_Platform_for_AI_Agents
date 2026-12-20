@@ -5,35 +5,29 @@ so it is a separate package that imports nothing from EvalProof (ADR 0001). Eval
 three calls (`draft`, `revise`, `actionResult`), and its shapes match EvalProof's bot port structurally.
 
 ```ts
-import { DemoBot, OllamaChat } from "@evalproof/demo-bot";
+import { chatForEnvironment, DemoBot } from "@evalproof/demo-bot";
 
-const bot = new DemoBot({ chat: new OllamaChat(), variant: "careful", faults: [] });
+const bot = new DemoBot({ chat: chatForEnvironment(), variant: "careful", faults: [] });
 ```
 
 ## Model
 
+**Claude Haiku**, decided on 2026-12-20 (ADR 0006, amendment 2). Ollama and WebLLM were removed.
+
 | Where | Model access | Key? |
 |---|---|---|
-| This laptop (the instructor's run) | `OllamaChat()`: qwen2.5:3b on `http://127.0.0.1:11434` (qwen3:4b by name) | None |
-| The public demo | The same `OllamaChat` pointed at a self-hosted Ollama server (the base URL is a setting) | None |
-| A visitor's browser | `WebLlmChat(engine)`, with the engine created by the web app | None |
+| This laptop (the submitted code, the instructor's run) | `ClaudeCliChat`: Haiku through `claude -p`, signed in | None |
+| The live deployed app only | `AnthropicChat`: `claude-haiku-5-5` through the Anthropic API, with the API's own tool calling | A disclosed, author-paid key held in Vercel (`EVALPROOF_MODEL_ACCESS=api`) |
 | Tests | `ScriptedChat` and a tool-echoing test model | None |
 
-**Default model: qwen2.5:3b, chosen by measurement** (2026-12-20, `reports/demo_bot/speed.json`). The same question
-was asked twice of each model:
+`claude -p` has no custom tools, so through it the bot answers in a strict JSON shape: either tool calls or a reply.
+Each call is a fresh process, so the conversation and tool results are sent as a transcript. No variable ending in
+`API_KEY` reaches the process.
 
-| Model | Draft time (tool lookup and answer) | Used its tool | Correct date |
-|---|---|---|---|
-| qwen3:4b (thinking) | 19.4 s, 19.0 s | Yes | Yes |
-| qwen2.5:3b | 5.4 s, 2.2 s | Yes | Yes |
-
-With qwen2.5:3b and the review's first three agent steps running in parallel, a full real turn (chatbot plus review
-on real Claude) took 8.2 seconds, against 90 to 187 seconds before. The client asks Ollama for each model's
-capabilities once, and requests thinking only from models that can think.
-
-qwen3 is a thinking model. The client asks Ollama for thinking explicitly, so the reasoning comes back in a separate
-field and is discarded; only the answer reaches the customer. Tested on 2026-12-20: with thinking switched off, qwen3:4b
-printed its reasoning inside the answer itself.
+**Tool use, measured (2026-12-20, `reports/demo_bot/claude-live.json`):** Haiku used the right request tool on
+10 of 10 requests (refund, cancel, address change, two of each), after its instructions explained how its tools work.
+Before that explanation, it said its tools were "unavailable" in 8 of 10. For comparison, qwen2.5:3b on Ollama used
+the right tool on 5 of 10 (`reports/demo_bot/tool-use-default.json`).
 
 ## Tools
 
@@ -66,27 +60,27 @@ action goes through a confirmation card and the gateway's exact-details check.
 
 ## Connection health (FR-BOT-5) and tracing (FR-TRC-1)
 
-`bot.health()` reports whether the model is ready, not downloaded, or not reachable, so staff see an error state
+`bot.health()` reports whether the model can answer, so staff see an error state
 rather than silence. EvalProof's conversation runner traces every call to the bot (what it was sent, what it answered
 and the actions it asked for). The trace is recorded on EvalProof's side, wherever the bot's model runs. `onEvent`
 also reports the bot's own model and tool calls.
 
-## First real run (2026-12-20, `reports/demo_bot/ollama-live.json`)
+## Earlier runs on Ollama (kept as records)
 
-qwen3:4b on this Mac, reviewed by EvalProof's agents on real Claude, 3 customer turns:
-- **Buggy bot:** said "delivered on December 12" (its stale-date bug). EvalProof flagged EP-2 and sent a correction;
-  the bot's retry said December 10, and only that reply was shown.
-- **Careful bot:** gave a correct reply, but EvalProof raised a false EP-2. "Shipped on December 5 … and delivered"
-  had its date checked against the delivery date. Fixed in two places: the engine now pairs each date with its nearest
-  status, and a model-extracted claim takes only its own quote's figures. Regression tests were added in both packages.
-- **Refund turn:** the careful bot looked up the order, read the policy and offered a $40.00 refund to the original
-  Visa, asking the customer to confirm. It passed. It asked for confirmation in words instead of using
-  `request_refund`, so no card appeared on that turn.
-- **Speed:** 90 to 187 seconds per turn. Each qwen3:4b call took about 13 seconds whatever the thinking setting, and a
-  turn makes several bot calls plus about 5 Claude review calls per draft. This led to the measured switch to
-  qwen2.5:3b and the parallel review described above.
+Before the switch to Claude Haiku, the bot ran on qwen3:4b and qwen2.5:3b through Ollama. Those runs found and fixed a
+false alarm on two-status sentences, a reasoning leak and a thinking-capability error, and measured speed
+(`reports/demo_bot/ollama-live.json`, `speed.json`, `tool-use-*.json`). The reports stay as they were written.
 
-To run it again (needs Ollama with qwen3:4b and qwen2.5:3b, and `claude -p` signed in):
+## First run on Claude Haiku (2026-12-20, `reports/demo_bot/claude-live.json`)
+
+- Tool use: 10 of 10, about 7 seconds per answer through `claude -p`.
+- The careful bot answered correctly and passed.
+- The buggy bot's stale date was caught as EP-2 on two drafts. This run also exposed two real gaps, both fixed with
+  failing tests first:
+  - the agents kept only one model claim per sentence and kind, so a second, wrong date was dropped;
+  - the engine marked a claim with a date but no status word as verified without comparing the date.
+
+To run it again (uses the `claude -p` usage limit):
 
 ```bash
 EVALPROOF_LIVE=1 npx pnpm@9.15.9 --filter @evalproof/demo-bot exec vitest run
@@ -94,6 +88,8 @@ EVALPROOF_LIVE=1 npx pnpm@9.15.9 --filter @evalproof/demo-bot exec vitest run
 
 ## Known limits
 
-- qwen2.5:3b is fast on this Mac's GPU. On a CPU-only hosted server it will be slower; that is measured when deployed.
-- The WebLLM path is tested with a fake engine only; it is checked in a real browser with the web app.
+- The chatbot and EvalProof's agents are the same model family, so they may share blind spots. The fault switches
+  still create mistakes for EvalProof to catch.
+- Local runs spend the author's `claude -p` usage limit.
+- The API path is tested against a simulated server; it runs for real at deployment.
 - An external company's bot connecting over HTTP (FR-BOT-4) comes with the API.

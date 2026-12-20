@@ -10,18 +10,18 @@ foundations phase, and the outcome is recorded in the working log and the decisi
 | Web app and API | `docker compose up` or `pnpm dev` | Vercel |
 | Database | PostgreSQL in Docker | Neon (managed PostgreSQL, free tier) |
 | Live channel | Redis in Docker | Upstash Redis (free tier) |
-| Demo bot model | Ollama with an open model | The same Ollama on a small self-hosted server (about 10 days), behind a proxy with no token; WebLLM and recorded chats as fallbacks |
-| Agents' model work | Claude through `claude -p` (Northeastern login, no key); Ollama as backup | Recorded real runs, labelled; verdicts computed live by the engine |
-| Claude | `claude -p` with the Northeastern login: the agents, plus baseline and labelling runs | Not used (recorded runs only) |
+| Demo bot model | Claude Haiku through `claude -p` | Claude Haiku through the Anthropic API (disclosed, author-paid key in Vercel) |
+| Agents' model work | Claude through `claude -p` (Northeastern login, no key) | The same per-agent models through the Anthropic API |
+| Claude | `claude -p` with the Northeastern login: agents, chatbot, baseline and labelling runs | The Anthropic API (disclosed key), for the agents and the chatbot |
 | Tests | Run with recorded model replies; no model needed | Not applicable |
-| Secrets | None needed | Database and Redis connection strings stored only in Vercel project settings |
+| Secrets | None needed | The Anthropic API key, database and Redis connection strings, stored only in Vercel project settings (`EVALPROOF_MODEL_ACCESS=api`) |
 
 ## 2. Live site
 
 ```mermaid
 flowchart LR
     visitor(["Visitor's browser"]) --> vercel["Vercel<br/>Next.js web app + NestJS API"]
-    visitor -- "WebLLM runs the demo bot locally in the browser" --> visitor
+    vercel -- "Anthropic API (disclosed key)" --> anthropic["Claude: agents and demo bot"]
     vercel --> neon[("Neon PostgreSQL")]
     vercel --> upstash[("Upstash Redis")]
     vercel -- "server-sent events" --> visitor
@@ -35,7 +35,7 @@ flowchart LR
     compose --> app["web + api containers"]
     compose --> pg[("postgres")]
     compose --> redis[("redis")]
-    app -. "optional, if installed" .-> ollama["Ollama"]
+    app -. "claude -p (signed in)" .-> claude["Claude"]
 ```
 
 The clean-machine audit installs dependencies from lockfiles and runs the test suite with no model and no network
@@ -43,7 +43,7 @@ access to model providers.
 
 ## 4. What is never deployed or committed
 
-- API keys of any kind (none are used).
+- API keys of any kind in the repository or its history. The live app's key lives only in Vercel's settings.
 - `.env` files: only `.env.example` with variable names and no values.
 - Private data (`data/private/`) and generated output (`output/`).
 
@@ -52,5 +52,4 @@ access to model providers.
 1. Whether the NestJS API runs well as Vercel functions, including long-lived server-sent event connections within
    function time limits. If not, the fallback is short polling for the live view, recorded as a decision.
 2. Whether Upstash can carry the live channel from serverless functions in the way the design needs.
-3. Whether WebLLM loads and responds acceptably on an ordinary laptop browser, and what the page shows when WebGPU is
-   unavailable (a labelled recorded conversation, never a silent failure).
+3. Whether a full review fits within Vercel's function time limit with the API's response times.

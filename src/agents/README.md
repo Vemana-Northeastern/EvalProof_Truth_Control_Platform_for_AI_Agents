@@ -171,7 +171,9 @@ The plan approved on 2026-12-20 (`src/agents/src/models/catalogue.ts`):
 
 - **Claude through `claude -p`**, with the user's Northeastern login and no API key. Haiku takes the frequent, simple
   tasks; Sonnet the core reasoning; Opus is reserved for turning policy documents into rules (Step 18).
-- **Ollama (`qwen3:4b`) as the backup** when Claude is not signed in; then each agent's deterministic path.
+- **In the live deployed app only,** the same models through the Anthropic API with a disclosed, author-paid key
+  (`EVALPROOF_MODEL_ACCESS=api`, `src/agents/src/models/anthropic-api.ts`); Sonnet and Opus use server-side fallbacks.
+- If no model answers, each agent takes its deterministic path.
 - Each call runs `claude -p --model <haiku|sonnet> --system-prompt <role> --json-schema <strict schema>
   --output-format json --tools "" --no-session-persistence --strict-mcp-config`, with the prompt on stdin. No variable
   ending in `API_KEY` is passed to the process, so the signed-in account is always the one used. The output is
@@ -227,7 +229,7 @@ These are workspace settings, chosen on 2026-12-20 as starting values (a judgmen
 
 - The ports have in-memory implementations only. Database-backed ones come with the API.
 - Real Claude has reviewed one reply so far. How well each agent performs across many replies is measured in the
-  validation phase, not assumed. The Ollama backup has not run against a live model yet.
+  validation phase, not assumed. The API path is tested against a simulated server; it runs for real at deployment.
 - `claude -p` adds a few seconds per call, and every call counts against the Northeastern usage limit.
 - Persistence for cases, sealed answers, rule approvals, incidents and reports comes with the API.
 - The Report Writer's number check does not confirm that a number is attached to the right label.

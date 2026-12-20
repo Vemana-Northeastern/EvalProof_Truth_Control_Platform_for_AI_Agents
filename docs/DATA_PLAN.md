@@ -222,7 +222,7 @@ Purpose: measure how often EvalProof's findings are right, compared with other a
 Natural mistakes come from two places:
 - **Recorded real-model conversations** (section 2.4), with ground truth from replaying their tool calls against the
   pinned database.
-- **Our demo bot variants** (Ollama locally), answering generated scenario questions.
+- **Our demo bot variants** (Claude Haiku through `claude -p`), answering generated scenario questions.
 
 Where the database cannot decide a label, the author labels by hand (section 2.7, recorded as `your-input`), and a
 sample is double-checked (section 15).

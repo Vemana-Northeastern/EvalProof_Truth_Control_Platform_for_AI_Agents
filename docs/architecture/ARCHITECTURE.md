@@ -56,7 +56,6 @@ flowchart LR
 flowchart TB
     subgraph browser["Browser"]
         web["Web app (Next.js)<br/>src/web"]
-        webbot["Demo bot in browser (WebLLM)<br/>src/demo_bot"]
     end
 
     subgraph server["EvalProof server"]
@@ -69,8 +68,7 @@ flowchart TB
     end
 
     subgraph local["Local-only services"]
-        ollama["Ollama (open model)<br/>demo bot; backup for the agents"]
-        claude["claude -p (Northeastern login)<br/>the agents' language work; baseline and labelling runs"]
+        claude["claude -p (Northeastern login)<br/>agents and chatbot locally; the live app uses a disclosed API key"]
     end
 
     db[("PostgreSQL<br/>workspaces · records · findings · tickets · receipts · traces")]
@@ -78,7 +76,7 @@ flowchart TB
     tools["SDK · CLI · MCP add-on · release-gate Action<br/>src/sdk · src/cli · src/mcp_guard"]
 
     web <--> api
-    webbot -- "draft replies" --> api
+    bot["Demo bot (Claude Haiku)<br/>src/demo_bot"] -- "draft replies" --> api
     api --> agents --> engine
     agents --> tracing
     engine --> ledger
@@ -88,8 +86,8 @@ flowchart TB
     tracing --> db
     api <--> bus
     bus -- "server-sent events" --> web
-    ollama -. "local runs" .- agents
-    ollama -. "local runs" .- webbot
+    claude -. "local runs" .- agents
+    claude -. "local runs" .- bot
     tools --> api
 ```
 
@@ -171,6 +169,6 @@ Defined in full in Phase B (database schema):
 | Verdicts can be believed | Deterministic engine; evidence references on every finding; benchmark with database ground truth |
 | History cannot be quietly changed | Hash-chained receipts; independent verifier |
 | No data is not an error | Lookups return `found` / `empty` / `error`, carried through engine, API and UI |
-| Runs without a model or an API key | Engine is pure code; recorded model replies in tests; open models locally and in the browser |
+| Runs without an API key | Engine is pure code; recorded model replies in tests; the agents and the chatbot use `claude -p` locally (only the live app uses a disclosed key) |
 | Transparent model use | Every model call traced with its full input and output |
 | Privacy | Read-only data access; Privacy Guard; no private data in the repository; ethics gate |
