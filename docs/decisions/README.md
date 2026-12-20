@@ -14,3 +14,4 @@ Each record states one significant decision: its context, the decision, the alte
 | [0008](0008-repository-layout.md) | Repository layout | Accepted |
 | [0009](0009-built-in-tracing.md) | Built-in OpenTelemetry tracing instead of LangSmith | Accepted |
 | [0010](0010-hash-chained-receipts.md) | Hash-chained receipt ledger with an independent verifier | Accepted |
+| [0011](0011-no-personal-information-identity.md) | No personal information: display name with a session key, optional username and password | Accepted |
