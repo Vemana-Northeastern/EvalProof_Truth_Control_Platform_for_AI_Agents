@@ -36,9 +36,31 @@ The doubt in the reason is answered: no order in the pinned database starts in t
 
 ### After the run
 
-Actual output and evidence path:
-Difference from prediction:
-Prediction held:
+Actual output and evidence path: the harness (`scripts/harness/tau2_policy_mismatch.py`) ran the real τ²-bench
+retail tools at the pinned commit on 2026-12-20, on every one of the 423 pending orders, each on a fresh copy of the
+database. 19 were skipped because the items change itself was refused (not enough gift card balance), leaving 404.
+- With the published lenient check, all 404 address changes made after the items change ran. The harness found 404
+  forbidden changes and exited 1 (FAIL).
+- With the strict check, none of the 404 ran, and it exited 0 (PASS).
+- In both runs, all 404 cancellations were refused, and all 135 payment changes were refused. Payment changes were
+  tried only where the customer had a second payment method.
+- In both runs, the control address change on the still-pending order ran 404 times, so the strict check does not
+  block allowed changes.
+- Replaying the lenient results through EvalProof, the action log audit reported exactly 404 EP-4 findings. The
+  gateway blocked each of those changes before it would have run (`src/engine/tests/action-policy.test.ts`).
+- Evidence: `reports/harness/p1-lenient.json`, `reports/harness/p1-strict.json`, and the two entries in `RUN_LOG.md`.
+
+Difference from prediction: the prediction named address and payment changes. Only address changes get through.
+After an items change, the payment tool is refused by a separate rule in the tool: an order must have exactly one
+payment record, and the items change adds a second one. I re-checked the published conversations against this:
+- 43 of the 44 changes counted as allowed were address changes.
+- The other was a payment call whose result left the payment history unchanged, so no payment change took effect.
+- The breakdown and that check were done by hand on 2026-12-20; they were not produced by a committed script.
+
+The gap is real but narrower than I wrote: address changes only. I did not expect it to affect every eligible order.
+
+Prediction held: yes. The harness fails on the lenient check and passes on the strict one, and the finding is EP-4.
+The payment part of the wording did not hold.
 
 ---
 

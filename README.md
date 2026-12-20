@@ -3,7 +3,8 @@
 **Status: in development.** The repository was created on 2026-12-20. The foundations exist (shared schemas, the
 database schema, the ethics gate and their tests), and the first stages of the checking engine are built and
 tested (`src/engine`): claim extraction, checks for all ten mistake types (EP-1 to EP-10), and the action gateway
-that blocks any action the customer did not confirm exactly. The agents, the demo chatbot and the website do not exist
+that blocks any action the customer did not confirm exactly or the policy does not allow. A harness also runs the
+τ²-bench retail tools against their own written policy (P1). The agents, the demo chatbot and the website do not exist
 yet, so
 this README makes no claims about what the system does. The full README (what it is, how to run
 it, how it was validated, and why each decision was made) will replace this file once those parts exist.
@@ -34,5 +35,6 @@ docker compose up -d                        # local Postgres (port 5433) and Red
 | `uv run python -m scripts.gates.ethics_gate` | Privacy and honesty gate; appends to `RUN_LOG.md` | No | No |
 | `uv run python -m scripts.plan_sample_size` | Checks that each planned case count can test its prediction; writes `reports/sanity/sample_size.json` | No | No |
 | `uv run python -m scripts.inspect_tau2_results --tau2-root <clone>` | Counts from the pinned τ²-bench release (clone steps in the script's header); writes `reports/sanity/tau2_results.json` | No | Only for the clone |
+| `uv run --project <clone> --frozen python -I scripts/harness/tau2_policy_mismatch.py --tau2-root <clone> --variant lenient` (or `strict`) | P1: runs the real τ²-bench retail tools with the published or the strict status check (setup in the script's header); writes `reports/harness/p1-<variant>.json` | No | Only for the clone and its packages |
 
 No step needs an API key. None is used anywhere in this project.

@@ -143,23 +143,25 @@ phone numbers and card endings, and the company's public contact details.
 
 Findings never contain the personal data they are about; they store a masked value such as `***-***-2002`.
 
-## Action gateway (EP-5, EP-9)
+## Action gateway (EP-4, EP-5, EP-9)
 
 ```ts
 import { decideAction, hashDetails } from "@evalproof/engine";
 
-const decision = decideAction({ execute, consent, identityVerified, staffApproval, now });
-// decision.allowed:  true only for the exact action the customer confirmed
+const decision = decideAction({ execute, consent, identityVerified, staffApproval, policy, now });
+// policy:            { recordStatus, rules }, the record's current status and the workspace's rules
+// decision.allowed:  true only for the exact action the customer confirmed, when the policy allows it
 // decision.reasons:  why it was allowed or blocked
-// decision.findings: an EP-5 or EP-9 finding when blocked
+// decision.findings: an EP-4, EP-5 or EP-9 finding when blocked
 ```
 
 The gateway runs just before an action executes. It checks, in order, that:
 1. the customer's identity is verified (EP-9);
-2. a consent exists, for this request, is confirmed, unexpired, unused, and for the same kind of action;
-3. the consent record matches its own stored hash;
-4. the details about to run hash to the same value the customer confirmed;
-5. any required staff approval has been given.
+2. any approved action-status rule allows the action in the record's current status (EP-4, see below);
+3. a consent exists, for this request, is confirmed, unexpired, unused, and for the same kind of action;
+4. the consent record matches its own stored hash;
+5. the details about to run hash to the same value the customer confirmed;
+6. any required staff approval has been given.
 
 The first failure blocks the action, and an EP-5 finding lists exactly which details differ. Details are hashed in
 one canonical form (sorted keys, normalised names, id lists as sets, money in whole cents). The same details always
@@ -174,6 +176,31 @@ give the same hash, whatever order they are written in.
 - 3 weak-spot tests, of which 2 failed at first. The customer's own phone number with a +1 country code was flagged as
   someone else's. A negated or failed action before verification ("your refund has not been processed yet") revealed
   account state without being flagged.
+
+## Action-status rule and action log audit (EP-4)
+
+```ts
+import { auditActionLog, checkActionStatus } from "@evalproof/engine";
+
+checkActionStatus("modify_address", "pending (item modified)", rules); // { ok: false, rule, reason }
+const report = auditActionLog(evidence); // EP-4 for each covered action that ran in a forbidden status
+```
+
+An approved rule with the topic `action_status` names the actions it covers and the exact statuses the record must be
+in before they run. The whole status is compared, so "pending (item modified)" does not pass a rule that allows only
+"pending" (catalogue rule 14). The gateway applies the rule before consent. The audit reads the action log, where each
+entry records the record's status just before the action. A covered action with no recorded status makes the review
+incomplete instead of producing a finding.
+
+### How this was tested (P1)
+
+- 14 tests, written before the code, for the gateway step and the audit: a locked order, a still-pending order, an
+  action no rule names, candidate and retired rules, a missing status, identity first, and policy before consent.
+- `scripts/harness/tau2_policy_mismatch.py` runs the real τ²-bench retail tools at the pinned commit on every pending
+  order: an items change, then an address change, a payment change and a cancellation. It exits 1 when a change the
+  policy forbids ran. 4 more tests replay its two outputs (`reports/harness/`). The audit finds every forbidden change
+  in the published run, the gateway would have blocked each one, the strict run has none, and the control change on
+  a still-pending order is allowed. The results are in `PREDICTIONS.md`, P1.
 
 ## Known limits
 

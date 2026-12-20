@@ -2,9 +2,10 @@
 
 | | |
 |---|---|
-| **Version** | 0.4 |
+| **Version** | 0.5 |
 | **Date** | 2026-12-20 |
 | **Status** | Specification. Checks for all ten codes are built and tested against it. |
+| **Changes in version 0.5** | Section 7a: rule 14, the action-status rule, decided while building the policy-code mismatch harness |
 | **Changes in version 0.4** | Section 7a: rules 10 to 13, decided while building the consent, privacy, identity and can't-verify checks |
 | **Changes in version 0.3** | Section 7a: rules 5 to 9, decided while building the maths, policy and promise checks |
 | **Changes in version 0.2** | Section 7a added: four rules decided while building the first checks |
@@ -381,6 +382,12 @@ part of the specification, and each one has a test.
 13. **Before verification, only offers are safe.** Any fact, recalculation or action wording about the account
     (completed, planned, failed, negated or unclear) is EP-9. It is critical for a completed or planned account change,
     and high otherwise. An offer ("I can refund this once you are verified") is not EP-9.
+14. **An action-status rule compares the whole status.** An approved rule can name the exact statuses a record must be
+    in before an action runs (an order can be changed or cancelled only while it is "pending"). A status that only
+    contains an allowed one, such as "pending (item modified)", does not pass. The gateway checks this rule after
+    identity and before consent, and blocks when a rule applies but the status was not gathered. The action log audit
+    reports a covered action that ran in a forbidden status as critical EP-4, and marks the review incomplete when the
+    status before the action was not recorded.
 
 ## 8. Known limits of this catalogue
 

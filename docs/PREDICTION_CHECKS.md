@@ -2,9 +2,10 @@
 
 | | |
 |---|---|
-| **Version** | 0.2 |
+| **Version** | 0.3 |
 | **Date** | 2026-12-20 |
-| **Status** | Checks done before the checking engine exists. No prediction has been run. |
+| **Status** | Checks done before the checking engine exists. Section 1 has one note added after the P1 run. |
+| **Changes in version 0.3** | Section 1: a note after the P1 run on which changes the published conversations actually contain |
 | **Changes in version 0.2** | Added the core chatbot-alone prediction (P10), consistency (P11) and model calls (P12); P2 marked as a reach goal |
 
 The predictions in `PREDICTIONS.md` were written before any code that tests them. This document records two checks
@@ -27,6 +28,12 @@ retail tools at the pinned commit. No order in the pinned database starts in the
 items-change tool before testing. In the published conversations, a model changed an order's address or payment
 after changing its items in 45 attempts[^gap-attempted]; the system allowed 44[^gap-executed] and rejected 1[^gap-rejected].
 The mismatch therefore happens in recorded use, not only in theory.
+
+*Note added after the P1 run (2026-12-20).* The count above treats any tool call that returned no error as a change
+that ran. Broken down by tool, all but one of those allowed changes were address changes. The remaining one was a
+payment call whose result left the order's payment history unchanged, so no payment change took effect[^gap-tool].
+This matches the harness: after an items change, the pinned tools refuse payment changes through a separate check
+(an order must have exactly one payment record), so the gap affects address changes only. See `PREDICTIONS.md`, P1.
 
 **Real-model conversations (P8).** The published results files hold 5360 conversations[^convs] in all. In the four
 telecom files there are 1051 failed conversations[^telecom-failed]. They come from 114 distinct tasks[^telecom-tasks],
@@ -80,6 +87,7 @@ All intervals are 95%[^conf] Wilson intervals.
 [^pending]: source: reports/sanity/tau2_results.json#/retail/order_status_counts/pending
 [^gap-executed]: source: reports/sanity/tau2_results.json#/retail/policy_gap_total/executed
 [^gap-rejected]: source: reports/sanity/tau2_results.json#/retail/policy_gap_total/rejected
+[^gap-tool]: judgment: per-tool breakdown and hand check by the author on 2026-12-20 of the allowed changes in the four retail results files; not produced by a committed script
 [^convs]: source: reports/sanity/tau2_results.json#/conversations_total
 [^telecom-failed]: source: reports/sanity/tau2_results.json#/telecom/failed_conversations_total
 [^telecom-tasks]: source: reports/sanity/tau2_results.json#/results_files/gpt-4.1-2025-04-14_telecom_default_gpt-4.1-2025-04-14_4trials/unique_tasks
