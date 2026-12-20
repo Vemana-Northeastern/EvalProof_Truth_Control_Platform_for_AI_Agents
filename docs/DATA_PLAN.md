@@ -362,6 +362,7 @@ the backup rules are in `docs/PREDICTION_CHECKS.md`. In short:
 
 | Set | Planned | Backup floor |
 |---|---|---|
+| Labelled chatbot mistakes in held-out simulated conversations | 150 | 100 |
 | Held-out cases per code, EP-1 and EP-6 | 100 | 50 |
 | Held-out EP-6 cases for the text-only comparison | 50 | 30 |
 | Held-out clean replies | 150 | 127 |

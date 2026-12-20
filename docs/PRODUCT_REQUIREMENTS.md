@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Document** | Product requirements (what the product must do and how we will know it does) |
-| **Version** | 0.2 |
+| **Version** | 0.3 |
 | **Date** | 2026-12-20 |
 | **Status of the product** | Not implemented yet. Every requirement below is `planned` until its acceptance test passes. |
 
@@ -207,7 +207,10 @@ EvalProof is only useful if its findings are right. The measurement plan:
 - For each mistake type: how many real mistakes were caught, and how many flags were wrong. Each is reported with its
   count and an interval.
 - False alarms on correct replies.
-- Comparison on the same cases with other approaches: asking a model to judge the reply, and a keyword checker.
+- Comparison on the same cases with three other approaches, from weakest to strongest: the chatbot alone (no check, so
+  every mistake reaches the customer), a keyword checker, and an AI judge given the same records. Beating the chatbot
+  alone is the core goal; beating the AI judge on accuracy is a reach goal (`PREDICTIONS.md`).
+- Whether each approach gives the same verdict when a case is reviewed again, and how many model calls it needs.
 - Human labels on a sample, to check the benchmark's own labels.
 - Zero observed failures reported as an upper bound, never as a guarantee.
 
@@ -224,4 +227,5 @@ Results will be published with the commands that reproduce them. No results exis
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-20 | First requirements, from the product design decisions |
+| 0.3 | 2026-12-20 | Measurement plan: chatbot-alone baseline added, AI judge comparison marked as a reach goal, consistency and model-call measures added |
 | 0.2 | 2026-12-20 | Sign-in replaced: display name and session key, optional username and password, no personal information; session-state requirement added |

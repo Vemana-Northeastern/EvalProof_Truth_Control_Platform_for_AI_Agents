@@ -2,9 +2,10 @@
 
 | | |
 |---|---|
-| **Version** | 0.1 |
+| **Version** | 0.2 |
 | **Date** | 2026-12-20 |
 | **Status** | Checks done before the checking engine exists. No prediction has been run. |
+| **Changes in version 0.2** | Added the core chatbot-alone prediction (P10), consistency (P11) and model calls (P12); P2 marked as a reach goal |
 
 The predictions in `PREDICTIONS.md` were written before any code that tests them. This document records two checks
 made afterwards, still before any run: whether the data the predictions depend on exists, and whether the planned
@@ -44,11 +45,13 @@ All intervals are 95%[^conf] Wilson intervals.
 
 | Prediction | Planned | Backup floor | What the calculation shows |
 |---|---|---|---|
-| P2: EvalProof vs model judge, per code | 100 cases[^p2-n] | 50 cases[^p2-min] | At the planned size, if EvalProof reaches 90%[^own-90], the judge must score at most 75%[^p2-100-90] for the intervals to separate; if EvalProof reaches 95%[^own-95], at most 82%[^p2-100-95]. At the floor the judge must score at most 66%[^p2-50-90] or 76%[^p2-50-95] |
+| P10 (core): mistakes the chatbot lets through | 150 mistakes[^p10-n] | 100 mistakes[^p10-min] | At 80%[^p10-recall] caught, the lower bound is 72.9%[^p10-low-n] at the planned size and 71.1%[^p10-low-min] at the floor, both above the 70%[^p10-target] the prediction requires |
+| P2 (reach): EvalProof vs AI judge, per code | 100 cases[^p2-n] | 50 cases[^p2-min] | At the planned size, if EvalProof reaches 90%[^own-90], the judge must score at most 75%[^p2-100-90] for the intervals to separate; if EvalProof reaches 95%[^own-95], at most 82%[^p2-100-95]. At the floor the judge must score at most 66%[^p2-50-90] or 76%[^p2-50-95] |
 | P3: false alarms on clean replies | 150 replies[^p3-n] | 127 replies[^p3-min] | Below 127 replies[^p3-min], an observed rate of 5%[^p3-rate] cannot have an upper bound of 10%[^p3-upper] or less, so the second half of P3 would fail on sample size alone |
 | P4: source of EP-1 false alarms | none | 10 false alarms[^p4-min] | Fewer than that and "at least half" is not a meaningful share |
 | P5: hidden failures | 50 cases[^p5-n] | 30 cases[^p5-min] | At 90%[^p5-recall] recall the margin is ±8.5%[^p5-margin-n] at the planned size and ±11.1%[^p5-margin-min] at the floor |
 | P7: outside datasets, per subset | 400 cases[^p7-n] | 200 cases[^p7-min] | A 10-point gap needs margins of at most 5%[^p7-max] each; the worst case needs 381 cases[^p7-needed]. The margin is ±4.9%[^p7-margin-n] at the planned size and ±6.9%[^p7-margin-min] at the floor |
+| P11: same verdict on repeat | every held-out case | the same | Each case reviewed 3 times[^p11-runs] by both approaches |
 | P9: consent binding | 1000 examples[^p9-n] | the same | Property-test examples, not a rate |
 
 ## 3. Backup rules (decided now, before any run)
@@ -56,9 +59,10 @@ All intervals are 95%[^conf] Wilson intervals.
 1. **Below the floor**, a prediction is recorded as "not tested: too few cases", with the count. It is never recorded
    as held. More cases are generated with the simulator, and the prediction is run again with a note.
 2. **Between the floor and the plan**, the prediction is tested and the smaller sample is stated next to the result.
-3. **The withdrawal condition in P2 does not change.** If the judge matches EvalProof on both codes within overlapping
+3. **P2 is a reach goal, and its withdrawal condition does not change.** If the judge matches EvalProof on both codes within overlapping
    intervals at or above the floor, the claim is withdrawn. A paired comparison on the same cases is reported beside
-   it as extra information only; it cannot rescue the claim.
+   it as extra information only; it cannot rescue the claim. Withdrawing P2's claim does not affect the core claims
+   (P9 to P12, with P1, P3, P5 and P6), which are judged on their own evidence.
 4. **Thresholds and confidences are not adjusted after seeing results.** After-run notes are added below each
    prediction; the before-run text stays as written.
 5. **Results on recorded conversations are grouped by task**, so the 4 runs[^trials] of one task never count as 4 independent
@@ -102,6 +106,13 @@ All intervals are 95%[^conf] Wilson intervals.
 [^p7-needed]: source: reports/sanity/sample_size.json#/p7/n_for_max_margin
 [^p7-margin-n]: source: reports/sanity/sample_size.json#/p7/margin_at_planned_n
 [^p7-margin-min]: source: reports/sanity/sample_size.json#/p7/margin_at_minimum_n
+[^p10-n]: source: reports/sanity/sample_size.json#/p10/inputs/planned_n
+[^p10-min]: source: reports/sanity/sample_size.json#/p10/inputs/minimum_n
+[^p10-recall]: source: reports/sanity/sample_size.json#/p10/inputs/expected_recall
+[^p10-low-n]: source: reports/sanity/sample_size.json#/p10/lower_at_planned_n
+[^p10-low-min]: source: reports/sanity/sample_size.json#/p10/lower_at_minimum_n
+[^p10-target]: source: reports/sanity/sample_size.json#/p10/inputs/min_lower
+[^p11-runs]: source: reports/sanity/sample_size.json#/p11/inputs/runs_per_case
 [^p9-n]: source: reports/sanity/sample_size.json#/p9/inputs/minimum_examples
 [^own-90]: source: reports/sanity/sample_size.json#/p2/inputs/assumed_own_recalls/0
 [^own-95]: source: reports/sanity/sample_size.json#/p2/inputs/assumed_own_recalls/1

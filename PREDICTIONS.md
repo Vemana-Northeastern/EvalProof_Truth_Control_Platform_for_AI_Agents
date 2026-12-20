@@ -11,7 +11,15 @@ empty until the run it depends on has happened. Filling it in is part of the val
 - After-run notes are added below each prediction, never by editing the "before" text.
 - **Revisions before the run** were added on 2026-12-20 after checking the pinned data and the case counts each
   prediction needs (`docs/PREDICTION_CHECKS.md`). They fix minimum case counts and backup rules. They change no
-  threshold and no confidence, and the original text above each revision is unchanged.
+  threshold, and the original text above each revision is unchanged. One confidence changed: P2 was lowered from 60%
+  to 40%, by my decision, before any run, to mark it as a reach goal (see its second revision note).
+- **Core and reach.** The predictions are in two tiers, decided before any run:
+
+  | Tier | Predictions | What it means |
+  |---|---|---|
+  | **Core** | P1, P3, P5, P6, P9, P10, P11, P12 | What EvalProof is built to do. I expect these to hold, and the project depends on them |
+  | **Reach** | P2 | Beating a strong AI judge on accuracy. I hope it holds, but I do not expect it to; if it fails, only the "more accurate than an AI judge" claim is withdrawn |
+  | **Exploratory** | P4, P7, P8 | Descriptive questions about where errors come from and how results transfer; useful either way |
 
 ---
 
@@ -44,6 +52,13 @@ Confidence and reason: 60%. A capable model given the action log may read it cor
 ### Revision before the run (2026-12-20)
 
 Case counts are fixed now: 100 held-out cases per code are planned, with a backup floor of 50, grouped by task. Below the floor, P2 is recorded as "not tested: too few cases", never as held. At the planned size the test can separate the two: if EvalProof reaches 90%, the judge must score at most 75% (docs/PREDICTION_CHECKS.md, section 2). The withdrawal condition is unchanged. A paired comparison on the same cases is reported beside it as information only and cannot rescue the claim. Confidence stays at 60%.
+
+### Revision before the run (2026-12-20): marked as a reach goal
+
+This is a reach goal, not a core claim. A strong AI judge given the same records and action log may well match
+EvalProof's recall, so I have lowered my confidence from 60% to 40%. This is my decision, made before any run. The
+withdrawal condition is unchanged. If it triggers, I withdraw only the claim that EvalProof is more accurate than an AI
+judge on EP-1 and EP-6. The core claims (P10, P11, P12, P9) stand or fall on their own evidence.
 
 ### After the run
 
@@ -173,6 +188,51 @@ Confidence and reason: 90%. The check compares a hash of the canonical details. 
 ### Revision before the run (2026-12-20)
 
 The property test runs at least 1000 generated examples. It also checks the reverse property, the canonicalisation risk named above: the same details written with a different key order or number format must give the same hash. Confidence stays at 90%.
+
+### After the run
+
+Actual output and evidence path:
+Difference from prediction:
+Prediction held:
+
+---
+
+## P10 (before the run): EvalProof catches what the chatbot lets through
+
+Date: 2026-12-20
+Question: When the open-model demo chatbot makes a mistake from the catalogue (EP-1 to EP-10) in a simulated conversation, does EvalProof stop it before the reply reaches the customer?
+Expected result: On held-out simulated conversations, the chatbot alone lets every one of its labelled mistakes through, since it has no check of its own. With EvalProof in front of it, at least 80% of those mistakes are flagged (FIX or HOLD) before the reply is sent, and the 95% Wilson lower bound is at least 70%.
+Confidence and reason: 85%. This is what EvalProof is built for: the catalogue mistakes are the ones its checks read records for. The risk is claim extraction missing a claim phrased in an unusual way, and mistakes whose evidence is not in the records. Mistakes outside the catalogue (tone, for example) are not counted, and I will report how many of those there were.
+
+### After the run
+
+Actual output and evidence path:
+Difference from prediction:
+Prediction held:
+
+---
+
+## P11 (before the run): The same reply gets the same verdict
+
+Date: 2026-12-20
+Question: When the same held-out case is reviewed three times, do EvalProof and the AI judge baseline give the same verdict each time?
+Expected result: EvalProof gives an identical verdict and findings on all three runs for every case. The AI judge baseline gives the same verdict on all three runs for fewer than 100% of cases.
+Confidence and reason: 85% that EvalProof is fully consistent, since its decision step has no model in it; the risk is an ordering or timing bug. 80% that the judge is not, since model output varies between runs even with the same input; it could be fully consistent on clear-cut cases.
+
+### After the run
+
+Actual output and evidence path:
+Difference from prediction:
+Prediction held:
+
+---
+
+## P12 (before the run): The decision needs no model call
+
+Date: 2026-12-20
+Question: How many model calls does each approach need to reach a verdict on one case?
+Expected result: EvalProof's decision step makes 0 model calls per case; the AI judge baseline makes at least 1. The time per case is measured for both and reported, with no threshold set in advance.
+Confidence and reason: 95%. The design keeps models out of the decision step. The remaining doubt is whether some claim types will turn out to need a model to extract, which would be counted and reported, not hidden.
 
 ### After the run
 
