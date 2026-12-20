@@ -1030,3 +1030,65 @@ gateway and the checks, the weak-spot tests and their fixes, and drafted the cat
 **Evidence, commit, and next step:** `src/engine/src/consent/`, `src/engine/src/checks/privacy.ts`, the engine tests,
 `docs/MISTAKE_CATALOGUE.md`, `src/engine/README.md`, `README.md`, and this entry. Next: Phase C, Step 15, the harness
 for the τ²-bench policy–code mismatch (P1).
+
+## 2026-12-20: The τ²-bench policy-code mismatch harness (Phase C, Step 15)
+
+**Date:** 2026-12-20
+
+**What I tried and expected:** This step tests P1 against the benchmark's real code rather than my own copy of it. The
+τ²-bench retail policy says an order cannot be changed or cancelled once its items have been changed. Its address and
+payment tools check only whether the status contains the word "pending". I expected the harness to fail on the
+published check for both address and payment changes, and to pass with the strict check.
+
+**What happened / what I found difficult or checked:**
+- I ran the benchmark's own tool code in its own locked environment, outside this project's packages, and the harness
+  refuses to run unless the clone is at the pinned commit with no local changes. A re-implementation of the tools
+  could have reproduced my assumption instead of the code.
+- Each order gets a fresh copy of the database, because an items change can spend a gift card balance that another
+  order of the same customer relies on. Sharing one database would have made the results depend on the order of the
+  runs.
+- A control was needed: if the strict check also blocked allowed changes, "passes when fixed" would mean nothing. Every
+  order also gets an address change while it is still pending, which ran in both variants.
+- The result was clearer than I expected for address changes and different for payment changes. With the published
+  check, every eligible order let the forbidden address change through. Payment changes were refused in both variants,
+  by a separate rule in the tool that I had not noticed: the items change adds a second payment record, and the payment
+  tool requires exactly one. My prediction named both; only address changes get through.
+- That made me re-check a number I wrote before the run. I had said the published conversations contained address
+  or payment changes allowed after an items change. A breakdown by tool showed they were all address changes except
+  one payment call whose result left the payment history unchanged. I added a dated note to
+  `docs/PREDICTION_CHECKS.md` rather than editing the earlier sentence, and labelled the breakdown as a hand check.
+- In the engine, the rule had to compare the whole status, since the benchmark's bug is exactly a substring match. I
+  also had to decide what happens when the status is unknown. The gateway blocks, because it must decide before
+  anything runs. The audit marks the review incomplete instead of blaming the bot, because the evidence is missing,
+  not wrong.
+- An editing slip, caught before committing. A text replacement read "$114" as a variable and dropped the rule
+  number and the last line of rule 13 in the catalogue. I restored both and checked the diff.
+
+**What I did next:**
+- `scripts/harness/tau2_policy_mismatch.py`: the harness, with lenient and strict variants, exit codes, and pure
+  functions tested in this project's environment (18 Python tests; 80 in all).
+- `src/engine/src/checks/action-policy.ts`: the action-status rule, its EP-4 finding and the action log audit. The
+  gateway applies the rule after identity and before consent. 18 new engine tests, 4 of which replay the harness
+  output; the engine has 161 tests.
+- The logged run: `reports/harness/p1-lenient.json` (exit 1, FAIL) and `p1-strict.json` (exit 0, PASS), with entries in
+  `RUN_LOG.md`. P1's after-run section is filled from these.
+- `docs/MISTAKE_CATALOGUE.md` version 0.5 adds rule 14. `docs/PREDICTION_CHECKS.md` version 0.3 adds the note above.
+  `src/engine/README.md` and `README.md` are updated.
+- The audit, rerun after this step, finds P1's after-run notes filled. It now counts 13 predictions instead of 12:
+  its parser starts a new block at any heading containing "before", so P1's dated revision heading, now followed
+  by a filled after-run section, is counted as a second prediction. I left the dated headings as they are, since
+  changing history to suit a tool would be worse than the miscount.
+
+**What Claude or another person contributed:** I approved this step before it started. Claude wrote the tests, the
+harness and the engine rule, ran the harness, found the payment-record rule and the hand-check result, and drafted the
+P1 after-run section and the documentation for my review.
+
+**What I understand now / still do not understand:**
+- A prediction can hold and still be partly wrong in its wording. Writing down which part did not hold is more useful
+  than rounding it to "held".
+- I do not know whether the benchmark's maintainers intend the lenient check. The harness shows the code and the policy
+  disagree; it does not show which one is right, so I describe it as a mismatch, not a confirmed bug.
+
+**Evidence, commit, and next step:** `scripts/harness/`, `reports/harness/`, `RUN_LOG.md`,
+`src/engine/src/checks/action-policy.ts`, `src/engine/tests/action-policy.test.ts`, `PREDICTIONS.md` (P1), and this
+entry. Next: Phase C, Step 16, the hash-chained ledger and its verifier.

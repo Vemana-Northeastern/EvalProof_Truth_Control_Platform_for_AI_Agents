@@ -28,3 +28,10 @@ stored.
 - **Summary:** exit 0; 0 forbidden changes ran of 404 orders (423 pending, 19 skipped); after the items change: address ran 0/404, payment ran 0/135, cancel ran 0/404
 - **Full output:** `reports/harness/p1-strict.json`
 
+## 2026-12-20 19:59:55 UTC: ethics gate
+
+- **Status:** PASS
+- **Commit:** cc0008f+dirty
+- **Started / finished (UTC):** 2026-12-20T19:59:55Z / 2026-12-20T19:59:56Z
+- **Summary:** 9 passed, 0 failed, 1 not run
+
