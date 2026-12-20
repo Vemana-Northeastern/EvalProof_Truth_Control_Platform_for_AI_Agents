@@ -336,3 +336,46 @@ bug, and to keep counts out of the document.
   decided before the split is frozen.
 
 **Evidence, commit, and next step:** `docs/DATA_PLAN.md` and this entry. Next: Phase A, Step 6, UI design.
+
+---
+
+## 2026-12-20: Data plan widened to version 0.2
+
+**Date:** 2026-12-20
+
+**What I tried and expected:** I reread data plan 0.1 and asked whether two sample companies built from one benchmark,
+plus our own generated cases, were enough data to believe the results.
+
+**What happened / what I found difficult or checked:**
+- They were not. Two weaknesses stood out:
+  - If we generate the test conversations and also build the checker, the evaluation reflects our own idea of what a
+    mistake looks like.
+  - Injected faults are not the same as mistakes real models make.
+- Checking the pinned τ²-bench release again, I found:
+  - two more domains (telecom and banking_knowledge);
+  - the original paper's recorded conversations from real models, with every tool call. These give natural mistakes
+    with ground truth from replaying the tool calls against the database.
+
+  The dataset's own README warns that the retail and airline tasks changed after those runs, while telecom did not. So
+  telecom becomes the primary natural set, and inconsistent conversations are excluded and counted.
+- I checked the repositories of five outside labelled datasets (ABCD, TabFact, RAGTruth, HaluEval, FEVEROUS). Their code
+  licences are MIT or Apache-2.0, but a code licence does not settle the data licence, so each is marked "confirm data
+  licence before import".
+
+**What I did next:** I updated `docs/DATA_PLAN.md` to version 0.2, adding:
+- the extra domains, real-model conversations, outside datasets with label-mapping rules, red-team prompt sources and
+  hand-label rules;
+- dataset cards, a licence matrix, a data dictionary and a lineage diagram;
+- checksums for integrity, data quality checks, contamination risk, label quality with an agreement statistic,
+  sample-size planning, and retention and deletion.
+
+**What Claude or another person contributed:** Claude found the extra domains and recorded conversations in the pinned
+release, checked the outside repositories' licences, and drafted version 0.2. I decided that outside data was needed,
+that results per source are reported separately, and that nothing is imported before its data licence is confirmed.
+
+**What I understand now / still do not understand:**
+- Results on outside data will probably look worse than on our own benchmark. That is the point: they show what to
+  expect on data we did not shape.
+- I have not inspected the telecom and banking_knowledge structures yet. They are added only if they fit the engine.
+
+**Evidence, commit, and next step:** `docs/DATA_PLAN.md` (version 0.2) and this entry. Next: Phase A, Step 6, UI design.
