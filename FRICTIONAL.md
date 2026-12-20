@@ -507,3 +507,50 @@ session-state handling were my decisions.
 
 **Evidence, commit, and next step:** `docs/architecture/SESSIONS_AND_STATE.md`, `docs/decisions/0011-…`, and updates to
 `docs/PRODUCT_REQUIREMENTS.md`, `docs/UI_DESIGN.md` and `docs/architecture/ARCHITECTURE.md`. Next: Phase B, Step 7.
+
+---
+
+## 2026-12-20: Foundations: workspace, tooling, first tested code (Phase B, Step 7)
+
+**Date:** 2026-12-20
+
+**What I tried and expected:** I set up the monorepo, lockfiles, linters, the Python project, local services and CI, and
+added one real tested module in each language so CI has something meaningful to run. I expected the setup to be routine.
+
+**What happened / what I found difficult or checked:**
+- **pnpm was not installed.** Node's built-in corepack failed with a signature-key error ("Cannot find matching keyid"),
+  a known problem with older corepack and newer package signatures. Instead of installing tools globally, I ran pnpm
+  through `npx pnpm@9.15.9`, pinned in `packageManager`; CI uses `pnpm/action-setup`, which reads the same field.
+- **Versions.** The first install pulled ESLint 9, which npm marked deprecated. I checked typescript-eslint's peer
+  ranges: it supports ESLint 10 and TypeScript below 6.1. So I chose ESLint 10 and TypeScript 6.0, not TypeScript 7,
+  which the lint tooling does not support yet.
+- **Lockfile drift.** I hand-tightened two version ranges in a `package.json`, so the lockfile no longer matched it, and
+  `--frozen-lockfile` in CI would have failed. I reinstalled, then confirmed a frozen install succeeds locally.
+- **Docker.** Docker is installed but its engine was not running. I validated `docker-compose.yml` with
+  `docker compose config` but have not started the services; that happens when the database schema is built.
+- **No empty packages.** I created only `src/shared` now. The other packages get created in the step that builds them,
+  so no folder pretends to contain something it does not.
+
+**What I did next:**
+- Root workspace: `package.json` (with `verify` = format, lint, typecheck, test), `pnpm-workspace.yaml`,
+  `tsconfig.base.json` (strict), `.nvmrc`, ESLint (with empty catch blocks banned, so errors cannot be swallowed),
+  Prettier and EditorConfig.
+- `src/shared`: the found / empty / error lookup schema (Zod), with 6 tests, including that a "found" result with no
+  records is rejected.
+- Python: `pyproject.toml` (Ruff, mypy strict, pytest, Hypothesis), `uv.lock`, and `requirements.txt` generated from the
+  lock for plain pip users.
+- `scripts/stats/intervals.py`: a Wilson interval, with 8 tests, including a known reference value, zero successes
+  giving an upper bound instead of zero, impossible inputs raising errors, and a property test that the interval
+  always contains the point estimate.
+- `docker-compose.yml` (Postgres and Redis, local-only, no passwords), `.env.example` (names and local values, no
+  secrets), and `.github/workflows/ci.yml` (TypeScript and Python jobs).
+
+**What Claude or another person contributed:** Claude wrote the configuration and both modules, and ran the checks. I
+approved the stack versions and the rule that no package is created before it is built.
+
+**What I understand now / still do not understand:**
+- A lockfile only protects reproducibility if CI refuses drift; hence `--frozen-lockfile` and `uv sync --locked`.
+- CI has not run on GitHub yet, because nothing is pushed; it will run on the first push.
+
+**Evidence, commit, and next step:** Local results: `pnpm verify` passed (format, lint, typecheck, 6 tests); Ruff, mypy
+and pytest passed (8 tests). Next: Phase B, Step 8, the database schema and migrations.
