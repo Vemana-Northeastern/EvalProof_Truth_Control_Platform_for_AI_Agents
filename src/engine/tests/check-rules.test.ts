@@ -64,6 +64,7 @@ const evidence = (
   subjectRecordId: "#1042",
   rules: found(RULES, "policy_rules", "northwind"),
   reviewDate: REVIEW_DATE,
+  identity: { verified: true, ownContacts: [], ownCardLast4: [], allowedContacts: [] },
   ...overrides,
 });
 
@@ -126,7 +127,8 @@ describe("EP-3 wrong maths", () => {
 
   it("cannot verify days left without an approved return-window rule", () => {
     const report = review("You have 12 days left to return it.", evidence(withRules([])));
-    expect(report.findings).toEqual([]);
+    expect(codes(report)).toEqual(["EP-10"]);
+    expect(report.outcome).toBe("PASS");
     expect(labelOf(report, "computation")).toBe("unverifiable");
   });
 
@@ -194,13 +196,14 @@ describe("EP-4 wrong policy", () => {
       rule("R-9.9", { topic: "return_window", days: 60, from: "delivery" }, "candidate"),
     ]);
     const report = review("You can return it within 60 days.", evidence(candidate));
-    expect(report.findings).toEqual([]);
+    expect(codes(report)).toEqual(["EP-10"]);
     expect(labelOf(report, "policy")).toBe("unverifiable");
   });
 
   it("labels a policy claim no approved rule covers as can't verify", () => {
     const report = review("You can return it within 60 days.", evidence(withRules([])));
-    expect(report.findings).toEqual([]);
+    expect(codes(report)).toEqual(["EP-10"]);
+    expect(report.outcome).toBe("PASS");
     expect(labelOf(report, "policy")).toBe("unverifiable");
   });
 

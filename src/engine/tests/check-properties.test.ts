@@ -51,6 +51,7 @@ const evidenceFor = (entries: ActionEntry[], broken: boolean): Evidence => ({
   subjectRecordId: "#1042",
   rules: { state: "empty", query: "rules", readAt: "2026-12-20T10:00:00Z" },
   reviewDate: "2026-12-20",
+  identity: { verified: true, ownContacts: [], ownCardLast4: [], allowedContacts: [] },
 });
 
 describe("action checks hold for any action log", () => {
