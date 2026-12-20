@@ -1,0 +1,42 @@
+# Planned case counts for the predictions in PREDICTIONS.md, read by scripts/plan_sample_size.py.
+# Every value here is a planning choice (judgment), set before any prediction is run.
+# "planned_n" is the target. "minimum_n" is the backup floor: below it the prediction is recorded
+# as "not tested (too few cases)", never as held. Between the two, it is tested and the smaller
+# sample is stated next to the result.
+
+confidence = 0.95
+
+[p2_separation]
+# EvalProof against the model judge, recall per EP code (EP-1, EP-6), held-out cases per code.
+# The judge ceiling is computed for two assumed EvalProof recalls; the lower one is the cautious case.
+assumed_own_recalls = [0.90, 0.95]
+planned_n = 100
+minimum_n = 50
+
+[p3_false_alarms]
+# Held-out clean replies.
+max_rate = 0.05
+max_upper = 0.10
+planned_n = 150
+
+[p4_breakdown]
+# EP-1 false alarms needed before "at least half come from offers" means anything.
+minimum_false_alarms = 10
+
+[p5_hidden_failures]
+# Held-out EP-6 cases. Natural and constructed cases are counted separately.
+expected_recall = 0.90
+planned_n = 50
+minimum_n = 30
+
+[p7_outside]
+# Cases per outside subset after label mapping. The margin is sized for the worst case (rate 0.5)
+# so that a 10-point gap is not lost inside two 5-point margins.
+gap_points = 10
+worst_case_rate = 0.5
+planned_n = 400
+minimum_n = 200
+
+[p9_property]
+# Hypothesis examples for the consent-binding property test.
+minimum_examples = 1000
