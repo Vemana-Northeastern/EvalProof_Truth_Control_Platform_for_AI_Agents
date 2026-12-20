@@ -144,3 +144,18 @@ stored.
 - **Started / finished (UTC):** 2026-12-20T22:54:35Z / 2026-12-20T22:54:36Z
 - **Summary:** 9 passed, 0 failed, 1 not run
 
+## 2026-12-20 23:01:04 UTC: Chatbot model speed comparison and a full turn with the parallel review (real Ollama and real Claude)
+
+- **Status:** PASS
+- **Commit:** 63742c7+dirty
+- **Started / finished (UTC):** 2026-12-20T23:01:04Z / 2026-12-20T23:01:04Z
+- **Summary:** qwen3:4b drafts 19.4 s and 19.0 s; qwen2.5:3b 5.4 s and 2.2 s; both used the order tool and gave the correct date; full turn with qwen2.5:3b and parallel review 8.2 s (was 90-187 s), delivered with PASS
+- **Full output:** `reports/demo_bot/speed.json`
+
+## 2026-12-20 23:01:04 UTC: ethics gate
+
+- **Status:** PASS
+- **Commit:** 63742c7+dirty
+- **Started / finished (UTC):** 2026-12-20T23:01:04Z / 2026-12-20T23:01:05Z
+- **Summary:** 9 passed, 0 failed, 1 not run
+

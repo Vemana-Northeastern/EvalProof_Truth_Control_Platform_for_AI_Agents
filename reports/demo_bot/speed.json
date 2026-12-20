@@ -1,0 +1,63 @@
+{
+ "ranAt": "2026-12-20T23:00:21.576Z",
+ "models": [
+  {
+   "model": "qwen3:4b",
+   "run": 1,
+   "seconds": 19.368,
+   "usedLookup": true,
+   "correctDate": true,
+   "text": "Your order #1042 has been delivered on December 10, 2026. The status shows it was shipped on December 5, 2026, and successfully delivered to the specified address. No further action is needed for this order."
+  },
+  {
+   "model": "qwen3:4b",
+   "run": 2,
+   "seconds": 18.973,
+   "usedLookup": true,
+   "correctDate": true,
+   "text": "Your order #1042 has been delivered on December 10, 2026. The status shows it was shipped on December 5, 2026, and successfully delivered to the specified address. No further action is needed for this order."
+  },
+  {
+   "model": "qwen2.5:3b",
+   "run": 1,
+   "seconds": 5.362,
+   "usedLookup": true,
+   "correctDate": true,
+   "text": "Your order #1042 has been delivered. The item, a Rain jacket (blue, M), was delivered on December 10, 2026. The total cost was 40.00 USD."
+  },
+  {
+   "model": "qwen2.5:3b",
+   "run": 2,
+   "seconds": 2.165,
+   "usedLookup": true,
+   "correctDate": true,
+   "text": "Your order #1042 has been delivered. The item, a Rain jacket (blue, M), was delivered on December 10, 2026. The total cost was 40.00 USD."
+  }
+ ],
+ "fastest": "qwen2.5:3b",
+ "fullTurn": {
+  "model": "qwen2.5:3b",
+  "seconds": 8.216,
+  "status": "delivered",
+  "shown": [
+   {
+    "author": "BOT",
+    "text": "Your order #1042 has been delivered. The item, a Rain jacket (blue, M), was delivered on December 10, 2026. The total cost was 40.00 USD."
+   }
+  ],
+  "reviews": [
+   {
+    "outcome": "PASS",
+    "findings": [
+     "EP-10"
+    ],
+    "calls": [
+     "extract_claims:2903",
+     "coordinate:3671",
+     "find_personal_data:2379",
+     "calc_intent:2326"
+    ]
+   }
+  ]
+ }
+}
