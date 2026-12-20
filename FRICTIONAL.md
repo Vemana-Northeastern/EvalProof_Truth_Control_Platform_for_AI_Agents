@@ -1,0 +1,159 @@
+# FRICTIONAL.md: working log
+
+Dated entries written as the work happens. Each entry follows the course's Frictional log fields. Entries for 18 and 19
+December cover study and design work that produced no code, so they have no commit of their own; their outcomes were
+written into this repository on 20 December, and the commit is named in each entry.
+
+---
+
+## 2026-12-18: Reading the capstone brief and the audit tool
+
+**Date:** 2026-12-18
+
+**What I tried and expected:** I read the capstone brief closely, expecting a "build the app, write a README"
+assignment.
+
+**What happened / what I found difficult or checked:**
+- The brief is much stricter than I first assumed. A working app is not enough without validation that shows why its
+  output can be believed. Every number must come from a record or be labelled a judgment. Tests must pass on a clean
+  machine with no model signed in.
+- I checked the instructor's Frictional audit tool directly, to see which files and fields it reads. It reads:
+  - the FRICTIONAL.md fields, matching log dates to commits;
+  - PREDICTIONS.md, VERIFICATION.md and CONTRIBUTIONS.md;
+  - README sections;
+  - lockfiles;
+  - naming conventions;
+  - a `frictional-run.json` for the clean-machine install, test and serve run.
+
+**What I did next:**
+- I wrote down the validation rules this project will follow:
+  - show one case end to end;
+  - report n, false alarms and intervals for every baseline;
+  - report zero observed failures as an upper bound, not a guarantee;
+  - say "tamper-evident", never "tamper-proof";
+  - state what result would falsify the main claim, and compare baselines at an equal budget.
+- I turned every requirement in the brief into a checklist.
+
+**What Claude or another person contributed:** Claude (Claude Code, through my Northeastern account) helped me extract
+the brief's requirements into a checklist and read the audit tool's source to list what it checks. I decided which
+validation rules the project would follow.
+
+**What I understand now / still do not understand:**
+- Validation is the project, not an add-on.
+- I do not yet know how large a labelled test set needs to be before the intervals are narrow enough to say anything useful.
+
+**Evidence, commit, and next step:** The validation rules are carried into `docs/PRODUCT_REQUIREMENTS.md` (section 7)
+on 20 December. No commit on this date. Next: decide what the application actually is.
+
+---
+
+## 2026-12-19: Deciding what the product is, and the standard it has to meet
+
+**Date:** 2026-12-19
+
+**What I tried and expected:**
+- My pitch films described a checker that confirms whether an AI support agent's claimed action (a refund, a
+  cancellation) really happened in the records.
+- I expected to build that, with a web page on top.
+
+**What happened / what I found difficult or checked:**
+- When I wrote out what that would look like as an application, it felt too basic for a final project: one check, one
+  page, and a result. I studied how mature software products and strong technical projects present and prove themselves.
+- What I took from them:
+  - every published number generated from a record, with a check that fails when a document and its record disagree;
+  - a development / held-out split fixed and committed before any tuning;
+  - control cases for the scorer itself, so a broken scorer is caught;
+  - publishing the test set where the tool looks worst, not only where it looks best;
+  - a live demo that runs the real engine rather than a simplified copy;
+  - a guided first-run tour, documentation, a changelog, accessibility and a phone layout;
+  - lockfiles and a clean-machine run, so someone else can install it.
+- From my own earlier multi-agent work, I kept the router-then-tool agent pattern. I also wrote down what to avoid:
+  errors swallowed silently, no unit tests, API keys in configuration.
+- I also decided against Streamlit and FastAPI. I want a production-style React front end and a structured TypeScript
+  back end.
+- I checked a question about data. The public τ²-bench retail data is a fixed snapshot. A live demo needs data that
+  changes, so each visitor needs their own copy that real actions modify.
+
+**What I did next:**
+- I widened the idea. Instead of checking only claimed actions, the product checks every sentence of every reply
+  against the records and the policy:
+  - statuses, dates, amounts and the arithmetic behind them;
+  - policy statements;
+  - claimed actions and promises;
+  - privacy leaks.
+- Each sentence is labelled verified (with its source), contradicted, can't verify, or missing data. These labels are the
+  course's verified-vs-inferred boundary, applied to live output.
+
+**What Claude or another person contributed:** Claude explained options and trade-offs, and listed candidate features
+and tools. The decision that the first idea was too small, and the choice of a React and TypeScript stack over
+Streamlit and FastAPI, were mine.
+
+**What I understand now / still do not understand:**
+- The idea itself fits in one sentence; the depth comes from how hard the checking is and how well it is proven.
+- I do not yet know how reliably claims can be extracted from free text without a model deciding the outcome.
+
+**Evidence, commit, and next step:** Captured in `docs/` during Phase A. No commit on this date. Next: settle who uses
+the product and how.
+
+---
+
+## 2026-12-20: Product design decisions, plan, and repository setup
+
+**Date:** 2026-12-20
+
+**What I tried and expected:**
+- The early version put the chatbot and the checker under one multi-agent system, and showed every role (customer,
+  staff, developer) on one screen at once.
+- I expected to refine the feature list and start building.
+
+**What happened / what I found difficult or checked:**
+- I realised the chatbot cannot live inside the checker's agent system: it is the thing being questioned. These are
+  the decisions I made, with my reasons:
+  1. **The chatbot is a separate service** on an open-source model (Ollama locally, WebLLM in the visitor's browser on the
+     live site). EvalProof reviews it from outside and tells it, the staff or the developer whether to send, fix or hold.
+  2. **Company workspace first, then a role.** Both the customer and the staff member talk about the same company, so
+     its data and policy are set up before anyone picks a role.
+  3. **Two interfaces after login, Customer and Staff.** The developer side is the multi-agent review running inside the
+     flow, plus an integrations area.
+  4. **Staff need something to review even when no customer is chatting.** A scenario generator builds realistic
+     questions from any company's tables and policy, and simulated customers (always labelled as simulated) can run them.
+  5. **Staff can add their own test cases, built on falsifiability.** Each case states its prediction and what would
+     prove the bot wrong before it runs, then joins the regression suite.
+  6. **Full history of every conversation and every agent step.** I first proposed LangSmith. I rejected it because it
+     needs its own API key, which the brief bans, and it would send conversations to an outside service. The project
+     stores traces itself in the OpenTelemetry format and shows them in a built-in viewer.
+  7. **Companies must be able to install it:** hosted, self-hosted with Docker Compose, an SDK, a CLI and a release-gate
+     check.
+  8. **Findings, not just verdicts.** Every sentence and action gets a named mistake type (EP-1 to EP-10), the evidence,
+     the policy reference and a suggested fix.
+- I checked which GitHub account was signed in. It was my Northeastern account, so the repository is created under that
+  account. Commits here use GitHub's private noreply address, so no personal email enters the history.
+- The system Python was 3.11, so uv provided Python 3.12.12 for the project's virtual environment.
+
+**What I did next:**
+- I approved a 34-step plan in 9 phases:
+  1. design;
+  2. foundations;
+  3. checking engine (test-first);
+  4. multi-agent system;
+  5. the separate chatbot;
+  6. back end;
+  7. website;
+  8. validation;
+  9. shipping.
+- I created this repository with a `main` branch and the working branch `contrib/vemana-a-truth-engine`, a `.venv`, a
+  `.gitignore` that keeps secrets, private data and generated output out of git, and a placeholder README that claims
+  nothing yet.
+
+**What Claude or another person contributed:** Claude drafted the architecture options, the agent list and the build
+plan from my decisions, and ran the setup commands. The design decisions above are mine; where Claude proposed
+something (one screen for all roles, LangSmith tracing kept as an optional export), I changed or narrowed it.
+
+**What I understand now / still do not understand:**
+- Keeping the bot separate makes the product honest: the thing being checked never checks itself.
+- Still open:
+  - whether NestJS with server-sent events behaves well on Vercel's serverless functions;
+  - whether WebLLM runs acceptably on ordinary laptops.
+
+**Evidence, commit, and next step:** This entry, `.gitignore` and the placeholder README are in the first content
+commit on `contrib/vemana-a-truth-engine` (2026-12-20). Next: Phase A, Step 2, the product requirements.
