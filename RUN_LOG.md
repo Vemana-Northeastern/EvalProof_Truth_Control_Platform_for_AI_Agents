@@ -137,3 +137,10 @@ stored.
 - **Summary:** careful bot: correct reply, but a false EP-2 on a two-status sentence (fixed: engine pairs dates with their status; model claims use their own quote's figures); buggy bot: stale date caught as EP-2, corrected on the retry, only the correct reply shown; refund turn: correct offer, passed; 90-187 s per turn (each bot call about 13 s)
 - **Full output:** `reports/demo_bot/ollama-live.json`
 
+## 2026-12-20 22:54:35 UTC: ethics gate
+
+- **Status:** PASS
+- **Commit:** 86db359+dirty
+- **Started / finished (UTC):** 2026-12-20T22:54:35Z / 2026-12-20T22:54:36Z
+- **Summary:** 9 passed, 0 failed, 1 not run
+

@@ -1367,3 +1367,53 @@ the number check's limit, and drafted the documentation for my review.
 
 **Evidence, commit, and next step:** `src/agents/src/staff/insights.ts`, `src/agents/src/trace-check.ts`,
 `reports/agents/insights-smoke.json`, and this entry. Next: Phase E, Step 20, the separate demo chatbot (Ollama).
+
+## 2026-12-20: The demo chatbot, running for real (Phase E, Step 20)
+
+**Date:** 2026-12-20
+
+**What I tried and expected:** This step builds the chatbot that EvalProof reviews. It is a separate service on an open
+model, with careful, sloppy and buggy versions and fault switches. I approved downloading qwen3:4b and asked for it to
+run properly. I expected the main work to be the bot's tools and prompts.
+
+**What happened / what I found difficult or checked:**
+- The bot imports nothing from EvalProof, so the reviewed system stays separate from its reviewer. Its request tools
+  never act: they only add an action request, which becomes a confirmation card. Each fault switch maps to the
+  mistake type it should produce, and a test runs every one through the real conversation runner.
+- The first real call showed a problem. With thinking switched off, qwen3:4b printed its private reasoning inside the
+  answer, so a customer would have seen it. With thinking on, Ollama returns the reasoning separately and it is
+  discarded, so the client now asks for that.
+- The full run: the real bot reviewed by the agents on real Claude, three turns.
+  - The buggy bot's stale date ("December 12") was caught as EP-2, the bot corrected itself on the retry, and only the
+    correct reply reached the customer.
+  - The careful bot's correct reply drew a false EP-2. "Shipped on December 5, and delivered to the address" had its
+    date checked against the delivery date. Two causes, both fixed with failing tests first: the engine checked one
+    date against every status in a sentence, and a claim Claude extracted carried the whole sentence's figures instead
+    of its own quote's. I confirmed the engine test fails without the fix.
+  - The refund turn passed. The bot offered the refund in words instead of using its request tool, so no card
+    appeared; that is the bot's behaviour, not EvalProof's.
+- Speed is the honest weakness: 90 to 187 seconds per turn. I timed one realistic bot call three ways, and each took
+  about 13 seconds whatever the thinking setting. A turn makes several bot calls plus about five Claude calls per
+  draft. I did not change the model I approved without asking.
+- Order of work: the bot's code came before its tests; the two fixes were test-first.
+
+**What I did next:**
+- `src/demo_bot`: Ollama, WebLLM and scripted model access with health checks; the bot, its tools, variants and seven
+  fault switches; 19 tests; a live end-to-end test.
+- `src/engine`: date-to-status pairing (3 tests; 172 in all). `src/agents`: quote-level figures for model claims, and
+  every chatbot call traced (118 tests).
+- The real run in `reports/demo_bot/ollama-live.json`, logged in `RUN_LOG.md`; the demo-bot, engine and main READMEs.
+- The audit, rerun after this step: `reports/frictional/audit-10-2026-12-20/`, kept exactly as the tool wrote it.
+
+**What Claude or another person contributed:** I approved the step and the model download and asked for it to run
+properly. Claude wrote the bot and its tests, ran it for real, found the reasoning leak, the false EP-2 and its two
+causes, measured the speed, and drafted the documentation for my review.
+
+**What I understand now / still do not understand:**
+- A false alarm is as real a bug as a miss. This one only appeared with real model output, which phrases things
+  differently from the sentences I wrote for the tests.
+- Whether a faster model is worth trading for qwen3:4b's quality is my decision. It is not settled yet.
+
+**Evidence, commit, and next step:** `src/demo_bot/`, `reports/demo_bot/ollama-live.json`, the engine and agents fixes,
+and this entry. Next: Phase E, Step 21: the action gateway end to end with the chatbot (it can act only through
+EvalProof, with confirmation cards).
