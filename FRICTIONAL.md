@@ -824,3 +824,54 @@ consistency and model calls, and wrote the changes.
 version 0.2, `scripts/config/sample_size.toml`, `reports/sanity/sample_size.json`, `docs/PRODUCT_REQUIREMENTS.md`
 version 0.3, `docs/DATA_PLAN.md`, `reports/frictional/audit-3-2026-12-20/`, and this entry. Next: Phase C, Step 11,
 claim extraction, with tests written first.
+
+## 2026-12-20: Claim extraction, tests first (Phase C, Step 11)
+
+**Date:** 2026-12-20
+
+**What I tried and expected:** The first stage of the checking engine splits a chatbot reply into checkable claims.
+It has to tell a completed action ("I've refunded $40") apart from an offer ("I can refund this"), because only a
+completed claim can be an invented action (EP-1) or a hidden failure (EP-6). I wrote the tests first, from the examples
+in the mistake catalogue, and then wrote rules until they passed. I expected the catalogue examples to be the hard
+part.
+
+**What happened / what I found difficult or checked:**
+- The first version passed all 43 tests written from the catalogue. Passing my own examples did not show it works on
+  replies I did not write, so I ran it on real replies from the published τ²-bench retail and airline conversations.
+- That probe found misreadings the tests had missed. The most important was "Once an order is cancelled, it cannot be
+  reversed", which was read as a completed cancellation, a false EP-1 risk. That is exactly the kind of error P4
+  predicts. Requests for confirmation ("Please confirm you want the refund…") were read as unclear instead of as
+  offers. "Please note that…" made a general statement look personal, because "that" counted as a reference to this
+  customer. "5 to 7 business days" was not read as a range.
+- Each misreading became a test, written in my own words, before its rule was fixed. The test count is now 53. After
+  the fixes, the completed claims in the real replies all describe something the bot says it actually did.
+- Property tests on random text check that sentence offsets always point back to the exact words, and that extraction
+  is deterministic and always matches its schema. Determinism also supports P11.
+- I renamed the order-id field to `recordIds` once airline reservation codes appeared. Doing that before anything
+  depends on it was cheap.
+- Choosing which data to look at was a data decision. I probed retail and airline only. The telecom conversations are
+  the natural set for P8, and I kept them unseen. The data plan now records what was looked at and when.
+- I also added the MIT licence, the last open item from the audit apart from the after-run notes.
+
+**What I did next:**
+- `src/engine` (`@evalproof/engine`): sentence splitting with exact offsets, entity extraction (record ids, amounts in
+  whole cents, dates resolved against the review date, durations, payment references, personal data), and claim
+  classification into seven kinds. Action claims get one of six modalities, including `unclear`, so nothing is skipped
+  without being counted.
+- 53 tests in two files, including the regression tests from the probe.
+- `src/engine/README.md` explains the stages, the claim kinds and modalities, how the engine was tested, and its known
+  limits.
+- `docs/DATA_PLAN.md` version 0.5 records what was looked at. `README.md` lists the new test command. `LICENSE` added.
+
+**What Claude or another person contributed:** I approved this step before it started. Claude wrote the tests and the
+rules, ran the probe on real replies, and kept the telecom conversations unseen so that P8 stays a fair test.
+
+**What I understand now / still do not understand:**
+- Tests written from my own examples measure whether the code does what I imagined, not whether it handles real
+  language. Unseen real text is the honest check, and it has to be kept separate from the data used for the final
+  results.
+- Pattern rules will always miss some phrasings. I do not know the true coverage yet. It is measured on labelled
+  cases in the validation phase, and the `unclear` count shows how often the rules could not decide.
+
+**Evidence, commit, and next step:** `src/engine/`, `LICENSE`, `docs/DATA_PLAN.md`, `README.md`, and this entry.
+Next: Phase C, Step 12, the EP-1, EP-2 and EP-6 checks against records, with empty and error lookups kept separate.
