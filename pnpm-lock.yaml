@@ -80,6 +80,25 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@24.19.5)(vite@7.3.8(@types/node@24.19.5)(jiti@2.7.0))
 
+  src/demo_bot:
+    dependencies:
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@evalproof/agents':
+        specifier: workspace:*
+        version: link:../agents
+      '@evalproof/engine':
+        specifier: workspace:*
+        version: link:../engine
+      '@types/node':
+        specifier: ^24.19.5
+        version: 24.19.5
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@24.19.5)(vite@7.3.8(@types/node@24.19.5)(jiti@2.7.0))
+
   src/engine:
     dependencies:
       '@evalproof/shared':

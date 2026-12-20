@@ -1,0 +1,31 @@
+{
+  "name": "@evalproof/demo-bot",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The demo customer-support chatbot that EvalProof reviews. A separate service on an open model (Ollama locally or hosted, WebLLM in the browser), with careful, sloppy and buggy variants and fault switches.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@evalproof/agents": "workspace:*",
+    "@evalproof/engine": "workspace:*",
+    "@types/node": "^24.19.5",
+    "vitest": "^5.1.2"
+  }
+}
