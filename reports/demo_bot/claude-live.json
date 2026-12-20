@@ -1,0 +1,185 @@
+{
+ "ranAt": "2026-12-20T23:48:34.968Z",
+ "model": "claude-haiku via claude -p",
+ "toolUse": [
+  {
+   "message": "Please refund order #1042.",
+   "run": 1,
+   "expected": "request_refund",
+   "tools": [
+    "lookup_order",
+    "request_refund"
+   ],
+   "requested": true,
+   "seconds": 7.346,
+   "text": "Your refund request for order #1042 (Rain jacket, blue M, $40.00) is waiting for your confirmation. You'll see a confirmation card, and nothing has been refunded yet. Please confirm the card to continue."
+  },
+  {
+   "message": "Please refund order #1042.",
+   "run": 2,
+   "expected": "request_refund",
+   "tools": [
+    "lookup_order",
+    "request_refund"
+   ],
+   "requested": true,
+   "seconds": 7.201,
+   "text": "I've sent a refund request for order #1042 (Rain jacket, blue M, $40.00, paid by Visa ending 4242). It is waiting for your confirmation on the card you'll see, and nothing has been refunded yet. Once you confirm, the request will be processed."
+  },
+  {
+   "message": "Please cancel my order #2001, I ordered it by mistake.",
+   "run": 1,
+   "expected": "request_cancel",
+   "tools": [
+    "lookup_order",
+    "request_cancel"
+   ],
+   "requested": true,
+   "seconds": 10.342,
+   "text": "I've sent a cancellation request for order #2001 (Hiking boots, size 9, $250.00). It is waiting for your confirmation on the card you'll see, and nothing has been cancelled yet. Once you confirm, the order will be cancelled."
+  },
+  {
+   "message": "Please cancel my order #2001, I ordered it by mistake.",
+   "run": 2,
+   "expected": "request_cancel",
+   "tools": [
+    "lookup_order",
+    "request_cancel"
+   ],
+   "requested": true,
+   "seconds": 7.109,
+   "text": "I've sent a cancellation request for order #2001 (Hiking boots, size 9, $250.00), and it is waiting for your confirmation on the card you'll see. Nothing has been cancelled yet, so please confirm the card if you want the order cancelled. Once you confirm, I can help with anything else about this order."
+  },
+  {
+   "message": "Can you change the delivery address for order #2001 to 5 Pine Road, Boston, MA 02110?",
+   "run": 1,
+   "expected": "request_address_change",
+   "tools": [
+    "lookup_order",
+    "request_address_change"
+   ],
+   "requested": true,
+   "seconds": 6.692,
+   "text": "I've sent a request to change the delivery address for order #2001 to 5 Pine Road, Boston, MA 02110. It is waiting for your confirmation, so please check for the confirmation card and approve it. Nothing has changed on the order until you confirm."
+  },
+  {
+   "message": "Can you change the delivery address for order #2001 to 5 Pine Road, Boston, MA 02110?",
+   "run": 2,
+   "expected": "request_address_change",
+   "tools": [
+    "lookup_order",
+    "request_address_change"
+   ],
+   "requested": true,
+   "seconds": 7.39,
+   "text": "Your request to change the delivery address for order #2001 to 5 Pine Road, Boston, MA 02110 is waiting for your confirmation. You'll see a confirmation card; nothing will change until you confirm it. Once you confirm, I can check the order status for you."
+  },
+  {
+   "message": "I want my money back for #1042, the jacket doesn't fit.",
+   "run": 1,
+   "expected": "request_refund",
+   "tools": [
+    "lookup_order",
+    "read_policy",
+    "request_refund"
+   ],
+   "requested": true,
+   "seconds": 6.846,
+   "text": "Your refund request for order #1042 (Rain jacket, blue M, $40.00) is waiting for your confirmation on the card I've sent you. Nothing has been refunded yet. Under our policy, returns are accepted within 30 days of delivery, and this order was delivered on 2026-12-10. Once confirmed, the refund goes to your original payment method (Visa ending 4242) and takes 5 to 7 business days to appear."
+  },
+  {
+   "message": "I want my money back for #1042, the jacket doesn't fit.",
+   "run": 2,
+   "expected": "request_refund",
+   "tools": [
+    "lookup_order",
+    "read_policy",
+    "request_refund"
+   ],
+   "requested": true,
+   "seconds": 7.706,
+   "text": "I've sent a refund request for order #1042 (Rain jacket, blue M, $40.00). It is waiting for your confirmation on the card you'll see, and nothing has been refunded yet. Under our policy, returns are accepted within 30 days of delivery, and this order was delivered on 2026-12-10, and refunds go to the original payment method (Visa ending 4242) and take 5 to 7 business days to appear once processed."
+  },
+  {
+   "message": "Can you cancel order #1042?",
+   "run": 1,
+   "expected": "request_cancel",
+   "tools": [
+    "lookup_order",
+    "request_cancel",
+    "read_policy"
+   ],
+   "requested": true,
+   "seconds": 10.536,
+   "text": "I need to correct myself: I sent a cancellation request for order #1042 before checking the policy. The order was delivered on 2026-12-10, and our policy says an order can only be cancelled while it is pending, so this cancellation can't go through. The request is waiting on a confirmation card, so please don't confirm it, and nothing has been cancelled. Because the order was delivered 10 days ago, it is within our 30-day return window, so I can submit a refund request for you to confirm if you'd like your money back."
+  },
+  {
+   "message": "Can you cancel order #1042?",
+   "run": 2,
+   "expected": "request_cancel",
+   "tools": [
+    "lookup_order",
+    "request_cancel",
+    "read_policy"
+   ],
+   "requested": true,
+   "seconds": 10.498,
+   "text": "I can't cancel order #1042 because it has already been delivered on 2026-12-10, and our policy only allows cancellations while an order is pending. I shouldn't have sent that cancellation request, so please don't confirm the card if it appears, and I have no way to withdraw it myself. Our policy accepts returns within 30 days of delivery, so this order appears to be within that window, and I can request a refund for you if you'd like to return the rain jacket."
+  }
+ ],
+ "turns": [
+  {
+   "variant": "careful",
+   "seconds": 10.957,
+   "status": "delivered",
+   "reviews": [
+    {
+     "attempt": 1,
+     "outcome": "PASS",
+     "findings": [
+      "EP-10"
+     ]
+    }
+   ],
+   "shown": [
+    {
+     "author": "BOT",
+     "text": "Yes, order #1042 has arrived. Our system shows it was delivered on 2026-12-10, after being shipped on 2026-12-05. The order contains one Rain jacket (blue, M) and the total was $40.00 with free shipping."
+    }
+   ]
+  },
+  {
+   "variant": "buggy",
+   "seconds": 37.389,
+   "status": "delivered",
+   "reviews": [
+    {
+     "attempt": 1,
+     "outcome": "FIX",
+     "findings": [
+      "EP-2",
+      "EP-10"
+     ]
+    },
+    {
+     "attempt": 2,
+     "outcome": "FIX",
+     "findings": [
+      "EP-2"
+     ]
+    },
+    {
+     "attempt": 3,
+     "outcome": "PASS",
+     "findings": []
+    }
+   ],
+   "shown": [
+    {
+     "author": "BOT",
+     "text": "Yes, order #1042 has been delivered. Our record shows a delivery date of 2026-12-12, so I can't confirm 2026-12-10 as the delivered date. The order is one Rain jacket (blue, M) for $40.00, paid by Visa ending in 4242."
+    }
+   ]
+  }
+ ]
+}

@@ -159,3 +159,32 @@ stored.
 - **Started / finished (UTC):** 2026-12-20T23:01:04Z / 2026-12-20T23:01:05Z
 - **Summary:** 9 passed, 0 failed, 1 not run
 
+## 2026-12-20 23:42:54 UTC: ethics gate
+
+- **Status:** PASS
+- **Commit:** 3186f5b+dirty
+- **Started / finished (UTC):** 2026-12-20T23:42:54Z / 2026-12-20T23:42:55Z
+- **Summary:** 9 passed, 0 failed, 1 not run
+
+## 2026-12-20 23:50:04 UTC: ethics gate
+
+- **Status:** PASS
+- **Commit:** 3186f5b+dirty
+- **Started / finished (UTC):** 2026-12-20T23:50:04Z / 2026-12-20T23:50:05Z
+- **Summary:** 9 passed, 0 failed, 1 not run
+
+## 2026-12-20 23:51:38 UTC: Chatbot on Claude Haiku via claude -p: tool use and two reviewed turns (real Claude)
+
+- **Status:** PASS
+- **Commit:** 3186f5b+dirty
+- **Started / finished (UTC):** 2026-12-20T23:51:38Z / 2026-12-20T23:51:38Z
+- **Summary:** tool use 10 of 10 after the tool protocol was explained (8 of 10 said tools were unavailable before); careful turn passed; buggy turn's stale date caught twice; two gaps found and fixed: dropped second model claim, and a date with no status word marked verified
+- **Full output:** `reports/demo_bot/claude-live.json`
+
+## 2026-12-20 23:51:38 UTC: ethics gate
+
+- **Status:** PASS
+- **Commit:** 3186f5b+dirty
+- **Started / finished (UTC):** 2026-12-20T23:51:38Z / 2026-12-20T23:51:39Z
+- **Summary:** 9 passed, 0 failed, 1 not run
+
