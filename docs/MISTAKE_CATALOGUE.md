@@ -2,9 +2,10 @@
 
 | | |
 |---|---|
-| **Version** | 0.5 |
+| **Version** | 0.6 |
 | **Date** | 2026-12-20 |
 | **Status** | Specification. Checks for all ten codes are built and tested against it. |
+| **Changes in version 0.6** | Rule 11: a finding's sentence is masked too |
 | **Changes in version 0.5** | Section 7a: rule 14, the action-status rule, decided while building the policy-code mismatch harness |
 | **Changes in version 0.4** | Section 7a: rules 10 to 13, decided while building the consent, privacy, identity and can't-verify checks |
 | **Changes in version 0.3** | Section 7a: rules 5 to 9, decided while building the maths, policy and promise checks |
@@ -374,8 +375,8 @@ part of the specification, and each one has a test.
     The same details always give the same hash, and any change gives a different one. A consent is single use. The
     gateway checks identity before consent, because no consent can stand in for knowing who the customer is.
 11. **Personal data is never copied into a finding.** Findings store a masked value (`***-***-2002`, `j***@example.com`,
-    `**** 4242`). A full card number in a reply is always EP-7, even the customer's own. Phone numbers are compared by
-    their digits, ignoring a leading country code 1.
+    `**** 4242`), and the sentence a finding quotes is masked the same way. A full card number in a reply is always
+    EP-7, even the customer's own. Phone numbers are compared by their digits, ignoring a leading country code 1.
 12. **EP-10 is for claims nothing covers, and is information only.** It is recorded for opinions and for claims no
     record or approved rule covers. It is not recorded for a data gap (a missing field is can't verify without EP-10),
     and it is dropped when the same sentence already has another finding. It never changes the outcome.

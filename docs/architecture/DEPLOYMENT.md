@@ -10,9 +10,9 @@ foundations phase, and the outcome is recorded in the working log and the decisi
 | Web app and API | `docker compose up` or `pnpm dev` | Vercel |
 | Database | PostgreSQL in Docker | Neon (managed PostgreSQL, free tier) |
 | Live channel | Redis in Docker | Upstash Redis (free tier) |
-| Demo bot model | Ollama with an open model | WebLLM in the visitor's browser |
-| Model-assisted agents | Ollama | Recorded outputs or the in-browser model, always labelled |
-| Claude | `claude -p` with the Northeastern login, for baseline and labelling runs only | Not used |
+| Demo bot model | Ollama with an open model | The same Ollama on a small self-hosted server (about 10 days), behind a proxy with no token; WebLLM and recorded chats as fallbacks |
+| Agents' model work | Claude through `claude -p` (Northeastern login, no key); Ollama as backup | Recorded real runs, labelled; verdicts computed live by the engine |
+| Claude | `claude -p` with the Northeastern login: the agents, plus baseline and labelling runs | Not used (recorded runs only) |
 | Tests | Run with recorded model replies; no model needed | Not applicable |
 | Secrets | None needed | Database and Redis connection strings stored only in Vercel project settings |
 

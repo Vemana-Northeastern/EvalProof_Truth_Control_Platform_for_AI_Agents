@@ -29,3 +29,19 @@ The project must run for anyone without an API key, and no key may appear in the
 - Open-model quality is lower than frontier models. That is acceptable for the bot under review, and is itself useful,
   because it produces realistic mistakes.
 - Model-dependent features need a recorded path on the live site.
+
+## Amendment (2026-12-20): Claude runs the agents; a hosted Ollama server runs the demo chatbot
+
+Decided with the user while building the review graph (Step 17b):
+- **Agents:** each agent's language work runs on Claude through `claude -p` with the user's Northeastern login, with
+  the model matched to the job: Haiku for frequent simple tasks, Sonnet for core reasoning, Opus for the rarest and
+  hardest (policy documents to rules). No key is read: the child process never receives a variable ending in
+  `API_KEY`. If Claude is not signed in, Ollama is the backup, then each agent's deterministic path. The Judge's
+  verdict never comes from a model.
+- **Chatbot:** a small open model through Ollama, on the laptop for the graded run. For the public demo, the same
+  Ollama runs on a small self-hosted server for about 10 days. Its endpoint has no token: a proxy allows only the chat
+  call for one model, with size and rate limits. WebLLM and recorded chats are the fallbacks.
+- **Live site:** Vercel cannot run `claude -p`, so the agents' model work on the live site replays recorded real runs.
+  The verdicts are computed live by the engine.
+- **Rejected:** a paid API key in `.env` or in Vercel settings. The course brief forbids keys in `.env` and code that
+  reads one, and the instructor runs the project with no key.

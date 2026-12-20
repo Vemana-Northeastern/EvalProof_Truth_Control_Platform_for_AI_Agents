@@ -6,8 +6,8 @@ database schema, the ethics gate and their tests), and the first stages of the c
 any action the customer did not confirm exactly or the policy does not allow. A harness runs the τ²-bench retail tools
 against their own written policy (P1). A hash-chained receipt ledger and its independent verifier are built
 (`src/ledger`). The review graph (`src/agents`) reviews every chatbot draft and action request, writes receipts to the
-ledger, and drives a customer conversation through corrections and holds; it has been tested with a scripted chatbot
-and recorded model replies, not yet with a live model. The demo chatbot, the API and the website do not exist yet, so
+ledger, and drives a customer conversation through corrections and holds. Its agents use Claude through `claude -p`
+(no key); one reply has been reviewed with real Claude so far, and tests use scripted and recorded replies. The demo chatbot, the API and the website do not exist yet, so
 this README makes no claims about what the system does. The full README (what it is, how to run it, how it was
 validated, and why each decision was made) will replace this file once those parts exist.
 
@@ -35,6 +35,7 @@ docker compose up -d                        # local Postgres (port 5433) and Red
 | `npx pnpm@9.15.9 --filter @evalproof/engine test` | Claim extraction, the ten checks and the action gateway, including property tests | No | No |
 | `npx pnpm@9.15.9 --filter @evalproof/ledger test` | The receipt ledger and its verifier, including property tests that edit, remove and reorder receipts | No | No |
 | `npx pnpm@9.15.9 --filter @evalproof/agents test` | The review graph, the action path and full customer conversations with a scripted chatbot and recorded model replies | No | No |
+| `EVALPROOF_LIVE=1 npx pnpm@9.15.9 --filter @evalproof/agents exec vitest run` | One review with real Claude models; saves the replies for replay and writes `reports/agents/claude-smoke.json` | Yes: `claude -p` with your Northeastern login | Yes |
 | `uv run pytest` | Python tests (statistics, run log, number check, ethics gate) | No | No |
 | `uv run python -m scripts.gates.ethics_gate` | Privacy and honesty gate; appends to `RUN_LOG.md` | No | No |
 | `uv run python -m scripts.plan_sample_size` | Checks that each planned case count can test its prediction; writes `reports/sanity/sample_size.json` | No | No |

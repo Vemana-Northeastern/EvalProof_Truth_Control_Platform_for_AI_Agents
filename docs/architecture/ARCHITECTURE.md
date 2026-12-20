@@ -69,8 +69,8 @@ flowchart TB
     end
 
     subgraph local["Local-only services"]
-        ollama["Ollama (open model)<br/>demo bot + model-assisted agents"]
-        claude["claude -p (Northeastern login)<br/>baseline and labelling runs only"]
+        ollama["Ollama (open model)<br/>demo bot; backup for the agents"]
+        claude["claude -p (Northeastern login)<br/>the agents' language work; baseline and labelling runs"]
     end
 
     db[("PostgreSQL<br/>workspaces · records · findings · tickets · receipts · traces")]

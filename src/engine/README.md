@@ -214,6 +214,10 @@ cancelled." was read as an action with unclear timing, and passed, although a cu
 participle of an action verb, with no future, offer, negation or failure cue, is now a completed action. 5 tests cover
 it, including future, offer and negated wording that must not change.
 
+Building the model-powered agents found one more gap. Findings masked personal data in their evidence, but the
+sentence they quote still carried the full phone number, email or card number. Every finding's sentence is now masked
+the same way (catalogue rule 11), with 3 tests.
+
 ## Known limits
 
 - The rules are English-only and pattern-based. An unusual phrasing can be missed, and a missed claim produces no
