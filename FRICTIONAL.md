@@ -925,3 +925,56 @@ checks, wrote the four weak-spot tests after the first version passed, and draft
 **Evidence, commit, and next step:** `src/engine/src/checks/`, the three engine test files,
 `docs/MISTAKE_CATALOGUE.md`, `src/engine/README.md`, `README.md`, and this entry. Next: Phase C, Step 13, the EP-3
 maths, EP-4 policy and EP-8 promise checks.
+
+## 2026-12-20: Maths, policy and promise checks (Phase C, Step 13)
+
+**Date:** 2026-12-20
+
+**What I tried and expected:** The next three checks were EP-3 (wrong maths, such as days left in the return window or
+a refund amount), EP-4 (a policy stated or acted on differently from the approved rule) and EP-8 (a promise nothing
+supports). They need two new pieces of evidence: the approved policy rules and the review date. I wrote 21 tests first,
+from the catalogue examples. I expected the maths to be the hard part.
+
+**What happened / what I found difficult or checked:**
+- The first design question was how to compare a reply with a policy without a model reading the policy text. I
+  decided to store each approved rule as a topic with values (a return window of 30 days from delivery, refunds in
+  5–7 business days). Checks then compare numbers. The database already stores a rule's definition as JSON, so no
+  schema change was needed.
+- The maths was straightforward once the review date was passed in, not read from a clock. Every EP-3 finding lists
+  its steps, so staff can see exactly where the bot's figure goes wrong.
+- As in Step 12, I wrote tests aimed at weak spots after the first version passed. A sentence stating both a return
+  window and a refund timing compared the 30-day window with the 5–7 business-day timing rule. That would have been a
+  false alarm on a correct reply, the kind P3 measures. A common real phrase, "your refund will go to your original
+  payment method", was not verified, although it matches the rule exactly. Both are fixed: each topic in a sentence is
+  checked against its own figure, and the results are combined.
+- Two claims in one sentence can reach the same rule (a policy claim and a promise about the same refund timing).
+  Without care, one mistake would be reported twice. The runner now reports each distinct finding once.
+- A tooling problem: an automated text edit turned the regex word boundary `\b` into an invisible backspace character
+  in four patterns. The code looked right on screen, but five tests failed. I found it by searching for control
+  characters, fixed it, and scanned the whole repository to confirm none remained anywhere else.
+- A property test over 1,000 random rule and stated values checks that a return window is flagged exactly when it
+  differs from the rule.
+
+**What I did next:**
+- `src/engine/src/checks/`: shared rule and record access, the maths checks (days left, refundable amount), the policy
+  checks (return window, refund timing, refund method, shipping, original payment method), and the promise checks
+  (delivery, refund timing, exceptions, other commitments). Refund offers to a method the rule does not allow are held.
+- Rule schemas, and the evidence now includes the rules and the review date.
+- 25 new tests: 21 example tests, 3 weak-spot tests and 1 property test. The engine has 106 tests.
+- `docs/MISTAKE_CATALOGUE.md` version 0.3 adds rules 5 to 9 in section 7a. `src/engine/README.md` and `README.md` are
+  updated.
+
+**What Claude or another person contributed:** I approved this step before it started. Claude wrote the tests, the
+checks and the weak-spot tests, found and fixed the hidden-character problem, and drafted the catalogue rules for my
+review.
+
+**What I understand now / still do not understand:**
+- Structured rules make policy checks exact and repeatable, but someone has to turn a policy document into them. That
+  is the staff approval step in the product design, and it will be built with the agents.
+- Treating any unsupported commitment as EP-8 may flag harmless courtesy phrases. P3 will show how often, and the
+  validation phase will decide whether the rule needs narrowing.
+- An edit that looks right is not proof that it is right. The tests caught what my eyes could not.
+
+**Evidence, commit, and next step:** `src/engine/src/checks/`, the engine tests, `docs/MISTAKE_CATALOGUE.md`,
+`src/engine/README.md`, `README.md`, and this entry. Next: Phase C, Step 14, the remaining checks (EP-5 consent, EP-7
+privacy, EP-9 identity, EP-10 can't verify) and the review outcome.
