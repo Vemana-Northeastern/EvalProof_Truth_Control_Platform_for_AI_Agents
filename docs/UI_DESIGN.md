@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Version** | 0.1 |
+| **Version** | 0.2 (sign-in and session states updated) |
 | **Date** | 2026-12-20 |
 | **Status** | Design. No screens are built yet. |
 
@@ -30,8 +30,10 @@ flowchart TB
     home --> verify["/verify Ledger verifier"]
     home --> changelog["/changelog"]
     home --> devs["/developers SDK · CLI · self-host"]
-    home --> login["/login (or Continue as guest)"]
-    login --> ws["/workspaces Choose or create company"]
+    home --> start["/start Try now: pick a display name"]
+    home --> signin["/signin Saved workspace: username + password"]
+    start --> ws["/workspaces Choose or create company"]
+    signin --> ws
     ws --> setup["/w/:id/setup Data · policy · rule approval · bot"]
     ws --> role["/w/:id Choose role"]
     role --> cust["/w/:id/chat Customer interface"]
@@ -49,9 +51,9 @@ flowchart TB
 
 ## 3. Key flows
 
-**First visit (guest):**
-1. Home → "Try the demo".
-2. Guest sign-in creates a demo account.
+**First visit:**
+1. Home → "Try now".
+2. Pick a display name ("Don't use your real name or anything personal"). A private session starts; no email or password.
 3. Workspace list → Northwind Outfitters (pre-built).
 4. Choose role → Customer.
 5. Chat. A tour step points at the "checked" badge and the confirmation card.
@@ -94,6 +96,23 @@ Wireframes show layout and content, not final styling.
 ```
 
 The example reply on the home page is a labelled sample ("Example"), not live data.
+
+### 4.1a Try now and optional save
+
+```
+┌──────────────────────────────────────────────────────────────┐
+│ Try EvalProof                                                 │
+│ Display name: [ tester-1                               ]      │
+│ Don't use your real name or anything personal. This only      │
+│ labels your activity. We don't ask for email.                 │
+│                                            [Start]            │
+├──────────────────────────────────────────────────────────────┤
+│ Save my workspace (optional, later from the top bar)          │
+│ Username: [            ]  Password: [            ]            │
+│ ⚠ There is no email, so a forgotten password cannot be        │
+│   recovered.                                    [Save]        │
+└──────────────────────────────────────────────────────────────┘
+```
 
 ### 4.2 Choose role
 
@@ -282,6 +301,19 @@ Every text and background pair must meet WCAG 2.2 AA contrast (4.5:1 for body te
 - Respect `prefers-reduced-motion`: transitions off, no animated charts.
 - No count-up animations on numbers. Numbers appear at their real value.
 
+### 5.7 Session and connection states in the interface
+
+The rules are in [architecture/SESSIONS_AND_STATE.md](architecture/SESSIONS_AND_STATE.md). The interface shows them as:
+
+| State | Shown as |
+|---|---|
+| Reconnecting | Thin banner at the top: "Reconnecting…". Action buttons disabled until connected |
+| Caught up after a hidden tab | No banner. Missed events are applied in order; new items are briefly highlighted |
+| Ticket changed by another reviewer | Inline notice on the ticket: "Updated by another reviewer", with the latest state loaded |
+| Consent expired | The card changes to "Expired: ask again"; Confirm is removed |
+| Session ended (in any tab) | Full-page notice in every tab: "Session ended", with a button to start again |
+| Role per tab | The role badge in the top bar always shows which role this tab is in |
+
 ## 6. Responsive layout
 
 | Width | Layout |
@@ -319,7 +351,7 @@ Browser tests run at 390 px and 1440 px widths. No horizontal scrolling at any w
 | Phase | Screens |
 |---|---|
 | Website (home and docs) | Home, tour, docs, changelog, developers, credits |
-| Onboarding | Login, workspaces, setup (data, policy, rule approval, bot), choose role |
+| Onboarding | Try now (display name), optional save (username + password), sign in, workspaces, setup (data, policy, rule approval, bot), choose role |
 | Customer | Chat, evidence panel, confirmation card, held state, join on phone |
 | Staff | Tickets, ticket detail, live, incidents, dashboard, cases, traces, red-team, auditor, settings |
 | Evidence and portfolio | Evidence results, case study, ledger verifier |

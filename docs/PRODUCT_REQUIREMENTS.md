@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Document** | Product requirements (what the product must do and how we will know it does) |
-| **Version** | 0.1, the first version of the requirements |
+| **Version** | 0.2 |
 | **Date** | 2026-12-20 |
 | **Status of the product** | Not implemented yet. Every requirement below is `planned` until its acceptance test passes. |
 
@@ -59,10 +59,12 @@ IDs are stable. Each requirement lists its acceptance check, the test or observa
 
 | ID | Requirement | Acceptance check |
 |---|---|---|
-| FR-WS-1 | A visitor can sign in with email and password, or continue as a guest | Sign-in and guest flows pass end-to-end tests |
+| FR-WS-1 | "Try now" asks only for a display name (with a note not to use personal information); a session key in a secure cookie identifies the session. No email or other personal data is requested anywhere | End-to-end test; email-like and phone-like names are rejected |
+| FR-WS-1a | Optional "Save my workspace" with username and password (no email); the password is stored only as an Argon2id hash; the form states that a forgotten password cannot be recovered | API and end-to-end tests |
+| FR-WS-1b | Sessions are managed as defined in `architecture/SESSIONS_AND_STATE.md`: multi-tab sync, catch-up after a hidden tab or a lost connection, URL-restored views, and exactly-once actions | Tests listed in that document, section 8 |
 | FR-WS-2 | A user creates or joins a company workspace before choosing a role | Role selection is unreachable without a workspace |
 | FR-WS-3 | Within a workspace the user chooses Customer or Staff, and can switch at any time | Switching keeps the same workspace and session |
-| FR-WS-4 | A ready-made sample company is available with no setup | Guest reaches the sample company's chat in one step |
+| FR-WS-4 | A ready-made sample company is available with no setup | From "Try now", a visitor reaches the sample company's chat without any other form |
 | FR-WS-5 | Admins can invite members and assign roles (admin, developer, reviewer) | Role permissions enforced by API tests |
 
 ### 5.2 Company data
@@ -222,3 +224,4 @@ Results will be published with the commands that reproduce them. No results exis
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-20 | First requirements, from the product design decisions |
+| 0.2 | 2026-12-20 | Sign-in replaced: display name and session key, optional username and password, no personal information; session-state requirement added |

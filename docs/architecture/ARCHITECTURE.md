@@ -6,6 +6,7 @@ it will live in, and the build step that creates it is recorded in the working l
 Related documents:
 - [FLOWS.md](FLOWS.md): what happens, step by step, for a reply, an action and a held case.
 - [DEPLOYMENT.md](DEPLOYMENT.md): how the same system runs on a laptop and on the live site.
+- [SESSIONS_AND_STATE.md](SESSIONS_AND_STATE.md): identity without personal information, session lifecycle, multi-tab and reconnect behaviour.
 - [../decisions/](../decisions/): why each major choice was made, and what was rejected.
 
 ## 1. The system in one paragraph
@@ -95,7 +96,7 @@ flowchart TB
 |---|---|---|
 | Web app | `src/web` | Home page, tour, docs, Customer interface, Staff interface, Evidence results, ledger verifier |
 | Demo bot | `src/demo_bot` | The separate chatbot under review: tools for orders and policy, careful / sloppy / buggy variants, fault switches |
-| API | `src/api` | Auth, workspaces, data upload, policy studio, conversations, tickets, live channel, action gateway |
+| API | `src/api` | Sessions (display name + session key, optional username and password; no personal data), workspaces, data upload, policy studio, conversations, tickets, live channel, action gateway |
 | Review graph | `src/agents` | The fourteen agents, orchestrated as one LangGraph graph |
 | Decision engine | `src/engine` | Pure functions that compare claims with records and rules and emit findings EP-1…EP-10 |
 | Ledger | `src/ledger` | Hash-chained receipts and an independent verifier, also used in the browser |
@@ -141,7 +142,7 @@ and approved rules. A model's output is never the evidence.
 ## 5. Main data entities
 
 Defined in full in Phase B (database schema):
-- Workspace, Member, Role
+- Session (display name, key hash, optional username and password hash), Workspace, Member, Role
 - Dataset, Record
 - PolicyDocument, PolicyRule (versioned, approved-by)
 - Bot, BotVersion
