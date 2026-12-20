@@ -1,0 +1,82 @@
+{
+  "confidence": 0.95,
+  "note": "inputs are planning judgments; every other value is computed from them",
+  "p2": {
+    "inputs": {
+      "assumed_own_recalls": [
+        0.9,
+        0.95
+      ],
+      "planned_n": 100,
+      "minimum_n": 50
+    },
+    "scenarios": [
+      {
+        "n": 100,
+        "assumed_own_recall": 0.9,
+        "judge_max_successes": 75,
+        "judge_max_recall": 0.75
+      },
+      {
+        "n": 100,
+        "assumed_own_recall": 0.95,
+        "judge_max_successes": 82,
+        "judge_max_recall": 0.82
+      },
+      {
+        "n": 50,
+        "assumed_own_recall": 0.9,
+        "judge_max_successes": 33,
+        "judge_max_recall": 0.66
+      },
+      {
+        "n": 50,
+        "assumed_own_recall": 0.95,
+        "judge_max_successes": 38,
+        "judge_max_recall": 0.76
+      }
+    ]
+  },
+  "p3": {
+    "inputs": {
+      "max_rate": 0.05,
+      "max_upper": 0.1,
+      "planned_n": 150
+    },
+    "minimum_n": 127,
+    "planned_meets_minimum": true,
+    "headroom_cases": 23
+  },
+  "p4": {
+    "inputs": {
+      "minimum_false_alarms": 10
+    }
+  },
+  "p5": {
+    "inputs": {
+      "expected_recall": 0.9,
+      "planned_n": 50,
+      "minimum_n": 30
+    },
+    "margin_at_planned_n": 0.0851,
+    "margin_at_minimum_n": 0.1108
+  },
+  "p7": {
+    "inputs": {
+      "gap_points": 10,
+      "worst_case_rate": 0.5,
+      "planned_n": 400,
+      "minimum_n": 200
+    },
+    "max_margin": 0.05,
+    "n_for_max_margin": 381,
+    "planned_meets_margin": true,
+    "margin_at_planned_n": 0.0488,
+    "margin_at_minimum_n": 0.0686
+  },
+  "p9": {
+    "inputs": {
+      "minimum_examples": 1000
+    }
+  }
+}
