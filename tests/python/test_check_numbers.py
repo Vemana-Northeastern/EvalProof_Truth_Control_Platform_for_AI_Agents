@@ -85,3 +85,17 @@ def test_resolve_pointer_escapes() -> None:
 
 def test_booleans_are_not_numbers() -> None:
     assert value_matches("1 cases", "count", True) is False
+
+
+def test_hyphenated_identifiers_are_not_counts(repo: Path) -> None:
+    text = "Most EP-1 false alarms come from offers. The EP-6 test set is built by hand.\n"
+    assert check_text("doc.md", text, repo) == []
+
+
+def test_version_in_a_metadata_table_is_ignored(repo: Path) -> None:
+    text = "| **Version** | 0.1 |\n| Version: | 0.3 |\n"
+    assert check_text("doc.md", text, repo) == []
+
+
+def test_plain_decimal_in_a_table_is_still_checked(repo: Path) -> None:
+    assert len(check_text("doc.md", "| **Rate** | 0.4 |\n", repo)) == 1

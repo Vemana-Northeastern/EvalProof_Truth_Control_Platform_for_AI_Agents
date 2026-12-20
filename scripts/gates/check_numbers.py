@@ -59,12 +59,14 @@ COUNTED_NOUNS = (
 )
 
 _NUMBER = r"\d+(?:\.\d+)?"
+# Not part of a word, a decimal, or an identifier such as EP-1 (a letter followed by a hyphen).
+_START = r"(?<![\w.])(?<![A-Za-z]-)"
 PATTERNS: dict[str, re.Pattern[str]] = {
-    "percent": re.compile(rf"(?<![\w.]){_NUMBER}\s?%"),
+    "percent": re.compile(rf"{_START}{_NUMBER}\s?%"),
     "fraction": re.compile(r"(?<![\w./-])\d+\s?/\s?\d+(?![\w/.-])"),
     "n_equals": re.compile(r"\bn\s?=\s?\d+"),
-    "unit_decimal": re.compile(r"(?<![\w.])0\.\d+(?![\w.])"),
-    "count": re.compile(rf"(?<![\w.]){_NUMBER}\s+(?:{'|'.join(COUNTED_NOUNS)})\b", re.IGNORECASE),
+    "unit_decimal": re.compile(rf"{_START}0\.\d+(?![\w.])"),
+    "count": re.compile(rf"{_START}{_NUMBER}\s+(?:{'|'.join(COUNTED_NOUNS)})\b", re.IGNORECASE),
 }
 
 FOOTNOTE_REF = re.compile(r"^\s*\[\^([\w.-]+)\]")
@@ -72,7 +74,8 @@ FOOTNOTE_DEF = re.compile(r"^\[\^([\w.-]+)\]:\s*(source|judgment):\s*(.+?)\s*$",
 FENCE = re.compile(r"^\s*(```|~~~)")
 CODE_SPAN = re.compile(r"`[^`]*`")
 LINK_TARGET = re.compile(r"\]\([^)]*\)")
-VERSION_PREFIX = re.compile(r"\b(?:version|v)\s*$", re.IGNORECASE)
+# "version 0.2", "v0.2", and a metadata table row such as "| **Version** | 0.2 |".
+VERSION_PREFIX = re.compile(r"\b(?:version\b|v)[\s*|:]*$", re.IGNORECASE)
 
 
 @dataclass(frozen=True)
