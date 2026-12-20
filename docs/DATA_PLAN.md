@@ -2,9 +2,10 @@
 
 | | |
 |---|---|
-| **Version** | 0.4 |
+| **Version** | 0.5 |
 | **Date** | 2026-12-20 |
 | **Status** | Plan. No data has been imported yet. |
+| **Changes in 0.5** | Recorded which published conversations were looked at while building claim extraction (section 14) |
 | **Changes in 0.4** | Split by task instead of by conversation, added preparation and exploration of recorded conversations (6.6), grouping by task for intervals (6.7), and fixed case counts with backup floors (section 16, from `docs/PREDICTION_CHECKS.md`) |
 | **Changes in 0.3** | Inspected all four τ²-bench domains (section 3.1), chose which are ready as-is, and added the enrichment step for the retail data (section 3.2) |
 | **Changes in 0.2** | Added more domains, recorded real-model conversations, outside labelled datasets, red-team prompt sources, and data documentation, quality, integrity and label-quality rules (sections 2.4–2.7 and 8–17) |
@@ -346,6 +347,11 @@ look better than it really is on those cases. Mitigations:
 - freshly generated companies and cases;
 - results reported separately per source;
 - this risk stated in the results, not hidden.
+
+**What has been looked at during building.** While building claim extraction (2026-12-20), the published retail and
+airline conversations were used to find phrasings the rules misread. They are now development data for the extractor.
+The telecom conversations, the natural set for prediction P8, were not looked at and stay unseen until that run.
+Every later look at any held-out or natural set is logged here with its date and reason.
 
 ## 15. Label quality
 
