@@ -96,8 +96,35 @@ interface FactCheck {
   unchecked: string[];
 }
 
+/**
+ * Which date belongs to which status. In "shipped on December 5 and delivered on December 12", each date is paired
+ * with the status word nearest to it (the one before it when there is one), so a ship date is never compared with
+ * the delivery date. With a single status, every date belongs to it. Found by the live chatbot run on 2026-12-20.
+ */
+function datesByStatus(claim: Claim): Map<string, string[]> {
+  const text = claim.sentence.toLowerCase();
+  const statuses = claim.entities.statuses.filter((s) => !PAYMENT_STATUSES.has(s));
+  const out = new Map<string, string[]>(statuses.map((s) => [s, []]));
+  const dates = claim.entities.dates.filter((d): d is typeof d & { iso: string } => d.iso !== null);
+  for (const d of dates) {
+    if (statuses.length === 1) {
+      out.get(statuses[0] as string)?.push(d.iso);
+      continue;
+    }
+    const at = text.indexOf(d.text.toLowerCase());
+    const placed = statuses
+      .map((s) => ({ s, pos: text.indexOf(s.toLowerCase()) }))
+      .filter((x) => x.pos >= 0 && at >= 0);
+    const before = placed.filter((x) => x.pos < at).sort((x, y) => y.pos - x.pos)[0];
+    const after = placed.filter((x) => x.pos > at).sort((x, y) => x.pos - y.pos)[0];
+    const owner = before ?? after;
+    if (owner !== undefined) out.get(owner.s)?.push(d.iso);
+  }
+  return out;
+}
+
 function compare(claim: Claim, facts: RecordFacts): FactCheck {
-  const date = claim.entities.dates[0]?.iso ?? null;
+  const paired = datesByStatus(claim);
   const out: FactCheck = { mismatches: [], unchecked: [] };
   const record = (check: Check, label: string): boolean => {
     if (check === "unchecked") out.unchecked.push(label);
@@ -110,7 +137,9 @@ function compare(claim: Claim, facts: RecordFacts): FactCheck {
       continue;
     }
     const statusHolds = record(statusCheck(status, facts), "status");
-    if (statusHolds && date !== null) record(dateCheck(status, date, facts), `${status} date`);
+    if (!statusHolds) continue;
+    for (const date of paired.get(status) ?? [])
+      record(dateCheck(status, date, facts), `${status} date`);
   }
   return out;
 }
