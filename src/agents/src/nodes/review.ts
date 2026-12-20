@@ -28,6 +28,7 @@ import {
   coordinate,
   extractWithModel,
   factWithModel,
+  figureKeys,
   figuresOf,
   planEvidence,
   policyWithModel,
@@ -117,9 +118,26 @@ export async function claimExtractor(
   const byModel = await extractWithModel(deps, spanId, extraction.sentences, rules, referenceDate);
   const claims = [...rules, ...byModel.claims].sort((a, b) => a.sentenceIndex - b.sentenceIndex);
   const withClaims = new Set(claims.map((c) => c.sentenceIndex));
-  const unchecked: UncheckedSentence[] = extraction.sentences
-    .filter((s) => !withClaims.has(s.index) && figuresOf(s.text, referenceDate).size > 0)
-    .map((s) => ({ index: s.index, text: s.text, reason: "contains figures no claim covers" }));
+  // A sentence counts as checked only when its claims cover every figure in it (ids, amounts, dates, statuses,
+  // contact details); a sentence with any figure nothing checks is held (found by the live chatbot run).
+  const unchecked: UncheckedSentence[] = [];
+  for (const s of extraction.sentences) {
+    const figures = figuresOf(s.text, referenceDate);
+    if (figures.size === 0) continue;
+    const mine = claims.filter((c) => c.sentenceIndex === s.index);
+    if (mine.length === 0) {
+      unchecked.push({ index: s.index, text: s.text, reason: "contains figures no claim covers" });
+      continue;
+    }
+    const covered = new Set(mine.flatMap((c) => [...figureKeys(c.entities)]));
+    if ([...figures].some((f) => !covered.has(f))) {
+      unchecked.push({
+        index: s.index,
+        text: s.text,
+        reason: "some of its figures are not covered by any claim",
+      });
+    }
+  }
   return {
     sentences: extraction.sentences,
     claims,

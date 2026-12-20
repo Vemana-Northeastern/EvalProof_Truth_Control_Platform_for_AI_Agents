@@ -208,7 +208,8 @@ export async function extractWithModel(
     if (sentence === undefined || !sentence.text.includes(c.quote.trim())) continue;
     const action = c.kind === "action" ? (c.action ?? "unspecified") : null;
     const modality = c.kind === "action" ? (c.modality ?? "unclear") : null;
-    const key = `${c.sentenceIndex}|${c.kind}|${action ?? ""}`;
+    // Distinct claims are kept: two facts of the same kind in one sentence are two claims (found by the live run).
+    const key = `${c.sentenceIndex}|${c.kind}|${action ?? ""}|${c.quote.trim().toLowerCase()}`;
     if (seen.has(key)) continue;
     seen.add(key);
     const rule = ruleClaims.find(
