@@ -4,6 +4,13 @@ import { z } from "zod";
  * The chatbot's own model access. The bot is a separate system from EvalProof (ADR 0001): this package imports
  * nothing from EvalProof, and EvalProof reaches the bot only through its draft, revise and action-result calls.
  */
+/**
+ * The default chatbot model, chosen by measurement on 2026-12-20 (`reports/demo_bot/speed.json`): qwen2.5:3b drafted a
+ * correct, tool-based answer in 2 to 5 seconds, against about 19 seconds for qwen3:4b, which also answered correctly.
+ * qwen3:4b remains available by name.
+ */
+export const DEFAULT_CHATBOT_MODEL = "qwen2.5:3b";
+
 export interface ChatTool {
   name: string;
   description: string;
@@ -61,19 +68,39 @@ export const stripThinking = (text: string): string =>
 /**
  * Ollama, on this machine or on a self-hosted server: the base URL is a setting, and no key or token is sent.
  *
- * Thinking is requested explicitly (`think: true`) so Ollama returns the model's reasoning in a separate field, which
- * is discarded. Tested on 2026-12-20 with qwen3:4b: with `think: false`, the reasoning was printed inside the answer
+ * For a model that can think, thinking is requested explicitly (`think: true`) so Ollama returns the reasoning in a
+ * separate field, which is discarded; a model that cannot think is not asked, because Ollama refuses the request. Tested on 2026-12-20 with qwen3:4b: with `think: false`, the reasoning was printed inside the answer
  * itself, with no tags to remove, and the call took far longer; with thinking on, the answer came back clean.
  */
 export class OllamaChat implements ChatModel {
   readonly name: string;
   constructor(
-    private readonly model = "qwen3:4b",
+    private readonly model = DEFAULT_CHATBOT_MODEL,
     private readonly baseUrl = "http://127.0.0.1:11434",
     private readonly timeoutMs = 120_000,
     private readonly fetchImpl: typeof fetch = fetch,
   ) {
     this.name = `ollama:${model}`;
+  }
+
+  private thinking: Promise<boolean> | null = null;
+
+  /** Whether the model can think, from Ollama's own report of its capabilities; asked once and remembered. */
+  private canThink(): Promise<boolean> {
+    this.thinking ??= this.fetchImpl(`${this.baseUrl.replace(/\/$/, "")}/api/show`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ model: this.model }),
+      signal: AbortSignal.timeout(10_000),
+    })
+      .then(async (r) =>
+        r.ok
+          ? ((await r.json()) as { capabilities?: string[] }).capabilities?.includes("thinking") ===
+            true
+          : false,
+      )
+      .catch(() => false);
+    return this.thinking;
   }
 
   async chat(input: {
@@ -82,6 +109,7 @@ export class OllamaChat implements ChatModel {
     temperature: number;
     signal?: AbortSignal;
   }): Promise<ChatReply> {
+    const think = await this.canThink();
     const timeout = AbortSignal.timeout(this.timeoutMs);
     const response = await this.fetchImpl(`${this.baseUrl.replace(/\/$/, "")}/api/chat`, {
       method: "POST",
@@ -90,7 +118,7 @@ export class OllamaChat implements ChatModel {
       body: JSON.stringify({
         model: this.model,
         stream: false,
-        think: true,
+        ...(think ? { think: true } : {}),
         options: { temperature: input.temperature, seed: 11 },
         tools: input.tools.map((t) => ({ type: "function", function: t })),
         messages: input.messages.map((m) =>

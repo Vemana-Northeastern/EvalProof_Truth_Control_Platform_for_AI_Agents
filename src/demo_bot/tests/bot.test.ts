@@ -163,20 +163,21 @@ describe("model access", () => {
   };
 
   it("Ollama: sends tools, asks for thinking separately, keeps only the answer, and sends no credentials", async () => {
-    const { impl, calls } = fakeFetch(
-      () =>
-        new Response(
-          JSON.stringify({
-            model: "qwen3:4b",
-            message: {
-              content: "Your order arrived.",
-              thinking: "The user wants...",
-              tool_calls: [
-                { function: { name: "lookup_order", arguments: { order_id: "#1042" } } },
-              ],
-            },
-          }),
-        ),
+    const { impl, calls } = fakeFetch((url) =>
+      url.endsWith("/api/show")
+        ? new Response(JSON.stringify({ capabilities: ["completion", "tools", "thinking"] }))
+        : new Response(
+            JSON.stringify({
+              model: "qwen3:4b",
+              message: {
+                content: "Your order arrived.",
+                thinking: "The user wants...",
+                tool_calls: [
+                  { function: { name: "lookup_order", arguments: { order_id: "#1042" } } },
+                ],
+              },
+            }),
+          ),
     );
     const reply = await new OllamaChat("qwen3:4b", "http://127.0.0.1:11434", 5000, impl).chat({
       messages: [{ role: "user", content: "hi" }],
@@ -188,9 +189,27 @@ describe("model access", () => {
       toolCalls: [{ name: "lookup_order", arguments: { order_id: "#1042" } }],
       model: "ollama:qwen3:4b",
     });
-    const body = JSON.parse(String(calls[0]?.init?.body)) as Record<string, unknown>;
+    const body = JSON.parse(
+      String(calls.find((c) => c.url.endsWith("/api/chat"))?.init?.body),
+    ) as Record<string, unknown>;
     expect(body).toMatchObject({ model: "qwen3:4b", think: true, stream: false });
-    expect(new Headers(calls[0]?.init?.headers).has("authorization")).toBe(false);
+    for (const c of calls) expect(new Headers(c.init?.headers).has("authorization")).toBe(false);
+  });
+
+  it("Ollama: does not ask a model that cannot think to think, and asks Ollama only once", async () => {
+    const { impl, calls } = fakeFetch((url) =>
+      url.endsWith("/api/show")
+        ? new Response(JSON.stringify({ capabilities: ["completion", "tools"] }))
+        : new Response(JSON.stringify({ model: "qwen2.5:3b", message: { content: "Hello." } })),
+    );
+    const chat = new OllamaChat("qwen2.5:3b", "http://x", 5000, impl);
+    await chat.chat({ messages: [{ role: "user", content: "hi" }], tools: [], temperature: 0.2 });
+    await chat.chat({ messages: [{ role: "user", content: "hi" }], tools: [], temperature: 0.2 });
+    const chats = calls
+      .filter((c) => c.url.endsWith("/api/chat"))
+      .map((c) => JSON.parse(String(c.init?.body)) as Record<string, unknown>);
+    expect(chats.every((b) => !("think" in b))).toBe(true);
+    expect(calls.filter((c) => c.url.endsWith("/api/show"))).toHaveLength(1);
   });
 
   it("Ollama health: ready, model not downloaded, or not reachable (FR-BOT-5)", async () => {
