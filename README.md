@@ -7,7 +7,9 @@ any action the customer did not confirm exactly or the policy does not allow. A 
 against their own written policy (P1). A hash-chained receipt ledger and its independent verifier are built
 (`src/ledger`). The review graph (`src/agents`) reviews every chatbot draft and action request, writes receipts to the
 ledger, and drives a customer conversation through corrections and holds. Its agents use Claude through `claude -p`
-(no key); one reply has been reviewed with real Claude so far, and tests use scripted and recorded replies. The demo chatbot, the API and the website do not exist yet, so
+(no key). Staff-side agents turn policy documents into rules a person approves, write test scenarios and attacks with
+sealed answers, build regression cases, group repeated mistakes into incidents and write reports from computed figures.
+A few runs with real Claude have been made so far; tests use scripted and recorded replies. The demo chatbot, the API and the website do not exist yet, so
 this README makes no claims about what the system does. The full README (what it is, how to run it, how it was
 validated, and why each decision was made) will replace this file once those parts exist.
 

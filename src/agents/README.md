@@ -133,6 +133,33 @@ state with the review graph.
   matched. The Policy Interpreter now converts them.
 - Both replies are saved and replayed by tests.
 
+## Incidents, reports and tracing (Step 19)
+
+| Agent | Model | Code does | The model does | Check on the model's text |
+|---|---|---|---|---|
+| Incident Analyst | Sonnet | Groups findings by mistake type plus rule or record field; a group seen at least 3 times becomes an incident, with counts, review ids, first and last seen. EP-10 is never an incident | Writes the title and the likely cause, labelled as judgment | Every number must be in the group's facts; otherwise the cause is "Not yet known" |
+| Report Writer | Sonnet | Computes every figure: reviews, outcomes, hold rate, findings by code and severity, claim counts, the truth score (verified among verified and contradicted, with its counts), model calls, incidents | Writes the narrative | Every number must be one of the computed figures, written as computed; parts of a date do not count. Otherwise a template writes it |
+
+Both are staff-side and get only masked findings (the Incident Analyst) or figures with no reply text (the Report
+Writer). Leakage tests check both.
+
+**Tracing.** `checkTrace` confirms that every trace is a complete tree, and the tests run it on a customer review, an
+action review and a staff job:
+- exactly one root span;
+- every parent present;
+- no span ending before it starts;
+- every expected step present;
+- every model call under an agent span, never under the Judge, the Receipt Writer or the Consent Verifier.
+
+Every staff agent now runs in its own span, with its model calls under it.
+
+**First real run (2026-12-20, `reports/agents/insights-smoke.json`):**
+- Sonnet named the repeated wrong delivery date's likely cause (the bot not reading the delivered-date field, or using
+  a shipped or estimated date), labelled as judgment.
+- Sonnet wrote a report. Every number in it was checked by hand against the computed figures, and all were correct.
+- **Known limit:** the check confirms each number is one of the computed figures, not that it is attached to the right
+  label. A sentence pairing a real figure with the wrong outcome would pass.
+
 ## Models
 
 The plan approved on 2026-12-20 (`src/agents/src/models/catalogue.ts`):
@@ -178,7 +205,7 @@ These are workspace settings, chosen on 2026-12-20 as starting values (a judgmen
 
 ## How it was tested
 
-104 tests run with no model and no database, plus 2 live tests against real Claude (run only with `EVALPROOF_LIVE=1`):
+117 tests run with no model and no database, plus 3 live tests against real Claude (run only with `EVALPROOF_LIVE=1`):
 
 - The three outcomes, every hold rule and every failure path above.
 - Each model-powered agent with a scripted model, including each guard rejecting bad model output: a quote that is not
@@ -197,7 +224,7 @@ These are workspace settings, chosen on 2026-12-20 as starting values (a judgmen
 - Real Claude has reviewed one reply so far. How well each agent performs across many replies is measured in the
   validation phase, not assumed. The Ollama backup has not run against a live model yet.
 - `claude -p` adds a few seconds per call, and every call counts against the Northeastern usage limit.
-- The Incident Analyst and Report Writer are the next step. Persistence for cases, sealed answers and rule approvals
-  comes with the API.
+- Persistence for cases, sealed answers, rule approvals, incidents and reports comes with the API.
+- The Report Writer's number check does not confirm that a number is attached to the right label.
 - The conversation's subject is the first record id in the most recent customer message that names one. A message naming
   two orders makes the first one the subject.
