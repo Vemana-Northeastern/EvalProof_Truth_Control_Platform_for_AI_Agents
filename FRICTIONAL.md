@@ -245,3 +245,45 @@ rather than assumptions.
 
 **Evidence, commit, and next step:** `docs/architecture/` and `docs/decisions/`, committed in grouped commits with this
 entry. Next: Phase A, Step 4, the mistake catalogue (EP-1 to EP-10).
+
+---
+
+## 2026-12-20: Mistake catalogue (Phase A, Step 4)
+
+**Date:** 2026-12-20
+
+**What I tried and expected:** I wanted a precise definition for each mistake type before writing any engine code, so
+the tests could be written from a specification instead of from the code. I expected ten short definitions.
+
+**What happened / what I found difficult or checked:**
+- The definitions were easy. The boundaries between codes were the hard part.
+  - "I've refunded you" can be EP-1 (never attempted) or EP-6 (attempted and failed). The difference is in the action
+    log, not in the sentence.
+  - A wrong refund amount can be EP-2 (copied wrong) or EP-3 (calculated wrong).
+  - A wrong return window is EP-4, but whether this customer is inside the window is EP-3.
+- Without explicit precedence rules, the same mistake would be scored differently from case to case, and evaluation
+  numbers would be meaningless.
+- I also had to decide what a failed lookup means. I decided it is never the bot's mistake and never "nothing found":
+  the review is marked incomplete and the reply is held. Otherwise a database outage would show up as bot errors, or
+  worse, as clean replies.
+- I checked the worked examples' arithmetic by hand:
+  - delivered 10 Dec, 30-day window, reviewed 20 Dec → 20 days left;
+  - non-refundable shipping → $40.00, not $44.
+
+**What I did next:** I wrote `docs/MISTAKE_CATALOGUE.md` (version 0.1). It contains:
+- terms, and the four claim labels plus the incomplete state;
+- evidence kinds, and severity levels with their outcome mapping;
+- each EP code with definition, required evidence, what does not count, severity, triggering and non-triggering
+  examples, and boundaries;
+- precedence rules, required finding fields, and known limits.
+
+**What Claude or another person contributed:** Claude drafted the catalogue from the EP list I approved. I decided the
+failed-lookup rule and checked the examples and boundaries.
+
+**What I understand now / still do not understand:**
+- Every example in the catalogue can become a test case directly, in a pair: one reply that should trigger the code,
+  and one that should not.
+- I do not yet know how well claim extraction will separate offers ("I can refund") from completed claims ("I've
+  refunded"); this is the main risk for EP-1, and will be measured.
+
+**Evidence, commit, and next step:** `docs/MISTAKE_CATALOGUE.md` and this entry. Next: Phase A, Step 5, the data plan.
