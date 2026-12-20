@@ -287,3 +287,52 @@ failed-lookup rule and checked the examples and boundaries.
   refunded"); this is the main risk for EP-1, and will be measured.
 
 **Evidence, commit, and next step:** `docs/MISTAKE_CATALOGUE.md` and this entry. Next: Phase A, Step 5, the data plan.
+
+---
+
+## 2026-12-20: Data plan (Phase A, Step 5)
+
+**Date:** 2026-12-20
+
+**What I tried and expected:** I planned to use the τ²-bench retail and airline data as the sample companies, and the
+policy-status issue I had noted earlier as the target for the bug harness. I expected to confirm the licence and move on.
+
+**What happened / what I found difficult or checked:**
+- Licence: MIT, confirmed through the GitHub API.
+- The repository is still active (last push 2026-12-19), and a newer release, v2.0.0 (2026-10-20), exists than the
+  v1.0.1 I had noted before. I pinned v2.0.0 by its tag commit, so reported numbers can be reproduced.
+- I rechecked the policy–code issue on v1.0.1, v2.0.0 and `main` instead of relying on my earlier note. It is present
+  in all three:
+  - the retail policy says an order whose items were modified can no longer be modified or cancelled;
+  - but the address and payment tools use a lenient `"pending" in order.status` check;
+  - so they still accept status "pending (item modified)".
+
+  The helper's own docstring calls it "not a strict check", so the maintainers may intend it. I therefore describe it
+  as a mismatch between the policy text and the tools, not as a confirmed bug. I also noticed the policy spells the
+  status "pending (items modifed)", while the code uses "pending (item modified)".
+- I read the dataset's size with a script, but did not type the counts into the plan. Counts will be written by the
+  import script into `reports/data/`, so every number has a record behind it.
+
+**What I did next:** I wrote `docs/DATA_PLAN.md`. It covers:
+- principles;
+- the pinned source with its licence and credit;
+- the policy–code mismatch as the harness target;
+- the synthetic generator with fictional-only details, and the upload rules;
+- the two sample companies;
+- per-session copies and query scoping;
+- the found / empty / error contract with upload validation;
+- how benchmark cases get ground truth from the database state;
+- the development / held-out split frozen before tuning;
+- privacy rules and the files the plan will create.
+
+**What Claude or another person contributed:** Claude checked the repository's licence, releases and code through the
+GitHub API and drafted the plan. I decided to pin the newer release, to describe the issue as a mismatch rather than a
+bug, and to keep counts out of the document.
+
+**What I understand now / still do not understand:**
+- Ground truth from the database state is what makes the evaluation trustworthy. A refund claim is false exactly when no
+  matching refund exists, with no opinion involved.
+- Still open: what share of benchmark cases should be fault-free so that the false-alarm interval is narrow enough;
+  decided before the split is frozen.
+
+**Evidence, commit, and next step:** `docs/DATA_PLAN.md` and this entry. Next: Phase A, Step 6, UI design.
