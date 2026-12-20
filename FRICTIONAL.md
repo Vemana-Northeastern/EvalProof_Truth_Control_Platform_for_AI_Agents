@@ -199,3 +199,49 @@ cover.
 
 **Evidence, commit, and next step:** `docs/PRODUCT_REQUIREMENTS.md`, committed with this entry. Next: Phase A, Step 3,
 architecture and decision records.
+
+---
+
+## 2026-12-20: Architecture and decision records (Phase A, Step 3)
+
+**Date:** 2026-12-20
+
+**What I tried and expected:** I wanted the architecture written down before any code: what the containers are, how a
+reply and an action move through the system, and why each major choice was made. I expected it to confirm the plan as
+it stood.
+
+**What happened / what I found difficult or checked:**
+- Drawing the reply sequence exposed a gap. If the demo bot runs in the visitor's browser (WebLLM), the browser could
+  show a draft before EvalProof reviews it. I fixed this in the design: the customer chat renders only messages that come
+  from EvalProof's session channel, never the bot's draft.
+- Drawing the action sequence made the consent rule precise. An action runs only if the hash of its exact details
+  matches an unexpired consent.
+- Writing the deployment view showed three things I cannot assume and must test early:
+  - whether NestJS with server-sent events works within Vercel function limits;
+  - whether Upstash can carry the live channel from serverless functions;
+  - how WebLLM behaves on a laptop without WebGPU.
+
+  Each now has a written fallback (polling; a labelled recorded conversation).
+- For the decision records I had to write down what I rejected, not only what I chose. That made two of my reasons
+  sharper:
+  - Hybrid voting between a model and the engine would let a fluent model outvote a missing record.
+  - A per-session data copy is enough for the demo; a database branch per session is more than it needs.
+
+**What I did next:**
+- I wrote three architecture documents with Mermaid diagrams:
+  - `docs/architecture/ARCHITECTURE.md`: context, containers, review graph, entities, quality attributes;
+  - `docs/architecture/FLOWS.md`: reply sequence, consent sequence, ticket states, policy approval, case-to-regression,
+    validation pipeline;
+  - `docs/architecture/DEPLOYMENT.md`: local vs live, what is never deployed, open questions.
+- I also wrote ten decision records in `docs/decisions/`, with an index.
+
+**What Claude or another person contributed:** Claude drafted the diagrams and decision records from my design
+decisions. I checked that each diagram matches the decisions, and kept the open deployment questions as questions
+rather than assumptions.
+
+**What I understand now / still do not understand:**
+- The architecture makes the trust boundary visible: only EvalProof's channel can put text in front of a customer.
+- The Mermaid diagrams have not been rendered and checked yet; that happens when the docs tooling is set up in Phase B.
+
+**Evidence, commit, and next step:** `docs/architecture/` and `docs/decisions/`, committed in grouped commits with this
+entry. Next: Phase A, Step 4, the mistake catalogue (EP-1 to EP-10).
