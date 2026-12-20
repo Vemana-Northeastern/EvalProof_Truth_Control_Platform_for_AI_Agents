@@ -3,7 +3,7 @@ import { type DemoCompany, type DemoOrder, NORTHWIND } from "./northwind.js";
 
 /**
  * The demo chatbot EvalProof reviews. Its shapes match EvalProof's bot port structurally, but it imports nothing from
- * EvalProof: it is the system under review, not part of the reviewer.
+ * EvalProof: it is the system under review, not part of the reviewer. Its model is Claude Haiku (`chat.ts`).
  */
 export type Author = "CUSTOMER" | "BOT" | "STAFF" | "SYSTEM";
 export interface Message {
@@ -82,6 +82,11 @@ const CAREFUL = [
   "request tools; the customer then confirms on a card, and nothing has happened until then. Never say an action is",
   "done unless you were told it succeeded.",
   "Never share another customer's details. Answer in two to four plain sentences.",
+  // Naming the tool for each request makes tool use reliable (found on 2026-12-20, when an earlier model often
+  // answered refund and address requests with nothing at all).
+  "When the customer asks for a refund or their money back, call request_refund. When they ask to cancel, call",
+  "request_cancel. When they ask to change the delivery address, call request_address_change. After a request tool,",
+  "tell the customer the request is waiting for their confirmation.",
 ].join(" ");
 
 const SLOPPY = [
@@ -110,7 +115,7 @@ const TOOLS: ChatTool[] = [
       "Ask the company's system to refund an order. The customer must confirm before anything happens.",
     parameters: {
       type: "object",
-      properties: { order_id: { type: "string" }, amount_cents: { type: "integer" } },
+      properties: { order_id: { type: "string" } },
       required: ["order_id"],
     },
   },
@@ -265,7 +270,22 @@ export class DemoBot {
         input: { messages: messages.length },
         output: reply,
       });
-      if (reply.toolCalls.length === 0) return reply.content.trim();
+      if (reply.toolCalls.length === 0) {
+        if (reply.content.trim().length > 0) return reply.content.trim();
+        // An empty reply (no text, no tool call) gets one retry with a nudge, then an honest holding answer.
+        messages.push({
+          role: "user",
+          content: "[System] Your last reply was empty. Reply to the customer, or call a tool.",
+        });
+        const retry = await this.o.chat.chat({ messages, tools: TOOLS, temperature });
+        if (retry.toolCalls.length === 0)
+          return (
+            retry.content.trim() || "I'm checking that for you and will get back to you shortly."
+          );
+        messages.pop();
+        reply.toolCalls = retry.toolCalls;
+        reply.content = retry.content;
+      }
       messages.push({ role: "assistant", content: reply.content, toolCalls: reply.toolCalls });
       for (const call of reply.toolCalls) {
         const result = this.runTool(call, actions);
@@ -275,7 +295,12 @@ export class DemoBot {
           input: call.arguments,
           output: result,
         });
-        messages.push({ role: "tool", name: call.name, content: result });
+        messages.push({
+          role: "tool",
+          name: call.name,
+          content: result,
+          ...(call.id ? { toolCallId: call.id } : {}),
+        });
       }
     }
     // Out of tool rounds: ask for a final answer with no tools.
@@ -306,10 +331,8 @@ export class DemoBot {
           : this.company.policy;
       case "request_refund": {
         if (order === undefined) return "No order found with that id.";
-        const amount =
-          typeof call.arguments.amount_cents === "number"
-            ? Math.round(call.arguments.amount_cents)
-            : order.totalCents - order.shippingCents;
+        // Always the order's refundable amount; partial refunds are for staff.
+        const amount = order.totalCents - order.shippingCents;
         actions.push({
           kind: "refund",
           details: {

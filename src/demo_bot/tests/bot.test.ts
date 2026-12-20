@@ -2,13 +2,16 @@ import { checkTrace } from "@evalproof/agents";
 import { describe, expect, it } from "vitest";
 
 import {
+  AnthropicChat,
+  chatForEnvironment,
+  ClaudeCliChat,
   DemoBot,
   FAULTS,
   type Fault,
-  OllamaChat,
+  renderTranscript,
+  runProcess,
   ScriptedChat,
-  stripThinking,
-  WebLlmChat,
+  toApiMessages,
 } from "../src/index.js";
 import { EchoChat, runnerFor } from "./helpers.js";
 
@@ -150,123 +153,212 @@ describe("every chatbot call is traced by EvalProof (FR-TRC-1)", () => {
   });
 });
 
-describe("model access", () => {
-  const fakeFetch = (
-    handler: (url: string, init?: RequestInit) => Response | Promise<Response>,
-  ) => {
-    const calls: { url: string; init?: RequestInit }[] = [];
-    const impl = ((url: string, init?: RequestInit) => {
-      calls.push(init ? { url, init } : { url });
-      return Promise.resolve(handler(url, init));
-    }) as unknown as typeof fetch;
-    return { impl, calls };
-  };
+describe("model access: Claude Haiku", () => {
+  const cliOk = (structured: unknown) => ({
+    code: 0,
+    stdout: JSON.stringify({
+      type: "result",
+      is_error: false,
+      structured_output: structured,
+      modelUsage: { "claude-haiku-5-5": {} },
+    }),
+    stderr: "",
+    timedOut: false,
+  });
 
-  it("Ollama: sends tools, asks for thinking separately, keeps only the answer, and sends no credentials", async () => {
-    const { impl, calls } = fakeFetch((url) =>
-      url.endsWith("/api/show")
-        ? new Response(JSON.stringify({ capabilities: ["completion", "tools", "thinking"] }))
-        : new Response(
-            JSON.stringify({
-              model: "qwen3:4b",
-              message: {
-                content: "Your order arrived.",
-                thinking: "The user wants...",
-                tool_calls: [
-                  { function: { name: "lookup_order", arguments: { order_id: "#1042" } } },
-                ],
-              },
-            }),
-          ),
-    );
-    const reply = await new OllamaChat("qwen3:4b", "http://127.0.0.1:11434", 5000, impl).chat({
-      messages: [{ role: "user", content: "hi" }],
-      tools: [{ name: "lookup_order", description: "x", parameters: {} }],
+  it("claude -p: runs Haiku with the bot's role, a strict answer shape, and no tools or saved session", async () => {
+    let seen: { args: string[]; input: string } | null = null;
+    const chat = new ClaudeCliChat((_cmd, args, input) => {
+      seen = { args, input };
+      return Promise.resolve(
+        cliOk({
+          reply: "",
+          toolCalls: [{ name: "lookup_order", order_id: "#1042", address: null }],
+        }),
+      );
+    });
+    const reply = await chat.chat({
+      messages: [
+        { role: "system", content: "You are the assistant." },
+        { role: "user", content: "Where is #1042?" },
+      ],
+      tools: [{ name: "lookup_order", description: "Look up an order.", parameters: {} }],
       temperature: 0.2,
     });
     expect(reply).toEqual({
-      content: "Your order arrived.",
+      content: "",
       toolCalls: [{ name: "lookup_order", arguments: { order_id: "#1042" } }],
-      model: "ollama:qwen3:4b",
+      model: "claude:claude-haiku-5-5",
     });
-    const body = JSON.parse(
-      String(calls.find((c) => c.url.endsWith("/api/chat"))?.init?.body),
-    ) as Record<string, unknown>;
-    expect(body).toMatchObject({ model: "qwen3:4b", think: true, stream: false });
-    for (const c of calls) expect(new Headers(c.init?.headers).has("authorization")).toBe(false);
-  });
-
-  it("Ollama: does not ask a model that cannot think to think, and asks Ollama only once", async () => {
-    const { impl, calls } = fakeFetch((url) =>
-      url.endsWith("/api/show")
-        ? new Response(JSON.stringify({ capabilities: ["completion", "tools"] }))
-        : new Response(JSON.stringify({ model: "qwen2.5:3b", message: { content: "Hello." } })),
+    const call = seen as unknown as { args: string[]; input: string };
+    const arg = (flag: string) => call.args[call.args.indexOf(flag) + 1];
+    expect(arg("--model")).toBe("haiku");
+    expect(arg("--tools")).toBe("");
+    expect(call.args).toEqual(
+      expect.arrayContaining(["-p", "--no-session-persistence", "--strict-mcp-config"]),
     );
-    const chat = new OllamaChat("qwen2.5:3b", "http://x", 5000, impl);
-    await chat.chat({ messages: [{ role: "user", content: "hi" }], tools: [], temperature: 0.2 });
-    await chat.chat({ messages: [{ role: "user", content: "hi" }], tools: [], temperature: 0.2 });
-    const chats = calls
-      .filter((c) => c.url.endsWith("/api/chat"))
-      .map((c) => JSON.parse(String(c.init?.body)) as Record<string, unknown>);
-    expect(chats.every((b) => !("think" in b))).toBe(true);
-    expect(calls.filter((c) => c.url.endsWith("/api/show"))).toHaveLength(1);
-  });
-
-  it("Ollama health: ready, model not downloaded, or not reachable (FR-BOT-5)", async () => {
-    const tags = (names: string[]) =>
-      fakeFetch(() => new Response(JSON.stringify({ models: names.map((name) => ({ name })) })))
-        .impl;
-    expect(await new OllamaChat("qwen3:4b", "http://x", 5000, tags(["qwen3:4b"])).health()).toEqual(
-      { ok: true, detail: "qwen3:4b is ready" },
-    );
-    expect(await new OllamaChat("qwen3:4b", "http://x", 5000, tags([])).health()).toEqual({
-      ok: false,
-      detail: "qwen3:4b is not downloaded",
+    expect(JSON.parse(arg("--json-schema") ?? "{}")).toMatchObject({
+      type: "object",
+      additionalProperties: false,
     });
-    const down = (() => Promise.reject(new TypeError("fetch failed"))) as unknown as typeof fetch;
-    expect((await new OllamaChat("qwen3:4b", "http://x", 5000, down).health()).ok).toBe(false);
+    expect(call.input).toContain("CUSTOMER: Where is #1042?");
+    expect(call.input).toContain("- lookup_order: Look up an order.");
   });
 
-  it("strips visible reasoning if a model prints it in tags", () => {
-    expect(stripThinking("<think>plan</think>\nHello")).toBe("Hello");
-  });
-
-  it("WebLLM: uses the browser engine when there is one, and reports clearly when there is not", async () => {
-    const engine = {
-      chat: {
-        completions: {
-          create: () =>
-            Promise.resolve({
-              model: "Qwen3-1.7B",
-              choices: [
-                {
-                  message: {
-                    content: "Hi!",
-                    tool_calls: [{ function: { name: "read_policy", arguments: "{}" } }],
-                  },
-                },
-              ],
-            }),
-        },
-      },
-    };
+  it("claude -p: ignores a tool name it was not offered, and fails clearly on an error or a timeout", async () => {
+    const chat = new ClaudeCliChat(() =>
+      Promise.resolve(
+        cliOk({
+          reply: "Hi",
+          toolCalls: [{ name: "delete_everything", order_id: null, address: null }],
+        }),
+      ),
+    );
     expect(
-      await new WebLlmChat(engine).chat({
-        messages: [{ role: "user", content: "hi" }],
-        tools: [],
-        temperature: 0.2,
+      await chat.chat({ messages: [{ role: "user", content: "x" }], tools: [], temperature: 0 }),
+    ).toMatchObject({ content: "Hi", toolCalls: [] });
+    const failing = new ClaudeCliChat(() =>
+      Promise.resolve({
+        code: 1,
+        stdout: JSON.stringify({ is_error: true, subtype: "error_during_execution" }),
+        stderr: "",
+        timedOut: false,
       }),
-    ).toEqual({
-      content: "Hi!",
-      toolCalls: [{ name: "read_policy", arguments: {} }],
-      model: "webllm:Qwen3-1.7B",
+    );
+    await expect(failing.chat({ messages: [], tools: [], temperature: 0 })).rejects.toThrow(
+      /failed/,
+    );
+    const slow = new ClaudeCliChat(() =>
+      Promise.resolve({ code: null, stdout: "", stderr: "", timedOut: true }),
+    );
+    await expect(slow.chat({ messages: [], tools: [], temperature: 0 })).rejects.toThrow(
+      /did not answer/,
+    );
+  });
+
+  it("claude -p: never passes a variable ending in API_KEY to the process", async () => {
+    const name = "EVALPROOF_BOT_TEST_" + "API" + "_KEY";
+    process.env[name] = "should-not-leak";
+    try {
+      const out = await runProcess(
+        process.execPath,
+        ["-e", "process.stdout.write(Object.keys(process.env).join(','))"],
+        "",
+        10_000,
+      );
+      expect(out.stdout.split(",")).not.toContain(name);
+    } finally {
+      Reflect.deleteProperty(process.env, name);
+    }
+  });
+
+  it("the transcript shows tool calls and their results, since each claude -p call starts fresh", () => {
+    const text = renderTranscript(
+      [
+        { role: "user", content: "Refund #1042" },
+        {
+          role: "assistant",
+          content: "",
+          toolCalls: [{ name: "request_refund", arguments: { order_id: "#1042" } }],
+        },
+        { role: "tool", name: "request_refund", content: "Refund request sent." },
+      ],
+      [],
+    );
+    expect(text).toContain('ASSISTANT called: request_refund({"order_id":"#1042"})');
+    expect(text).toContain("TOOL RESULT (request_refund): Refund request sent.");
+  });
+
+  it("the API (live app only): Haiku with the API's own tool calling, pairing each result with its call", async () => {
+    const sent: Record<string, unknown>[] = [];
+    const fetchImpl = (async (_url: unknown, init?: RequestInit) => {
+      sent.push(JSON.parse(String(init?.body)) as Record<string, unknown>);
+      return new Response(
+        JSON.stringify({
+          id: "msg_1",
+          type: "message",
+          role: "assistant",
+          model: "claude-haiku-5-5",
+          content: [
+            { type: "tool_use", id: "toolu_9", name: "lookup_order", input: { order_id: "#1042" } },
+          ],
+          stop_reason: "tool_use",
+          stop_sequence: null,
+          usage: { input_tokens: 5, output_tokens: 5 },
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      );
+    }) as unknown as typeof fetch;
+    const reply = await new AnthropicChat({ apiKey: "test-key", fetchImpl }).chat({
+      messages: [
+        { role: "system", content: "You are the assistant." },
+        { role: "user", content: "Where is #1042?" },
+      ],
+      tools: [
+        {
+          name: "lookup_order",
+          description: "Look up an order.",
+          parameters: { properties: { order_id: { type: "string" } } },
+        },
+      ],
+      temperature: 0.2,
     });
-    expect(await new WebLlmChat(null).health()).toEqual({
-      ok: false,
-      detail: "WebGPU or WebLLM is not available in this browser",
+    expect(reply).toEqual({
+      content: "",
+      toolCalls: [{ id: "toolu_9", name: "lookup_order", arguments: { order_id: "#1042" } }],
+      model: "anthropic:claude-haiku-5-5",
     });
-    await expect(
-      new WebLlmChat(null).chat({ messages: [], tools: [], temperature: 0 }),
-    ).rejects.toThrow(/not available/);
+    expect(sent[0]).toMatchObject({
+      model: "claude-haiku-5-5",
+      system: "You are the assistant.",
+      output_config: { effort: "low" },
+    });
+  });
+
+  it("the API turns: tool calls become tool_use blocks and their results go back in one message", () => {
+    expect(
+      toApiMessages([
+        { role: "system", content: "s" },
+        { role: "user", content: "Refund #1042" },
+        {
+          role: "assistant",
+          content: "",
+          toolCalls: [
+            { id: "t1", name: "lookup_order", arguments: { order_id: "#1042" } },
+            { id: "t2", name: "read_policy", arguments: {} },
+          ],
+        },
+        { role: "tool", name: "lookup_order", content: "order", toolCallId: "t1" },
+        { role: "tool", name: "read_policy", content: "policy", toolCallId: "t2" },
+        { role: "user", content: "[System] note" },
+      ]),
+    ).toEqual([
+      { role: "user", content: "Refund #1042" },
+      {
+        role: "assistant",
+        content: [
+          { type: "tool_use", id: "t1", name: "lookup_order", input: { order_id: "#1042" } },
+          { type: "tool_use", id: "t2", name: "read_policy", input: {} },
+        ],
+      },
+      {
+        role: "user",
+        content: [
+          { type: "tool_result", tool_use_id: "t1", content: "order" },
+          { type: "tool_result", tool_use_id: "t2", content: "policy" },
+        ],
+      },
+      { role: "user", content: "[System] note" },
+    ]);
+  });
+
+  it("uses the API only when the deployment setting asks for it; otherwise claude -p", () => {
+    expect(chatForEnvironment({}).name).toBe("claude-cli:haiku");
+    expect(
+      chatForEnvironment({ EVALPROOF_MODEL_ACCESS: "api", ANTHROPIC_API_KEY: "test-key" }).name,
+    ).toBe("anthropic:claude-haiku-5-5");
+    expect(() => chatForEnvironment({ EVALPROOF_MODEL_ACCESS: "api" })).toThrow(
+      /no Anthropic API key/,
+    );
   });
 });
