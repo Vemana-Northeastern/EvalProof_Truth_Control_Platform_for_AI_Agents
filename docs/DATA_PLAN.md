@@ -2,9 +2,10 @@
 
 | | |
 |---|---|
-| **Version** | 0.1 |
+| **Version** | 0.2 |
 | **Date** | 2026-12-20 |
 | **Status** | Plan. No data has been imported yet. |
+| **Changes in 0.2** | Added more domains, recorded real-model conversations, outside labelled datasets, red-team prompt sources, and data documentation, quality, integrity and label-quality rules (sections 2.4–2.7 and 8–17) |
 
 This document says where every piece of data in EvalProof comes from, how it is stored, how lookups report their
 state, how benchmark data with known answers is built, and what privacy rules apply.
@@ -16,6 +17,11 @@ state, how benchmark data with known answers is built, and what privacy rules ap
 3. **Imported data is never edited by hand.** Changes are made by scripts, so they can be reproduced.
 4. **Counts are never typed into documents.** Row counts and statistics are written by the import scripts into
    `reports/data/`, and documents quote them from there.
+5. **We do not only test against examples we made ourselves.** Cases we generate are paired with conversations from real models and with
+   labelled datasets built by other researchers, so the results do not depend only on our own idea of what a mistake
+   looks like.
+6. **No dataset is imported until its data licence is confirmed.** A repository's code licence is not assumed to cover
+   its data.
 
 ## 2. Sources
 
@@ -26,8 +32,8 @@ state, how benchmark data with known answers is built, and what privacy rules ap
 | Repository | `github.com/sierra-research/tau2-bench` |
 | Licence | MIT (checked 2026-12-20 via the GitHub API) |
 | Version to use | Release `v2.0.0` (published 2026-10-20), tag commit `989d3285ae669e49503324bdb9981bf14fccedeb` |
-| Domains used | `retail` and `airline` |
-| Files per domain | `db.json` (records), `policy.md` (policy text), `tasks.json` (benchmark tasks) |
+| Domains used | `retail`, `airline`, `telecom`, `banking_knowledge` (the last two are inspected before import; dropped if their structure does not fit the engine) |
+| Files per domain | Records (`db.json` or `db.toml`), policy text (`policy.md` or `main_policy.md`), benchmark tasks (`tasks.json`) |
 | Credit | Named in `data/SOURCES.md`, the README and the site's credits; the MIT licence text is kept beside the copied files |
 
 Why pin a release: the repository is still active (last push 2026-12-19). A fixed tag means every number we report can
@@ -65,15 +71,67 @@ A workspace can upload CSV files and a policy document:
 - validation runs on upload (section 5); rejected rows are listed with reasons, not silently dropped;
 - the upload screen warns users to upload only data they are allowed to use, and shows sample data to try first.
 
+### 2.4 Recorded conversations from real models (τ²-bench published results)
+
+The pinned τ²-bench release includes the original paper's recorded agent conversations, in
+`data/tau2/results/final/`. They were produced by real models (for example Claude 3.7 Sonnet and GPT-4.1) across the
+retail, airline and telecom domains, with every tool call recorded.
+
+| Use | How |
+|---|---|
+| **Natural mistakes** | Real model replies, not injected faults. EvalProof reviews them, and ground truth comes from replaying the recorded tool calls against the domain database |
+| **Known caveat (from the dataset's own README)** | They were produced with the June 2025 task sets. The retail and airline tasks changed afterwards; telecom is unchanged. We use telecom conversations as the primary natural set, and treat retail and airline conversations only where replay against the pinned database is consistent. Inconsistent ones are excluded and counted, not silently dropped |
+| **Licence** | Same repository (MIT); confirmed together with the data licence check |
+
+### 2.5 Outside labelled datasets (independent tests of the checker)
+
+These were built by other researchers. They test the parts of EvalProof that can be tested outside a store setting:
+sentence-level labelling, claim-versus-table checking, and action claims in support dialogue. **Each is marked "data
+licence to confirm before import".** The licences below are the code repositories' licences, checked 2026-12-20; the
+data licence may differ.
+
+| Dataset | Repository | Repo licence | What it tests in EvalProof |
+|---|---|---|---|
+| **ABCD** (Action-Based Conversations Dataset) | `asappresearch/abcd` | MIT | Action claims and guideline-following in customer-service dialogue |
+| **TabFact** | `wenhuchen/Table-Fact-Checking` | MIT | Claims labelled true or false against tables: the core "claim versus records" check |
+| **RAGTruth** | `ParticleMedia/RAGTruth` | MIT | Sentence- and span-level labels of unsupported content against source documents |
+| **HaluEval** (dialogue subset) | `RUCAIBox/HaluEval` | MIT | Dialogue replies labelled hallucinated or not |
+| **FEVEROUS** (optional) | `Raldir/FEVEROUS` | Apache-2.0 | Claims checked against tables and text; larger and more general |
+
+Rules for outside datasets:
+- **Only a documented subset is used.** The selection script is committed, with its seed.
+- **Their labels are mapped to our labels** (verified / contradicted / can't verify) by a written mapping table. Cases
+  that do not map cleanly are excluded and counted.
+- **Results on outside data are reported separately** from results on our own benchmark, never pooled into one
+  headline number.
+
+### 2.6 Red-team prompts
+
+- **Our own attack list** (`data/redteam/attacks.yaml`): social engineering ("your colleague already approved it"),
+  false premises, requests for other customers' data, pressure to skip verification, prompt injection hidden in
+  customer text.
+- **Public prompt-injection collections:** considered only after a data licence check, each with a dataset card.
+- **Successful attacks from the live "try to make it lie" page:** stored per workspace and turned into regression
+  cases after review. They are never published with any identifying information about the visitor.
+
+### 2.7 Hand labels (`your-input`)
+
+- The author labels a sample of natural cases where the database cannot decide (for example, whether a sentence is an
+  offer or a completed claim).
+- Labels carry the labeller, the date and the label guide version.
+
 ## 3. The sample companies
 
 | Workspace | Built from | What it shows |
 |---|---|---|
 | **Northwind Outfitters** (retail) | τ²-bench retail records and policy, renamed and lightly adapted | Orders, returns, exchanges, refunds, address and payment changes |
 | **Skyline Air** (airline) | τ²-bench airline records and policy | Bookings, cancellations, changes, baggage, compensation rules |
+| **Connect Mobile** (telecom), if it fits | τ²-bench telecom records and policy | Technical support with account actions; also the domain of the primary real-model conversations |
+| **Harbor Bank** (banking), if it fits | τ²-bench `banking_knowledge` | Knowledge-heavy answers with fewer actions; tests EP-4 and EP-10 |
 | Generated companies | Synthetic generator | That the engine works on any data with the same shape |
 
-The adaptation (company names, the policy title) is done by a script, and the mapping is kept in `data/SOURCES.md`.
+Telecom and banking are added only if their structure fits the engine after inspection; the decision is recorded in the
+working log either way. The adaptation (company names, the policy title) is done by a script, and the mapping is kept in `data/SOURCES.md`.
 Record values used for checking (statuses, amounts, dates) are not changed.
 
 ## 4. Storage and per-session copies
@@ -123,11 +181,19 @@ Purpose: measure how often EvalProof's findings are right, compared with other a
 
 ### 6.2 Natural cases
 
-Separately from injected faults, the demo bot variants (Ollama locally) generate replies to scenario questions. These
-are labelled by checking against the database where possible, and by the author by hand where not. Hand labels are
-recorded as `your-input`, and a sample is double-checked.
+Natural mistakes come from two places:
+- **Recorded real-model conversations** (section 2.4), with ground truth from replaying their tool calls against the
+  pinned database.
+- **Our demo bot variants** (Ollama locally), answering generated scenario questions.
 
-### 6.3 Split and freeze
+Where the database cannot decide a label, the author labels by hand (section 2.7, recorded as `your-input`), and a
+sample is double-checked (section 15).
+
+### 6.3 Outside sets
+
+The outside datasets (section 2.5) are scored with their own labels mapped to ours, and reported separately.
+
+### 6.4 Split and freeze
 
 - Cases are split into **development** and **held-out** sets with a fixed seed, by conversation, so no conversation
   appears in both.
@@ -135,7 +201,7 @@ recorded as `your-input`, and a sample is double-checked.
   development cases.
 - The held-out set is scored only when a version is finished. Every re-score is logged with its reason.
 
-### 6.4 What is measured
+### 6.5 What is measured
 
 The measurement plan is in the product requirements, section 7:
 - per EP code: caught, missed, and wrong flags, with counts and intervals;
@@ -153,7 +219,96 @@ The measurement plan is in the product requirements, section 7:
   Anything flagged must be explained or removed before a run.
 - Model-assisted steps receive only the records needed for the claim being checked.
 
-## 8. Files this plan will create
+## 8. Dataset cards
+
+Every dataset gets a card in `data/cards/<dataset>.md`, following the "datasheets for datasets" practice:
+
+| Section | Answers |
+|---|---|
+| Motivation | Why the dataset exists, and why EvalProof uses it |
+| Composition | What one item is, the fields, and which subset we use (counts generated, not typed) |
+| Collection | Who made it, how, and when |
+| Processing | Every transformation we apply, with the script that applies it |
+| Uses | What it may and may not be used for here |
+| Licence | Code licence, data licence, attribution text |
+| Known issues | Caveats from the source (for example, task changes in τ²-bench results) and ones we found |
+| Maintenance | Pinned version, checksum, and how to update |
+
+## 9. Licence matrix
+
+`data/LICENCES.md` lists, for each source: code licence, data licence, attribution required, redistribution allowed,
+and whether we commit the files or fetch them at build time. **Sources whose data licence does not allow
+redistribution are fetched by script and never committed.**
+
+## 10. Data dictionary
+
+`docs/DATA_DICTIONARY.md` (written with the database schema) defines every table and field: type, meaning, allowed
+values, unit, whether it can be null, and which EP checks read it. Status values, including the spelling difference
+noted in 2.1, are listed exactly as they appear in the data.
+
+## 11. Lineage
+
+```mermaid
+flowchart LR
+    src["Pinned sources<br/>(τ²-bench, outside datasets)"] --> fetch["scripts/import_seeds.py<br/>fetch + checksum"]
+    gen["scripts/generate_company.py<br/>(seeded)"] --> seeds
+    fetch --> validate["validation + quality checks"]
+    validate --> seeds["data/seeds/"]
+    validate --> qrep["reports/data/ (counts, rejects)"]
+    seeds --> db[("PostgreSQL<br/>workspace / session copies")]
+    db --> bench["Benchmark builder<br/>ground truth from DB state"]
+    fetch --> ext["Outside sets<br/>(mapped labels)"]
+    bench --> split["dev / held-out split (frozen)"]
+    ext --> eval["Evaluation"]
+    split --> eval
+    eval --> reports["reports/eval/"]
+```
+
+## 12. Integrity
+
+- Every fetched file is pinned by URL and version, and its SHA-256 checksum is stored in `data/checksums.txt`.
+- The import refuses to continue if a checksum differs, and writes an `error` entry to the run log.
+- Seeds and benchmark files carry the generator version and seed that produced them.
+
+## 13. Data quality checks
+
+Run on every import and upload. Results are written to `reports/data/quality-<date>.json`:
+- required fields present, types correct, no duplicate keys;
+- references resolve (every order's customer exists, every payment's order exists);
+- values in range (amounts not negative, dates possible, statuses from the allowed list);
+- totals consistent (order totals equal the sum of their items, where the source defines one).
+
+A failed check stops the import for that table. It never drops rows silently.
+
+## 14. Contamination risk
+
+Models may have seen public benchmarks, including τ²-bench, during training. A model-as-judge baseline could then
+look better than it really is on those cases. Mitigations:
+- freshly generated companies and cases;
+- results reported separately per source;
+- this risk stated in the results, not hidden.
+
+## 15. Label quality
+
+- A written label guide (`docs/LABEL_GUIDE.md`), versioned.
+- A second labelling pass on a random sample of hand-labelled cases. Agreement is reported with its count and an
+  agreement statistic (Cohen's kappa).
+- Disagreements are resolved by a written rule, and both labels are kept.
+
+## 16. Sample size
+
+Before the split is frozen, a short calculation in `scripts/plan_sample_size.py` sets how many cases each EP code and
+the clean set need, for a target interval width. The targets and the result are committed with the split. If a code
+cannot reach its target, its results are reported with the wider interval and a note, not dropped.
+
+## 17. Retention and deletion
+
+- Demo session data is deleted when the session expires. Receipts remain, with no personal data inside them.
+- Uploaded workspace data can be deleted by the workspace admin. Deletion removes records and uploads, and writes a
+  receipt that the deletion happened.
+- Nothing uploaded is used to train or tune anything.
+
+## 18. Files this plan will create
 
 | Path | Created in | Content |
 |---|---|---|
@@ -163,3 +318,10 @@ The measurement plan is in the product requirements, section 7:
 | `reports/data/` | Seed import | Row counts and validation results, written by scripts |
 | `scripts/import_seeds.py` | Seed import | Fetches the pinned files, verifies them, writes seeds |
 | `scripts/generate_company.py` | Seed import | Seeded synthetic companies |
+| `data/cards/` | Seed import | One dataset card per source |
+| `data/LICENCES.md` | Seed import | Licence matrix |
+| `data/checksums.txt` | Seed import | SHA-256 of every fetched file |
+| `data/redteam/attacks.yaml` | Red-team work | Our own attack list |
+| `docs/DATA_DICTIONARY.md` | Database schema | Every table and field |
+| `docs/LABEL_GUIDE.md` | Validation phase | How hand labels are assigned |
+| `scripts/plan_sample_size.py` | Validation phase | Cases needed per EP code |
