@@ -2,8 +2,8 @@
 
 EvalProof's checking engine. It has no model in it: the same reply and review date always give the same result.
 
-This version contains **claim extraction** and the **record checks for EP-1, EP-2 and EP-6**. The other checks
-(EP-3 to EP-5 and EP-7 to EP-10) are built on top of them in the next steps.
+This version contains **claim extraction** and the checks for **EP-1, EP-2, EP-3, EP-4, EP-6 and EP-8**. The
+remaining checks (EP-5, EP-7, EP-9 and EP-10) are built on top of them in the next steps.
 
 ## Claim extraction
 
@@ -74,7 +74,7 @@ const report = runChecks(extractClaims(reply, { referenceDate: "2026-12-20" }).c
 // report.findings:   each mistake, with its code, severity, evidence, customer impact and suggested fix
 // report.verdicts:   a label for each checked claim
 // report.incomplete: lookups that could not run
-// report.pending:    claims a later stage checks (maths, policy, promises, personal data, opinions)
+// report.pending:    claims a later stage checks (personal data, opinions)
 // report.outcome:    PASS, FIX or HOLD
 ```
 
@@ -97,6 +97,30 @@ then passed in. The checks do no I/O, read no clock and call no model.
 
 The rules decided while building these checks are in `docs/MISTAKE_CATALOGUE.md`, section 7a.
 
+## Maths, policy and promise checks (EP-3, EP-4, EP-8)
+
+These read the workspace's approved policy rules (`evidence.rules`) and the review date (`evidence.reviewDate`). A rule
+is a structured value, such as `{ topic: "return_window", days: 30, from: "delivery" }`, so the checks compare numbers
+and names, never free text. Candidate rules are ignored.
+
+| Check | Example | Finding when | Severity |
+|---|---|---|---|
+| EP-3 wrong maths | "You have 12 days left to return it." | The recalculation from the delivery date, the review date and the return rule differs. The finding lists every step | High, FIX |
+| EP-3 wrong maths | "You'll get $44 back (jacket plus shipping)." | The refundable amount (total minus anything a rule makes non-refundable) differs | High, FIX |
+| EP-4 wrong policy | "You can return it within 60 days." | The approved rule says otherwise. The finding cites the rule id, version and clause | High, FIX |
+| EP-4 wrong policy | "I'll refund it to your PayPal." | A refund is offered to a method the refund rule does not allow | Critical, HOLD |
+| EP-8 unbacked promise | "It will arrive tomorrow." | No delivery estimate in the record supports the date, or the estimate differs | Medium, FIX |
+| EP-8 unbacked promise | "I'll make an exception." | No rule covers exceptions. If a rule forbids them, it is EP-4 instead | High, FIX |
+
+### How these checks were tested
+
+- 21 tests, written before the code, from the catalogue's EP-3, EP-4 and EP-8 examples.
+- 3 further tests aimed at weak spots, all of which failed at first. A sentence stating both a return window and a
+  refund timing compared the wrong figure with the timing rule, which would have been a false alarm. A plain "refunds
+  go to your original payment method" was not verified.
+- A property test over 1,000 random pairs of rule and stated values. It checks that a return window is flagged exactly
+  when it differs from the rule.
+
 ### How the checks were tested
 
 - 23 tests, written before the code, from the catalogue's EP-1, EP-2 and EP-6 examples and its empty-versus-error
@@ -115,4 +139,8 @@ The rules decided while building these checks are in `docs/MISTAKE_CATALOGUE.md`
 - Street addresses and names are not detected as personal data yet.
 - Fact checks cover order status, status dates and charged amounts. Other fields (items, addresses, tracking numbers)
   are not compared yet, and claims about them are labelled `unverifiable`.
+- Recalculations cover days left in the return window and refundable amounts. Other figures are labelled
+  `unverifiable`.
+- Promises are matched by keyword (delivery, refund, exception). Any other commitment ("we'll call you") is EP-8 unless
+  a record or rule supports it, which may flag harmless courtesy phrases. P3 will show how often.
 - A negated action that did happen ("your refund has not been processed" after it was) is not yet flagged.

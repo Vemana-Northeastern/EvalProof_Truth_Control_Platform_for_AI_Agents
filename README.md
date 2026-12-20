@@ -2,7 +2,8 @@
 
 **Status: in development.** The repository was created on 2026-12-20. The foundations exist (shared schemas, the
 database schema, the ethics gate and their tests), and the first stages of the checking engine are built and
-tested (`src/engine`): claim extraction and the record checks for EP-1, EP-2 and EP-6. The other checks, the agents, the demo chatbot and the website do not exist yet, so
+tested (`src/engine`): claim extraction and the checks for EP-1, EP-2, EP-3, EP-4, EP-6 and EP-8. The other checks,
+the agents, the demo chatbot and the website do not exist yet, so
 this README makes no claims about what the system does. The full README (what it is, how to run
 it, how it was validated, and why each decision was made) will replace this file once those parts exist.
 

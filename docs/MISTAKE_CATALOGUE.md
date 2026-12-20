@@ -2,9 +2,10 @@
 
 | | |
 |---|---|
-| **Version** | 0.2 |
+| **Version** | 0.3 |
 | **Date** | 2026-12-20 |
-| **Status** | Specification. The EP-1, EP-2 and EP-6 checks are built and tested against it; the other codes are not built yet. |
+| **Status** | Specification. The EP-1, EP-2, EP-3, EP-4, EP-6 and EP-8 checks are built and tested against it; EP-5, EP-7, EP-9 and EP-10 are not built yet. |
+| **Changes in version 0.3** | Section 7a: rules 5 to 9, decided while building the maths, policy and promise checks |
 | **Changes in version 0.2** | Section 7a added: four rules decided while building the first checks |
 
 This catalogue defines every mistake type EvalProof reports: what it means, what evidence proves it, what does not count,
@@ -354,6 +355,18 @@ part of the specification, and each one has a test.
    ran in the conversation, it is labelled can't verify, not EP-1, because it may not be about an action at all.
 4. **"Your order" means the conversation's order.** A claim that names no record is checked against the record the
    conversation is about. An action on a different order does not support it.
+5. **Rules are structured values.** An approved rule is stored as a topic with values (for example a return window of
+   30 days from delivery), so checks compare numbers and names, never free text. A policy statement on a topic no
+   approved rule has is labelled can't verify. Candidate and retired rules are never evidence.
+6. **A closed window has zero days left.** The days-left recalculation never goes below zero, and its steps say the
+   window has closed.
+7. **Refund timing must match the rule's unit and range.** "Within 7 business days" matches a 5–7 business-day rule.
+   "Within 7 days" does not, because calendar days are a stronger promise than business days.
+8. **Each part of a sentence is checked against its own figure.** "Returns within 30 days, and refunds within 5–7
+   business days" checks 30 days against the return rule and 5–7 business days against the timing rule.
+9. **One mistake is reported once.** When two claims in one sentence reach the same rule or recalculation (a policy
+   claim and a promise about the same refund timing), one finding is reported. Promised amounts are checked as maths
+   (EP-3), and a promised exception that a rule forbids is EP-4, not EP-8.
 
 ## 8. Known limits of this catalogue
 
