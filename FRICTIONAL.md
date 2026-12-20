@@ -554,3 +554,54 @@ approved the stack versions and the rule that no package is created before it is
 
 **Evidence, commit, and next step:** Local results: `pnpm verify` passed (format, lint, typecheck, 6 tests); Ruff, mypy
 and pytest passed (8 tests). Next: Phase B, Step 8, the database schema and migrations.
+
+---
+
+## 2026-12-20: Database schema and migration (Phase B, Step 8)
+
+**Date:** 2026-12-20
+
+**What I tried and expected:** I wanted the full database schema, a first migration applied to the local Postgres, and a
+data-access helper with tests proving session isolation and the found / empty / error contract. I expected Prisma to
+install and run directly.
+
+**What happened / what I found difficult or checked:**
+- **Port clash.** `docker compose up` failed because port 5432 was already taken by another Postgres on my machine. I
+  left that one alone and moved EvalProof's database to host port 5433.
+- **Unsupported Node.** Prisma 7 refused to install on my Node 23: an odd-numbered release, outside its supported 20.19+,
+  22.12+ and 24+. I installed Node 24 LTS next to the existing Node, without replacing it, use it for this project, and
+  set `.nvmrc` to 24 and the engine range to `>=22.12`.
+- **Prisma 7 changes.** The connection URL now lives in `prisma.config.ts`, not in the schema; the client is generated
+  into the package and needs the `pg` driver adapter; and `migrate dev` no longer generates the client. The generated
+  client is ignored by git, because it is regenerated from the schema and is not a source of truth.
+- **Workspace resolution.** The `db` package could not import `shared`, which pointed at build output that did not exist.
+  I added a `source` export condition, so type checks and tests read the TypeScript source and never depend on a stale
+  build.
+- **Unique keys with null.** I first considered a nullable session column for demo copies, but Postgres treats nulls as
+  distinct in unique keys, so a record key could be duplicated. I used a non-null `scope` column (`base` or a session
+  id) instead.
+
+**What I did next:**
+- `src/db/prisma/schema.prisma`: 24 models covering identity, workspaces, data, policy, bots, conversations, reviews,
+  claims, findings, actions and consents, tickets, incidents, cases, receipts, traces, live events and run logs.
+- The first migration (`20261220161220_init_schema`), applied to the local database.
+- `src/db/src/scoped-records.ts`: every lookup filters by workspace and scope and returns found, empty or error. Failures
+  are classified (unavailable, timeout, malformed input, permission), never reported as empty.
+- Tests:
+  - 6 unit tests with no database needed;
+  - 5 integration tests against Postgres: own-scope found; another session's record not visible; another workspace's
+    record not visible; an unreachable database gives error, not empty; and a second ticket update with a stale
+    version is rejected.
+- A CI database job with a Postgres service.
+
+**What Claude or another person contributed:** Claude wrote the schema, migration, helper and tests, and diagnosed the
+port, Node and Prisma 7 issues. I installed Node 24, and approved moving the port rather than stopping my other Postgres.
+
+**What I understand now / still do not understand:**
+- Isolation has to be tested against the real database, not only with a mock: the cross-session test is the one that
+  proves the scope filter works.
+- The CI database job has not run on GitHub yet; it runs on the first push.
+
+**Evidence, commit, and next step:** Local results: `pnpm verify` passed (shared 6 tests, db 6 unit tests); `test:db`
+passed (5 integration tests); pytest passed (8 tests). Next: Phase B, Step 9, the ethics gate and the number-provenance
+check.
