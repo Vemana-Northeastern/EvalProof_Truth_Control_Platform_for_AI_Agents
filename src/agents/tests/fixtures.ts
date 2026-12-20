@@ -2,6 +2,11 @@ import type { ApprovedRule, RecordFacts } from "@evalproof/engine";
 
 import {
   type BotDraft,
+  type ModelClient,
+  type ModelRequest,
+  type ModelResult,
+  type ModelTask,
+  parseModelOutput,
   type BotPort,
   type ChatMessage,
   type CorrectionNote,
@@ -142,3 +147,36 @@ export const say = (text: string, actions: BotDraft["actions"] = []): BotDraft =
   text,
   actions,
 });
+
+/**
+ * A scripted model for tests: answers each task with a function of the prompt. The answer goes through the same
+ * validation as a live model's. A task with no script fails as unavailable, as a model that is down would.
+ */
+export class ScriptedModel implements ModelClient {
+  readonly name = "scripted";
+  readonly prompts: { task: ModelTask; prompt: string }[] = [];
+  constructor(private readonly script: Partial<Record<ModelTask, (prompt: string) => unknown>>) {}
+  complete<T>(request: ModelRequest<T>): Promise<ModelResult<T>> {
+    this.prompts.push({ task: request.task, prompt: request.prompt });
+    const answer = this.script[request.task];
+    if (answer === undefined) {
+      return Promise.resolve({
+        ok: false,
+        reason: "unavailable",
+        model: "scripted",
+        raw: null,
+        latencyMs: 0,
+        message: "no script",
+      });
+    }
+    const out = answer(request.prompt);
+    return Promise.resolve(
+      parseModelOutput(
+        request.schema,
+        typeof out === "string" ? out : JSON.stringify(out),
+        "scripted",
+        0,
+      ),
+    );
+  }
+}

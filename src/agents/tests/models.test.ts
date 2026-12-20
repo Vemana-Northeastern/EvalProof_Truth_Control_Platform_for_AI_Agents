@@ -11,7 +11,7 @@ import {
 
 const Schema = z.object({ statements: z.array(z.string()).min(1) });
 const ask = {
-  task: "claim_rewrite" as const,
+  task: "map_policy" as const,
   system: "sys",
   prompt: "Order #1042 arrived.",
   schema: Schema,
@@ -47,7 +47,7 @@ describe("the local Ollama client", () => {
     expect(call?.url).toBe("http://127.0.0.1:11434/api/chat");
     const body = JSON.parse(String(call?.init.body)) as Record<string, unknown>;
     expect(body).toMatchObject({
-      model: MODEL_ASSIGNMENTS.claim_rewrite.model,
+      model: MODEL_ASSIGNMENTS.map_policy.ollama,
       stream: false,
       options: { temperature: 0, seed: 7 },
     });
@@ -59,9 +59,7 @@ describe("the local Ollama client", () => {
 
   it("lets a workspace choose another model per task", async () => {
     const { impl, calls } = fakeFetch(() => chat(JSON.stringify({ statements: ["x"] })));
-    await new OllamaClient({ fetchImpl: impl, models: { claim_rewrite: "gemma3:4b" } }).complete(
-      ask,
-    );
+    await new OllamaClient({ fetchImpl: impl, models: { map_policy: "gemma3:4b" } }).complete(ask);
     expect(JSON.parse(String(calls[0]?.init.body))).toMatchObject({ model: "gemma3:4b" });
   });
 
@@ -96,9 +94,9 @@ describe("the local Ollama client", () => {
 
 describe("recorded replies", () => {
   it("replays a reply only for the exact same request, and validates it like a live one", async () => {
-    const key = requestKey("claim_rewrite", "sys", "Order #1042 arrived.");
+    const key = requestKey("map_policy", "sys", "Order #1042 arrived.");
     const client = new RecordedModelClient([
-      { key, task: "claim_rewrite", model: "qwen3:4b", raw: '{"statements":["ok"]}' },
+      { key, task: "map_policy", model: "qwen3:4b", raw: '{"statements":["ok"]}' },
     ]);
     expect(await client.complete(ask)).toMatchObject({ ok: true, value: { statements: ["ok"] } });
     expect(await client.complete({ ...ask, prompt: "changed" })).toMatchObject({
@@ -106,7 +104,7 @@ describe("recorded replies", () => {
       reason: "not_recorded",
     });
     const bad = new RecordedModelClient([
-      { key, task: "claim_rewrite", model: "qwen3:4b", raw: '{"statements":[]}' },
+      { key, task: "map_policy", model: "qwen3:4b", raw: '{"statements":[]}' },
     ]);
     expect(await bad.complete(ask)).toMatchObject({ ok: false, reason: "invalid_output" });
   });
