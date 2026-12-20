@@ -3,6 +3,7 @@ import type { Receipt } from "@evalproof/ledger";
 
 import type { ModelCallRecord } from "../models/types.js";
 import { ask, type ModelDeps } from "../nodes/model-steps.js";
+import { inSpan } from "./insights.js";
 import type { LedgerPort } from "../ports.js";
 import { INTERPRET_SYSTEM, InterpretSchema } from "./prompts.js";
 import type { ApprovalDecision, ApprovalResult, CandidateRule, PolicyClause } from "./types.js";
@@ -85,7 +86,7 @@ export interface Interpretation {
  * The Policy Interpreter (Opus). It proposes candidate rules from a policy document. Each candidate must quote its
  * clause exactly and rest on that quote. Candidates have no effect: the engine uses only approved rules.
  */
-export async function interpretPolicy(
+async function interpretPolicyInner(
   deps: ModelDeps,
   parentSpanId: string,
   document: { id: string; version: number; text: string },
@@ -198,4 +199,22 @@ export async function approveCandidate(
     edited,
     receipt,
   };
+}
+
+/**
+ * The Policy Interpreter (Opus), run in its own span. It proposes candidate rules from a policy document; each must
+ * quote its clause exactly and rest on that quote. Candidates have no effect: the engine uses only approved rules.
+ */
+export function interpretPolicy(
+  deps: ModelDeps,
+  parentSpanId: string | null,
+  document: { id: string; version: number; text: string },
+): Promise<Interpretation> {
+  return inSpan(
+    deps,
+    parentSpanId,
+    "policy_interpreter",
+    { documentId: document.id, version: document.version },
+    (spanId) => interpretPolicyInner(deps, spanId, document),
+  );
 }

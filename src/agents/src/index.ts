@@ -19,3 +19,5 @@ export * from "./staff/cases.js";
 export * from "./staff/policy.js";
 export * from "./staff/prompts.js";
 export * from "./staff/types.js";
+export * from "./staff/insights.js";
+export * from "./trace-check.js";

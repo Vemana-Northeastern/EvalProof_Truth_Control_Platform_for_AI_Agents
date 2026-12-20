@@ -147,6 +147,22 @@ export const MODEL_ASSIGNMENTS: Record<ModelTask, ModelAssignment> = {
     "Turning a caught mistake into a clear prediction and falsifier is careful writing; the expected codes come from the finding.",
     "staff",
   ),
+  analyse_incident: assign(
+    "analyse_incident",
+    "Incident Analyst",
+    "sonnet",
+    "The incident is named from its mistake type and rule, with the cause left unknown.",
+    "Naming the likely cause of a repeated mistake is reasoning over evidence; code does the grouping and counting, and the cause is labelled as judgment.",
+    "staff",
+  ),
+  write_report: assign(
+    "write_report",
+    "Report Writer",
+    "sonnet",
+    "The report's text is built from the computed figures by a template.",
+    "A readable summary for staff; every number in it must be one code computed from the reviews.",
+    "staff",
+  ),
 };
 
 export const DEFAULT_OLLAMA_URL = "http://127.0.0.1:11434";

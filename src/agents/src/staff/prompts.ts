@@ -90,3 +90,22 @@ export const BUILD_CASE_SYSTEM = [
   "or details of your own.",
   DATA_ONLY,
 ].join(" ");
+
+export const IncidentSchema = z.object({
+  title: z.string().min(5).max(120),
+  likelyCause: z.string().min(10).max(400),
+});
+export const INCIDENT_SYSTEM = [
+  "A support chatbot made the same kind of mistake several times. Given the mistake type, the rule or field involved,",
+  "how often it happened and masked examples, write a short incident title and the most likely cause, as a judgment",
+  "(for example a missing tool, an outdated instruction, or a misread policy). Use only the facts given and add no",
+  "numbers of your own.",
+  DATA_ONLY,
+].join(" ");
+
+export const ReportSchema = z.object({ narrative: z.string().min(20).max(2000) });
+export const REPORT_SYSTEM = [
+  "Write a short report for a support team from the figures given: what happened, the most common mistakes, and what",
+  "to look at first. Use only the numbers given, exactly as written; do not compute, round or add any number.",
+  DATA_ONLY,
+].join(" ");

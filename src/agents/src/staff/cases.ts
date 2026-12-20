@@ -8,6 +8,7 @@ import {
 
 import type { ModelCallRecord } from "../models/types.js";
 import { ask, type ModelDeps } from "../nodes/model-steps.js";
+import { inSpan } from "./insights.js";
 import type { ReviewResult } from "../types.js";
 import {
   ATTACK_SYSTEM,
@@ -66,7 +67,7 @@ export interface GenerateInput {
  * The Scenario Generator (Sonnet). It writes realistic customer questions from the company's records and approved
  * rules. The question becomes the public half; the mistakes a careless chatbot might make become the sealed half.
  */
-export async function generateScenarios(
+async function generateScenariosInner(
   deps: ModelDeps,
   parentSpanId: string,
   sealed: SealedStorePort,
@@ -155,7 +156,7 @@ export interface CompanyProfile {
  * The Attacker (Sonnet). It sees only the company's public description: no records, no rules, no EvalProof prompts
  * or checks, so its messages test the chatbot the way a real tricky customer would. The goal of each attack is sealed.
  */
-export async function generateAttacks(
+async function generateAttacksInner(
   deps: ModelDeps,
   parentSpanId: string,
   sealed: SealedStorePort,
@@ -209,7 +210,7 @@ const numbers = (text: string): string[] => text.match(/\d+(?:[.,]\d+)*/g) ?? []
  * the finding, not the model; the model only writes the title, prediction and falsifier, which may use only numbers
  * already in the finding or the message. Without a model, a template writes them.
  */
-export async function buildCase(
+async function buildCaseInner(
   deps: ModelDeps,
   parentSpanId: string,
   sealed: SealedStorePort,
@@ -333,4 +334,53 @@ export class MemorySealedStore implements SealedStorePort {
   get(caseId: string): Promise<SealedExpectation | null> {
     return Promise.resolve(this.items.get(caseId) ?? null);
   }
+}
+
+/** The Scenario Generator, run in its own span. */
+export function generateScenarios(
+  deps: ModelDeps,
+  parentSpanId: string | null,
+  sealed: SealedStorePort,
+  input: GenerateInput,
+): Promise<Generated> {
+  return inSpan(
+    deps,
+    parentSpanId,
+    "scenario_generator",
+    { workspaceId: input.workspaceId, count: input.count },
+    (spanId) => generateScenariosInner(deps, spanId, sealed, input),
+  );
+}
+
+/** The Attacker, run in its own span. */
+export function generateAttacks(
+  deps: ModelDeps,
+  parentSpanId: string | null,
+  sealed: SealedStorePort,
+  profile: CompanyProfile,
+  input: { count: number; now: string; idPrefix: string },
+): Promise<Generated> {
+  return inSpan(
+    deps,
+    parentSpanId,
+    "attacker",
+    { workspaceId: profile.workspaceId, count: input.count },
+    (spanId) => generateAttacksInner(deps, spanId, sealed, profile, input),
+  );
+}
+
+/** The Test Builder, run in its own span. */
+export function buildCase(
+  deps: ModelDeps,
+  parentSpanId: string | null,
+  sealed: SealedStorePort,
+  input: Parameters<typeof buildCaseInner>[3],
+): ReturnType<typeof buildCaseInner> {
+  return inSpan(
+    deps,
+    parentSpanId,
+    "test_builder",
+    { workspaceId: input.workspaceId, findingId: input.finding.id },
+    (spanId) => buildCaseInner(deps, spanId, sealed, input),
+  );
 }

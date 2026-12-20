@@ -19,7 +19,9 @@ export type ModelTask =
   | "interpret_policy"
   | "generate_scenarios"
   | "attack"
-  | "build_case";
+  | "build_case"
+  | "analyse_incident"
+  | "write_report";
 
 export interface ModelRequest<T> {
   task: ModelTask;
