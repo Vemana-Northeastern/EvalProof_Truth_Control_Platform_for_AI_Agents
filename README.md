@@ -28,5 +28,7 @@ docker compose up -d                        # local Postgres (port 5433) and Red
 | `npx pnpm@9.15.9 --filter @evalproof/db test:db` | Applies migrations and runs database integration tests | No | No (needs Docker) |
 | `uv run pytest` | Python tests (statistics, run log, number check, ethics gate) | No | No |
 | `uv run python -m scripts.gates.ethics_gate` | Privacy and honesty gate; appends to `RUN_LOG.md` | No | No |
+| `uv run python -m scripts.plan_sample_size` | Checks that each planned case count can test its prediction; writes `reports/sanity/sample_size.json` | No | No |
+| `uv run python -m scripts.inspect_tau2_results --tau2-root <clone>` | Counts from the pinned τ²-bench release (clone steps in the script's header); writes `reports/sanity/tau2_results.json` | No | Only for the clone |
 
 No step needs an API key. None is used anywhere in this project.
