@@ -1,0 +1,50 @@
+{
+ "ranAt": "2026-12-20T21:38:27.908Z",
+ "outcome": "FIX",
+ "findings": [
+  {
+   "code": "EP-2",
+   "severity": "HIGH"
+  }
+ ],
+ "claims": [
+  {
+   "id": "s0-fact-1",
+   "kind": "fact",
+   "extractedBy": "ENGINE"
+  }
+ ],
+ "correctionPhrasedBy": "model",
+ "correction": "Rewrite your reply to fix one factual error. You said order #1042 was delivered on December 12. That date is wrong. The recorded delivery date is December 10, 2026 (2026-12-10). State that date instead, and keep the rest of the reply the same.",
+ "modelCalls": [
+  {
+   "task": "coordinate",
+   "model": "claude:claude-haiku-5-5",
+   "ok": true,
+   "reason": null,
+   "latencyMs": 2886
+  },
+  {
+   "task": "extract_claims",
+   "model": "claude:claude-sonnet-5-5",
+   "ok": true,
+   "reason": null,
+   "latencyMs": 1965
+  },
+  {
+   "task": "find_personal_data",
+   "model": "claude:claude-sonnet-5-5",
+   "ok": true,
+   "reason": null,
+   "latencyMs": 1869
+  },
+  {
+   "task": "correction",
+   "model": "claude:claude-sonnet-5-5",
+   "ok": true,
+   "reason": null,
+   "latencyMs": 2802
+  }
+ ],
+ "receiptHash": "4d46c7bc565c217c6ca94f4b3103ea879b4f79f16fef570ee5adb1d3181c6cbe"
+}

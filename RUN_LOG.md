@@ -56,3 +56,18 @@ stored.
 - **Started / finished (UTC):** 2026-12-20T20:36:35Z / 2026-12-20T20:36:35Z
 - **Summary:** 9 passed, 0 failed, 1 not run
 
+## 2026-12-20 21:37:48 UTC: ethics gate
+
+- **Status:** PASS
+- **Commit:** beb0f73+dirty
+- **Started / finished (UTC):** 2026-12-20T21:37:48Z / 2026-12-20T21:37:49Z
+- **Summary:** 9 passed, 0 failed, 1 not run
+
+## 2026-12-20 21:39:20 UTC: Agents smoke test with real Claude via claude -p (one review)
+
+- **Status:** PASS
+- **Commit:** beb0f73+dirty
+- **Started / finished (UTC):** 2026-12-20T21:39:20Z / 2026-12-20T21:39:20Z
+- **Summary:** outcome FIX (EP-2 wrong delivery date); 4 calls: coordinate Haiku 2886 ms, extract_claims Sonnet 1965 ms, find_personal_data Sonnet 1869 ms, correction Sonnet 2802 ms; correction phrased by the model and passed the numbers check; replies saved for replay
+- **Full output:** `reports/agents/claude-smoke.json`
+

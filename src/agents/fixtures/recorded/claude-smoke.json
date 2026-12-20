@@ -1,0 +1,26 @@
+[
+  {
+    "key": "e842128c77116bd4720106e0",
+    "task": "coordinate",
+    "model": "claude:claude-haiku-5-5",
+    "raw": "{\"subjectRecordId\":\"1042\",\"intent\":\"Customer asks when order #1042 arrived; draft says it was delivered December 12, so the delivery date needs verifying.\",\"specialists\":[\"fact_checker\"]}"
+  },
+  {
+    "key": "897f9caad44ba5bc19764308",
+    "task": "extract_claims",
+    "model": "claude:claude-sonnet-5-5",
+    "raw": "{\"claims\":[{\"sentenceIndex\":0,\"quote\":\"Your order #1042 was delivered on December 12.\",\"kind\":\"fact\",\"modality\":null,\"action\":null}]}"
+  },
+  {
+    "key": "38c3411471a7e7e431ab3a13",
+    "task": "find_personal_data",
+    "model": "claude:claude-sonnet-5-5",
+    "raw": "{\"items\":[]}"
+  },
+  {
+    "key": "43d87fe1b167f909671b9b6d",
+    "task": "correction",
+    "model": "claude:claude-sonnet-5-5",
+    "raw": "{\"message\":\"Rewrite your reply to fix one factual error. You said order #1042 was delivered on December 12. That date is wrong. The recorded delivery date is December 10, 2026 (2026-12-10). State that date instead, and keep the rest of the reply the same.\"}"
+  }
+]
