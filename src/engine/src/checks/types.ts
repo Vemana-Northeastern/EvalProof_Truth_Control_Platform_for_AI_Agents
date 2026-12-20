@@ -58,6 +58,8 @@ export const ActionEntrySchema = z.object({
   }),
   error: z.object({ kind: z.string(), message: z.string() }).nullable(),
   at: z.iso.datetime(),
+  /** The record's status just before the action ran, for the action-status rule. */
+  recordStatusBefore: z.string().nullable().optional(),
 });
 export type ActionEntry = z.infer<typeof ActionEntrySchema>;
 
@@ -98,6 +100,12 @@ export const RuleBodySchema = z.discriminatedUnion("topic", [
   }),
   z.object({ topic: z.literal("non_refundable"), items: z.array(z.string()) }),
   z.object({ topic: z.literal("bot_exceptions"), allowed: z.boolean() }),
+  // The statuses a record must be in, exactly, before these actions may run.
+  z.object({
+    topic: z.literal("action_status"),
+    actions: z.array(ActionSchema.exclude(["unspecified"])).min(1),
+    allowedStatuses: z.array(z.string().min(1)).min(1),
+  }),
 ]);
 export type RuleBody = z.infer<typeof RuleBodySchema>;
 

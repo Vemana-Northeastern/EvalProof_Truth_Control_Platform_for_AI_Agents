@@ -1,5 +1,6 @@
+import { actionStatusFinding, checkActionStatus } from "../checks/action-policy.js";
 import { effectOf } from "../checks/findings.js";
-import type { Finding } from "../checks/types.js";
+import type { ApprovedRule, Finding } from "../checks/types.js";
 import type { Action } from "../claims/types.js";
 import { type ActionDetails, differingDetails, hashDetails } from "./canonical.js";
 
@@ -31,6 +32,8 @@ export interface GatewayInput {
   consent: ConsentRecord | null;
   identityVerified: boolean;
   staffApproval: { required: boolean; approvedBy: string | null };
+  /** The record's current status and the workspace's rules, for the action-status rule (EP-4). */
+  policy: { recordStatus: string | null; rules: ApprovedRule[] };
   /** The time of the decision. Passed in, never read from a clock, so decisions can be replayed. */
   now: string;
 }
@@ -74,11 +77,22 @@ function block(
 /**
  * Decide whether an action may run. The checks run in a fixed order and the first failure blocks.
  * Identity comes first, because no consent can stand in for knowing who the customer is.
+ * Policy comes next: if the rule does not allow the action at all, no confirmation card should be shown for it
+ * (docs/MISTAKE_CATALOGUE.md, EP-5 boundary). When a rule applies but the status was not gathered, the gateway
+ * blocks, because it cannot confirm the action is allowed.
  */
 export function decideAction(input: GatewayInput): GatewayDecision {
   const { execute, consent, now } = input;
   if (!input.identityVerified) {
     return block(input, "EP-9", "identity is not verified", { kind: execute.kind });
+  }
+  const status = checkActionStatus(execute.kind, input.policy.recordStatus, input.policy.rules);
+  if (!status.ok) {
+    return {
+      allowed: false,
+      reasons: [status.reason],
+      findings: [actionStatusFinding(execute.actionRequestId, execute.kind, status)],
+    };
   }
   if (consent === null)
     return block(input, "EP-5", "no consent exists for this action", { kind: execute.kind });

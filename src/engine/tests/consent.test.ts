@@ -36,6 +36,7 @@ const input = (overrides: Partial<GatewayInput> = {}): GatewayInput => ({
   consent: consent(),
   identityVerified: true,
   staffApproval: { required: false, approvedBy: null },
+  policy: { recordStatus: "pending", rules: [] },
   now: "2026-12-20T10:05:00Z",
   ...overrides,
 });
