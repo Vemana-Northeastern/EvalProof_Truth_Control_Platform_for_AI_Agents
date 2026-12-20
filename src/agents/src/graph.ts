@@ -7,6 +7,7 @@ import {
   coordinator,
   evidenceFinder,
   judge,
+  privacyScan,
   specialist,
   type StepDeps,
 } from "./nodes/review.js";
@@ -115,13 +116,20 @@ function buildGraph(deps: StepDeps, ports: Ports, root: () => string) {
       "handoff",
       t("handoff", (s, id) => handoff(s, deps, id)),
     )
+    .addNode(
+      "privacy_scan",
+      t("privacy_scan", (s, id) => privacyScan(s, deps, id)),
+    )
+    // The first three steps need only the draft, so they run at the same time, then join at the gate.
+    .addNode("gate", () => ({}))
     .addEdge(START, "coordinator")
-    .addConditionalEdges("coordinator", (s) => (s.stop ? "judge" : "claim_extractor"), [
-      "judge",
-      "claim_extractor",
-    ])
+    .addEdge(START, "claim_extractor")
+    .addEdge(START, "privacy_scan")
+    .addEdge("coordinator", "gate")
+    .addEdge("claim_extractor", "gate")
+    .addEdge("privacy_scan", "gate")
     .addConditionalEdges(
-      "claim_extractor",
+      "gate",
       (s) => (s.stop || s.errors.length > 0 ? "judge" : "evidence_finder"),
       ["judge", "evidence_finder"],
     )

@@ -83,11 +83,12 @@ describe("real Claude replies, recorded and replayed", () => {
     );
     expect(r.outcome).toBe("FIX");
     expect(codes(r)).toEqual(["EP-2"]);
-    expect(r.modelCalls.map((c) => [c.task, c.ok])).toEqual([
+    // The first three steps run at the same time, so their calls can finish in any order.
+    expect(r.modelCalls.map((c) => [c.task, c.ok]).sort()).toEqual([
       ["coordinate", true],
+      ["correction", true],
       ["extract_claims", true],
       ["find_personal_data", true],
-      ["correction", true],
     ]);
     expect(r.delivery.kind === "correct" && r.delivery.note.phrasedBy).toBe("model");
   });

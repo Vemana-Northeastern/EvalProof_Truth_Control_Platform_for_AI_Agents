@@ -46,7 +46,8 @@ export const ReviewState = Annotation.Root({
   request: Annotation<ParsedReviewRequest>(),
   settings: Annotation<ReviewSettings>(),
   /** Set by the coordinator when the draft cannot be reviewed at all (empty, too long): skip to the judge. */
-  stop: Annotation<boolean>({ reducer: (_a, b) => b, default: () => false }),
+  // OR, not last value: steps that run at the same time can each stop the review, and none can undo a stop.
+  stop: Annotation<boolean>({ reducer: (a, b) => a || b, default: () => false }),
   sentences: Annotation<Sentence[]>({ reducer: (_a, b) => b, default: () => [] }),
   claims: Annotation<ReviewedClaim[]>({ reducer: (_a, b) => b, default: () => [] }),
   coverage: Annotation<Coverage>({

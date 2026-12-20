@@ -101,7 +101,9 @@ describe("drafts that cannot be reviewed are held, never passed", () => {
     const r = await reviewDraft(request("   "), { ports, model: null });
     expect(r.outcome).toBe("HOLD");
     expect(r.holdReasons).toEqual(["the draft is empty"]);
-    expect(ports.trace.spans.map((s) => s.name)).not.toContain("claim_extractor");
+    // The extractor runs alongside the Coordinator but extracts nothing, and no lookup is made.
+    expect(r.claims).toEqual([]);
+    expect(ports.evidence.reads).toEqual([]);
   });
 
   it("holds a draft longer than one review can check", async () => {

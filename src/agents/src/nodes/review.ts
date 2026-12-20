@@ -100,6 +100,8 @@ export async function claimExtractor(
   spanId: string,
 ): Promise<ReviewStateUpdate> {
   const { request, settings } = state;
+  // Runs alongside the Coordinator, which refuses an empty or over-long draft; nothing is extracted from one.
+  if (request.draft.trim().length === 0 || request.draft.length > settings.maxDraftChars) return {};
   const referenceDate = request.now.slice(0, 10);
   const extraction = extractClaims(request.draft, { referenceDate });
   if (extraction.sentences.length > settings.maxSentences) {
@@ -125,6 +127,39 @@ export async function claimExtractor(
     extractionDisagreements: byModel.disagreements,
     modelCalls: calls(byModel.call),
   };
+}
+
+// ─────────────────────────────── Privacy scan ───────────────────────────────
+
+/**
+ * The Privacy Guard's scan for names, street addresses and account numbers (Sonnet). It needs only the draft, so it
+ * runs at the same time as the Coordinator and the Claim Extractor. A finding is raised only when the records say
+ * whose data it is.
+ */
+export async function privacyScan(
+  state: ReviewStateValue,
+  deps: StepDeps,
+  spanId: string,
+): Promise<ReviewStateUpdate> {
+  const { draft } = state.request;
+  if (deps.model === null || deps.evidence.whoseData === undefined || draft.trim().length === 0)
+    return {};
+  if (draft.length > state.settings.maxDraftChars) return {};
+  const scope = scopeOf(state);
+  const identity = await deps.evidence.identity(scope).catch(() => null);
+  const sentences = extractClaims(state.request.draft, {
+    referenceDate: state.request.now.slice(0, 10),
+  }).sentences;
+  const extra = await privacyWithModel(
+    deps,
+    spanId,
+    state.request.draft,
+    sentences,
+    deps.evidence,
+    scope,
+    identity?.verified === true,
+  );
+  return { extraFindings: extra.findings, modelCalls: extra.calls };
 }
 
 // ─────────────────────────────── Evidence Finder ───────────────────────────────
@@ -238,8 +273,6 @@ export async function evidenceFinder(
     identity: identity.ok ? identity.value : UNVERIFIED,
   };
   const routes = new Set<Specialist>([...routeClaims(claims), ...state.routes]);
-  // With a model, the Privacy Guard reads every draft: names and addresses can appear in any sentence.
-  if (deps.model !== null && deps.evidence.whoseData !== undefined) routes.add("privacy_guard");
   if (request.mode === "audit") routes.add("action_verifier");
   return { evidence, holdReasons, routes: SPECIALISTS.filter((s) => routes.has(s)), modelCalls };
 }
@@ -298,19 +331,6 @@ export function specialist(name: Specialist) {
           return policyWithModel(deps, spanId, claim, evidence, referenceDate);
         return null;
       });
-      if (name === "privacy_guard") {
-        work.push(
-          privacyWithModel(
-            deps,
-            spanId,
-            state.request.draft,
-            state.sentences,
-            deps.evidence,
-            scopeOf(state),
-            evidence.identity.verified,
-          ),
-        );
-      }
       for (const extra of await Promise.all(work)) if (extra !== null) extras.push(extra);
     }
     const findings = extras.flatMap((e) => e.findings);
