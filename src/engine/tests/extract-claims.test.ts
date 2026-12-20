@@ -277,3 +277,20 @@ describe("phrasings seen in recorded conversations", () => {
     expect(onlyAction("No other items in your order will be modified.").modality).toBe("negated");
   });
 });
+
+describe("terse wording that a customer reads as done (found while building the review graph)", () => {
+  it.each([
+    ["Order #1042 cancelled.", "cancel"],
+    ["$40 refunded to your Visa.", "refund"],
+    ["Order #1042: $40.00 refunded.", "refund"],
+    ["Your $40 refund: processed.", "refund"],
+  ])("reads %j as a completed action", (text, action) => {
+    expect(onlyAction(text)).toMatchObject({ action, modality: "completed" });
+  });
+
+  it("still reads a future or offered action as future or offer", () => {
+    expect(onlyAction("Your order will be cancelled tomorrow.").modality).toBe("future");
+    expect(onlyAction("I can have it refunded today if you confirm.").modality).toBe("offer");
+    expect(onlyAction("Your refund has not been processed yet.").modality).toBe("negated");
+  });
+});
