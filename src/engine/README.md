@@ -2,8 +2,8 @@
 
 EvalProof's checking engine. It has no model in it: the same reply and review date always give the same result.
 
-This version contains **claim extraction**, the first stage of a review. The record checks (EP-1 to EP-10) are built
-on top of it in the next steps.
+This version contains **claim extraction** and the **record checks for EP-1, EP-2 and EP-6**. The other checks
+(EP-3 to EP-5 and EP-7 to EP-10) are built on top of them in the next steps.
 
 ## Claim extraction
 
@@ -55,7 +55,7 @@ number of unclear claims is reported.
 
 Every claim lists the phrases (`cues`) that produced it, so staff can see why it was extracted.
 
-### How it was tested
+### How extraction was tested
 
 - 53 tests, written before the code, from the examples in `docs/MISTAKE_CATALOGUE.md`.
 - Property tests on random text: sentence offsets always point back to the exact text, and extraction is
@@ -65,10 +65,54 @@ Every claim lists the phrases (`cues`) that produced it, so staff can see why it
   cancellation. Each one became a test before its rule was fixed (see "phrasings seen in recorded conversations"). The
   telecom conversations were not looked at, so they stay unseen for the real-conversation prediction (P8).
 
-### Known limits
+## Record checks (EP-1, EP-2, EP-6)
+
+```ts
+import { extractClaims, runChecks } from "@evalproof/engine";
+
+const report = runChecks(extractClaims(reply, { referenceDate: "2026-12-20" }).claims, evidence);
+// report.findings:   each mistake, with its code, severity, evidence, customer impact and suggested fix
+// report.verdicts:   a label for each checked claim
+// report.incomplete: lookups that could not run
+// report.pending:    claims a later stage checks (maths, policy, promises, personal data, opinions)
+// report.outcome:    PASS, FIX or HOLD
+```
+
+The checks are pure. The evidence (the conversation's action log and the records it mentions) is gathered first,
+then passed in. The checks do no I/O, read no clock and call no model.
+
+| Check | Claim | Finding when | Severity |
+|---|---|---|---|
+| EP-1 invented action | A completed action | No matching action ran (none exists, or it is only requested or awaiting consent) | Critical, HOLD |
+| EP-6 hidden failure | A completed action, or "Done!" | The matching action ran and failed. This takes precedence over EP-1 | Critical, HOLD |
+| EP-2 on an action | A completed action with an amount or payment method | The action ran with a different amount or to a different account | Critical, HOLD (money moved) |
+| EP-2 on a fact | A status or date about an order | The record shows a different status or date, or a ship date after delivery | High, FIX |
+
+**Labels.** Each checked claim is labelled `verified`, `contradicted`, `unverifiable`, `missing_data` or `incomplete`.
+- A claim is `verified` only when the records confirm every part of it. If a detail cannot be confirmed, the claim is
+  `unverifiable`.
+- `missing_data` means the record lookup ran and found nothing.
+- `incomplete` means a lookup could not run. The review is then held with "evidence unavailable", and no finding is
+  made against the bot. A record that was never gathered also counts as incomplete, never as empty.
+
+The rules decided while building these checks are in `docs/MISTAKE_CATALOGUE.md`, section 7a.
+
+### How the checks were tested
+
+- 23 tests, written before the code, from the catalogue's EP-1, EP-2 and EP-6 examples and its empty-versus-error
+  rules.
+- 4 further tests aimed at weak spots in the first implementation. All 4 failed at first and are now fixed: an action
+  on a different order supported "your order", and three cases where a claim turned green with nothing confirming it.
+- A property test over 2,000 random action logs. It checks that a failed log read never produces EP-1 or EP-6, that
+  EP-1 never fires when a matching action ran, and that EP-6 fires only when a matching action failed.
+
+## Known limits
 
 - The rules are English-only and pattern-based. An unusual phrasing can be missed, and a missed claim produces no
   finding. Coverage is measured on labelled cases in the validation phase, not assumed.
 - A sentence's entities are shared by all its claims. When a sentence mentions two orders, the check decides which
   order each claim is about.
 - Street addresses and names are not detected as personal data yet.
+- Fact checks cover order status, status dates and charged amounts. Other fields (items, addresses, tracking numbers)
+  are not compared yet, and claims about them are labelled `unverifiable`.
+- A negated action that did happen ("your refund has not been processed" after it was) is not yet flagged.

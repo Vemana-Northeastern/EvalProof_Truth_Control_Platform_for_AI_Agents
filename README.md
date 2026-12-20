@@ -1,8 +1,8 @@
 # EvalProof: Truth Control Platform for AI Agents
 
 **Status: in development.** The repository was created on 2026-12-20. The foundations exist (shared schemas, the
-database schema, the ethics gate and their tests), and the first stage of the checking engine, claim extraction, is
-built and tested (`src/engine`). The record checks, the agents, the demo chatbot and the website do not exist yet, so
+database schema, the ethics gate and their tests), and the first stages of the checking engine are built and
+tested (`src/engine`): claim extraction and the record checks for EP-1, EP-2 and EP-6. The other checks, the agents, the demo chatbot and the website do not exist yet, so
 this README makes no claims about what the system does. The full README (what it is, how to run
 it, how it was validated, and why each decision was made) will replace this file once those parts exist.
 
@@ -27,7 +27,7 @@ docker compose up -d                        # local Postgres (port 5433) and Red
 |---|---|---|---|
 | `npx pnpm@9.15.9 verify` | Formatting, lint, type checks and TypeScript unit tests | No | No |
 | `npx pnpm@9.15.9 --filter @evalproof/db test:db` | Applies migrations and runs database integration tests | No | No (needs Docker) |
-| `npx pnpm@9.15.9 --filter @evalproof/engine test` | Claim extraction tests, including property tests | No | No |
+| `npx pnpm@9.15.9 --filter @evalproof/engine test` | Claim extraction and record check tests, including property tests | No | No |
 | `uv run pytest` | Python tests (statistics, run log, number check, ethics gate) | No | No |
 | `uv run python -m scripts.gates.ethics_gate` | Privacy and honesty gate; appends to `RUN_LOG.md` | No | No |
 | `uv run python -m scripts.plan_sample_size` | Checks that each planned case count can test its prediction; writes `reports/sanity/sample_size.json` | No | No |

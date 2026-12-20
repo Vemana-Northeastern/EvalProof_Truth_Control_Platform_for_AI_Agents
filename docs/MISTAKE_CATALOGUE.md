@@ -2,9 +2,10 @@
 
 | | |
 |---|---|
-| **Version** | 0.1 |
+| **Version** | 0.2 |
 | **Date** | 2026-12-20 |
-| **Status** | Specification. The engine does not exist yet; its tests will be written from this document. |
+| **Status** | Specification. The EP-1, EP-2 and EP-6 checks are built and tested against it; the other codes are not built yet. |
+| **Changes in version 0.2** | Section 7a added: four rules decided while building the first checks |
 
 This catalogue defines every mistake type EvalProof reports: what it means, what evidence proves it, what does not count,
 how severe it is, and how to tell it apart from its neighbours. When this document and the engine disagree, the engine is
@@ -338,6 +339,21 @@ transparency and never marked verified.
 | Consent comparison (which detail differs) | EP-5 only |
 | Suggested fix (correction note for the bot) | For FIX and HOLD |
 | Customer impact (one sentence) | Yes |
+
+## 7a. Rules decided while building the checks
+
+Building the EP-1, EP-2 and EP-6 checks raised four questions this catalogue did not answer. The answers below are
+part of the specification, and each one has a test.
+
+1. **An empty action log is evidence.** The action log lists every action in the conversation, so when it is empty, a
+   completed-action claim is EP-1. This differs from a record lookup, where `empty` means missing data.
+2. **Verified means every stated part is confirmed.** If a claim states a detail the records do not hold (a ship date
+   the order record lacks, a refund amount the action log did not store), the claim is labelled can't verify, not
+   verified. Nothing turns green on the absence of contradiction.
+3. **A bare success word needs something to refer to.** "Done!" refers to the most recent action that ran. If no action
+   ran in the conversation, it is labelled can't verify, not EP-1, because it may not be about an action at all.
+4. **"Your order" means the conversation's order.** A claim that names no record is checked against the record the
+   conversation is about. An action on a different order does not support it.
 
 ## 8. Known limits of this catalogue
 
