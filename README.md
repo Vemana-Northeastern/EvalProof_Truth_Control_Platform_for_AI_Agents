@@ -1,7 +1,32 @@
 # EvalProof: Truth Control Platform for AI Agents
 
-**Status: in development.** The repository was created on 2026-12-20. Nothing is implemented yet, so this README makes no
-claims about what the system does. The full README (what it is, how to run it, how it was validated, and why each
-decision was made) will replace this file once those parts exist.
+**Status: in development.** The repository was created on 2026-12-20. The foundations exist (shared schemas, the
+database schema, the ethics gate and their tests). The checking engine, the agents, the demo chatbot and the website
+do not exist yet, so this README makes no claims about what the system does. The full README (what it is, how to run
+it, how it was validated, and why each decision was made) will replace this file once those parts exist.
 
-The working log is in [FRICTIONAL.md](FRICTIONAL.md).
+Working log: [FRICTIONAL.md](FRICTIONAL.md) · Predictions made before building: [PREDICTIONS.md](PREDICTIONS.md) ·
+Run log: [RUN_LOG.md](RUN_LOG.md) · Design documents: [docs/](docs/)
+
+## Install
+
+Requirements: Node 24 (see `.nvmrc`), pnpm 9 (run through `npx`, no global install needed), Python 3.12 with
+[uv](https://docs.astral.sh/uv/), Docker, and gitleaks (for the ethics gate).
+
+```bash
+git clone <this repository> && cd EvalProof_Truth_Control_Platform_for_AI_Agents
+npx pnpm@9.15.9 install --frozen-lockfile   # TypeScript dependencies, exactly as locked
+uv sync --locked                            # Python dependencies into .venv, exactly as locked
+docker compose up -d                        # local Postgres (port 5433) and Redis; no passwords
+```
+
+## Usage (what can be run today)
+
+| Command | What it does | Needs a model? | Needs internet? |
+|---|---|---|---|
+| `npx pnpm@9.15.9 verify` | Formatting, lint, type checks and TypeScript unit tests | No | No |
+| `npx pnpm@9.15.9 --filter @evalproof/db test:db` | Applies migrations and runs database integration tests | No | No (needs Docker) |
+| `uv run pytest` | Python tests (statistics, run log, number check, ethics gate) | No | No |
+| `uv run python -m scripts.gates.ethics_gate` | Privacy and honesty gate; appends to `RUN_LOG.md` | No | No |
+
+No step needs an API key. None is used anywhere in this project.
