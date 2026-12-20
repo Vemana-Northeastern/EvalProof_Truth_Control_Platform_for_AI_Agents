@@ -8,3 +8,6 @@ export * from "./checks/types.js";
 export * from "./checks/maths.js";
 export * from "./checks/policy.js";
 export * from "./checks/promises.js";
+export * from "./checks/privacy.js";
+export * from "./consent/canonical.js";
+export * from "./consent/gateway.js";

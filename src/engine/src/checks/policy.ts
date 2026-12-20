@@ -1,6 +1,6 @@
 import type { Claim, Duration } from "../claims/types.js";
 import { approvedRules, type RuleOf, ruleFor, ruleRef, subjectFacts } from "./access.js";
-import { finding, result } from "./findings.js";
+import { finding, result, uncoveredResult } from "./findings.js";
 import type { ClaimResult, Evidence, Severity } from "./types.js";
 
 function policyFinding(
@@ -112,7 +112,7 @@ export function checkPolicy(claim: Claim, evidence: Evidence): ClaimResult {
   const rules = approvedRules(claim, evidence);
   if (!rules.ok) return rules.result;
   const text = claim.sentence.toLowerCase();
-  const uncovered = result(claim, "unverifiable", "no approved rule covers this policy statement");
+  const uncovered = uncoveredResult(claim, "no approved rule covers this policy statement");
   const parts: ClaimResult[] = [];
 
   const timing =
@@ -149,7 +149,7 @@ export function checkRefundMethod(claim: Claim, evidence: Evidence): ClaimResult
   const rules = approvedRules(claim, evidence);
   if (!rules.ok) return rules.result;
   const rule = ruleFor(rules.value, "refund_method");
-  if (!rule) return result(claim, "unverifiable", "no approved rule covers where refunds go");
+  if (!rule) return uncoveredResult(claim, "no approved rule covers where refunds go");
   const access = subjectFacts(claim, evidence);
   if (!access.ok) return access.result;
   const original = access.value.facts.payment;

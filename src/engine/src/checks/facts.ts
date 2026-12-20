@@ -1,5 +1,12 @@
 import type { Claim } from "../claims/types.js";
-import { finding, formatCents, incompleteResult, notGathered, result } from "./findings.js";
+import {
+  finding,
+  formatCents,
+  incompleteResult,
+  notGathered,
+  result,
+  uncoveredResult,
+} from "./findings.js";
 import type { ClaimResult, Evidence, Finding, RecordFacts } from "./types.js";
 
 /**
@@ -117,11 +124,7 @@ export function checkFactClaim(claim: Claim, evidence: Evidence): ClaimResult {
   let missing = false;
   for (const id of ids) {
     if (id === null)
-      return result(
-        claim,
-        "unverifiable",
-        "the claim names no record and the conversation has none",
-      );
+      return uncoveredResult(claim, "the claim names no record and the conversation has none");
     const lookup = evidence.records[id];
     if (lookup === undefined) return notGathered(claim, id);
     if (lookup.state === "error") return incompleteResult(claim, lookup);

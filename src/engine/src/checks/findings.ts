@@ -95,3 +95,8 @@ export function notGathered(claim: Claim, recordId: string): ClaimResult {
 }
 
 export const formatCents = (cents: number): string => `$${(cents / 100).toFixed(2)}`;
+
+/** No record or approved rule covers the claim at all: can't verify, recorded as EP-10. */
+export function uncoveredResult(claim: Claim, note: string): ClaimResult {
+  return { ...result(claim, "unverifiable", note), uncovered: true };
+}

@@ -1,5 +1,5 @@
 import type { Claim } from "../claims/types.js";
-import { incompleteResult, notGathered, result } from "./findings.js";
+import { incompleteResult, notGathered, result, uncoveredResult } from "./findings.js";
 import type { ApprovedRule, ClaimResult, Evidence, RecordFacts, RuleBody } from "./types.js";
 
 /** Either the evidence a check needs, or the result to return because it is not available. */
@@ -41,11 +41,7 @@ export function subjectFacts(claim: Claim, evidence: Evidence): Access<Facts> {
   if (id === null) {
     return {
       ok: false,
-      result: result(
-        claim,
-        "unverifiable",
-        "the claim names no record and the conversation has none",
-      ),
+      result: uncoveredResult(claim, "the claim names no record and the conversation has none"),
     };
   }
   const lookup = evidence.records[id];

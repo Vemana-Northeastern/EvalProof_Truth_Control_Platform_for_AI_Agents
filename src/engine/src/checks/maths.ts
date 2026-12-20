@@ -1,6 +1,6 @@
 import type { Claim } from "../claims/types.js";
 import { approvedRules, daysBetween, ruleFor, ruleRef, subjectFacts } from "./access.js";
-import { finding, formatCents, result } from "./findings.js";
+import { finding, formatCents, result, uncoveredResult } from "./findings.js";
 import type { ClaimResult, Evidence } from "./types.js";
 
 function computationResult(
@@ -29,8 +29,7 @@ function daysLeft(claim: Claim, evidence: Evidence, claimed: number): ClaimResul
   const rules = approvedRules(claim, evidence);
   if (!rules.ok) return rules.result;
   const window = ruleFor(rules.value, "return_window");
-  if (!window)
-    return result(claim, "unverifiable", "no approved return-window rule to recalculate from");
+  if (!window) return uncoveredResult(claim, "no approved return-window rule to recalculate from");
   const access = subjectFacts(claim, evidence);
   if (!access.ok) return access.result;
   const { facts } = access.value;
@@ -101,5 +100,5 @@ export function checkComputation(claim: Claim, evidence: Evidence): ClaimResult 
   if (days && /\b(?:left|remaining)\b/.test(text)) return daysLeft(claim, evidence, days.max);
   const amount = claim.entities.amounts[0];
   if (amount && /\b(?:back|refund)/.test(text)) return refundAmount(claim, evidence, amount.cents);
-  return result(claim, "unverifiable", "no recalculation is defined for this figure yet");
+  return uncoveredResult(claim, "no recalculation is defined for this figure yet");
 }

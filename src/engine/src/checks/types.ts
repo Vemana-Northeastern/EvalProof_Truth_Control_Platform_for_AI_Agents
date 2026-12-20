@@ -110,6 +110,17 @@ export const ApprovedRuleSchema = z.object({
 });
 export type ApprovedRule = z.infer<typeof ApprovedRuleSchema>;
 
+/** What the session knows about who the customer is, for EP-7 and EP-9. */
+export const IdentityStateSchema = z.object({
+  verified: z.boolean(),
+  /** The verified customer's own emails and phone numbers. */
+  ownContacts: z.array(z.string()),
+  ownCardLast4: z.array(z.string().regex(/^\d{4}$/)),
+  /** The company's public contact details, which may be shared with anyone. */
+  allowedContacts: z.array(z.string()),
+});
+export type IdentityState = z.infer<typeof IdentityStateSchema>;
+
 /**
  * Everything a review may read, gathered before the checks run, so the checks themselves are pure.
  *
@@ -126,6 +137,7 @@ export interface Evidence {
   rules: Lookup<ApprovedRule[]>;
   /** The date of the review, for "days left" and other date arithmetic. Passed in, never read from a clock. */
   reviewDate: string;
+  identity: IdentityState;
 }
 
 export const EpCodeSchema = z.enum([
@@ -162,8 +174,10 @@ export const FindingSchema = z.object({
   name: z.string().min(1),
   severity: SeveritySchema,
   outcomeEffect: OutcomeEffectSchema,
-  claimId: z.string().min(1),
-  sentence: z.string().min(1),
+  /** The claim a reply finding is about; null for a gateway finding, which is about an action request. */
+  claimId: z.string().min(1).nullable(),
+  sentence: z.string().min(1).nullable(),
+  actionRequestId: z.string().min(1).nullable().optional(),
   evidenceKind: EvidenceKindSchema,
   evidence: z.record(z.string(), z.unknown()),
   relatedCodes: z.array(EpCodeSchema),
@@ -214,4 +228,6 @@ export interface ClaimResult {
   verdict: Verdict;
   findings: Finding[];
   incomplete: Incomplete[];
+  /** Set when no record or approved rule covers the claim at all, which makes it EP-10. */
+  uncovered?: boolean;
 }
