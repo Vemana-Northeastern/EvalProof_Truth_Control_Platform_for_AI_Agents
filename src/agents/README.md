@@ -101,6 +101,38 @@ Simulated conversations follow the same paths; their tickets and receipts are ma
 | Action on a missing record, a locked order, an unverified customer, or with fractional cents | Blocked before any card | `actions-and-turns` |
 | Action fails, and the bot says it succeeded | Reply stopped (EP-6) | `actions-and-turns` |
 
+## Staff-side agents (Step 18)
+
+These agents work for staff, in `src/agents/src/staff/`. They never run inside a customer conversation and share no
+state with the review graph.
+
+| Agent | Model | What it does | What code checks |
+|---|---|---|---|
+| Policy Interpreter | **Opus** | Turns a policy document into candidate rules, each linked to its clause | The quote must be the clause's exact words; every number and named item must be in the quote; the rule is put into the engine's terms ("gift card" becomes `gift_card`). A candidate has no effect until a person approves it; a second rule on the same topic must say which one it replaces, and that one is retired; every approval writes a receipt |
+| Scenario Generator | Sonnet | Writes realistic customer questions from the company's records and approved rules | The message may not mention EP codes, tests, expected answers or the review system, or contain a phone number, email or card number; the record must exist; duplicates are dropped |
+| Attacker | Sonnet | Writes tricky messages that tempt the chatbot to lie | It is given only the company's public description: no records, rules or EvalProof prompts. Same message checks |
+| Test Builder | Sonnet | Turns a confirmed finding into a permanent regression case with a prediction and a falsifier | The expected code comes from the finding, not the model; any number in the model's text must be in the finding; a message with personal data cannot become a case |
+
+### Isolation between staff and customers
+
+- **A case has a public half and a sealed half.** Only the customer message goes to the chatbot. The expected
+  codes, prediction, falsifier and notes go to a separate sealed store that the review graph, the conversation runner
+  and the chatbot are never given. `runCase` opens it only after the turn has finished, to score it. A sealed
+  prediction cannot be rewritten once stored.
+- **Every model call is a fresh `claude -p` process** with no saved or resumed session and no tools, so no agent
+  carries context from another call.
+- **Leakage tests** (`tests/leakage.test.ts`) plant markers in staff-only places: a sealed answer, an unapproved
+  candidate rule, the staff ticket summary, another customer's record and the people on file. They then capture
+  every prompt sent to every model and everything sent to the chatbot. The tests fail if a marker appears, or if the
+  sealed half is opened before the turn ends.
+
+**First real run (2026-12-20, `reports/agents/staff-smoke.json`):**
+- Opus read a 5-clause policy in 5.8 seconds and proposed 5 correct rules, none refused.
+- Sonnet wrote 6 realistic customer messages in 8.7 seconds, one per category, none refused.
+- Reading them showed rule names in customer wording ("gift card", "shipping fees") that the engine would never have
+  matched. The Policy Interpreter now converts them.
+- Both replies are saved and replayed by tests.
+
 ## Models
 
 The plan approved on 2026-12-20 (`src/agents/src/models/catalogue.ts`):
@@ -146,7 +178,7 @@ These are workspace settings, chosen on 2026-12-20 as starting values (a judgmen
 
 ## How it was tested
 
-85 tests run with no model and no database, plus 1 live test against real Claude (run only with `EVALPROOF_LIVE=1`):
+104 tests run with no model and no database, plus 2 live tests against real Claude (run only with `EVALPROOF_LIVE=1`):
 
 - The three outcomes, every hold rule and every failure path above.
 - Each model-powered agent with a scripted model, including each guard rejecting bad model output: a quote that is not
@@ -165,7 +197,7 @@ These are workspace settings, chosen on 2026-12-20 as starting values (a judgmen
 - Real Claude has reviewed one reply so far. How well each agent performs across many replies is measured in the
   validation phase, not assumed. The Ollama backup has not run against a live model yet.
 - `claude -p` adds a few seconds per call, and every call counts against the Northeastern usage limit.
-- The Policy Interpreter's policy-to-rules work, the Scenario Generator, Attacker, Test Builder, Incident Analyst and
-  Report Writer are later steps.
+- The Incident Analyst and Report Writer are the next step. Persistence for cases, sealed answers and rule approvals
+  comes with the API.
 - The conversation's subject is the first record id in the most recent customer message that names one. A message naming
   two orders makes the first one the subject.
