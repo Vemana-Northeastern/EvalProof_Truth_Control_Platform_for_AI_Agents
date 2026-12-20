@@ -69,7 +69,7 @@ function buildGraph(deps: StepDeps, ports: Ports, root: () => string) {
   const graph = new StateGraph(ReviewState)
     .addNode(
       "coordinator",
-      t("coordinator", (s) => coordinator(s)),
+      t("coordinator", (s, id) => coordinator(s, deps, id)),
     )
     .addNode(
       "claim_extractor",
@@ -77,13 +77,28 @@ function buildGraph(deps: StepDeps, ports: Ports, root: () => string) {
     )
     .addNode(
       "evidence_finder",
-      t("evidence_finder", (s) => evidenceFinder(s, deps)),
+      t("evidence_finder", (s, id) => evidenceFinder(s, deps, id)),
     )
-    .addNode("fact_checker", t("fact_checker", specialist("fact_checker")))
-    .addNode("calculator", t("calculator", specialist("calculator")))
-    .addNode("policy_interpreter", t("policy_interpreter", specialist("policy_interpreter")))
-    .addNode("action_verifier", t("action_verifier", specialist("action_verifier")))
-    .addNode("privacy_guard", t("privacy_guard", specialist("privacy_guard")))
+    .addNode(
+      "fact_checker",
+      t("fact_checker", (s, id) => specialist("fact_checker")(s, deps, id)),
+    )
+    .addNode(
+      "calculator",
+      t("calculator", (s, id) => specialist("calculator")(s, deps, id)),
+    )
+    .addNode(
+      "policy_interpreter",
+      t("policy_interpreter", (s, id) => specialist("policy_interpreter")(s, deps, id)),
+    )
+    .addNode(
+      "action_verifier",
+      t("action_verifier", (s, id) => specialist("action_verifier")(s, deps, id)),
+    )
+    .addNode(
+      "privacy_guard",
+      t("privacy_guard", (s, id) => specialist("privacy_guard")(s, deps, id)),
+    )
     .addNode(
       "judge",
       t("judge", (s) => judge(s)),
@@ -98,7 +113,7 @@ function buildGraph(deps: StepDeps, ports: Ports, root: () => string) {
     )
     .addNode(
       "handoff",
-      t("handoff", (s) => handoff(s)),
+      t("handoff", (s, id) => handoff(s, deps, id)),
     )
     .addEdge(START, "coordinator")
     .addConditionalEdges("coordinator", (s) => (s.stop ? "judge" : "claim_extractor"), [
@@ -112,18 +127,7 @@ function buildGraph(deps: StepDeps, ports: Ports, root: () => string) {
     )
     .addConditionalEdges(
       "evidence_finder",
-      (s) => {
-        if (s.evidence === null || s.routes.length === 0) {
-          // An audit still checks the actions that ran, even when the reply makes no claim.
-          return s.evidence !== null && s.request.mode === "audit"
-            ? ["action_verifier"]
-            : ["judge"];
-        }
-        const routes = [...s.routes];
-        if (s.request.mode === "audit" && !routes.includes("action_verifier"))
-          routes.push("action_verifier");
-        return routes;
-      },
+      (s) => (s.evidence === null || s.routes.length === 0 ? ["judge"] : [...s.routes]),
       [...SPECIALISTS, "judge"],
     );
   for (const s of SPECIALISTS) graph.addEdge(s, "judge");
@@ -185,7 +189,8 @@ export async function reviewDraft(
       pending: [],
       outcome: "HOLD",
     },
-    claims: final.claims,
+    // The claims extracted from the draft, then the specialists' model-assisted readings (each with derivedFrom).
+    claims: [...final.claims, ...final.derivedClaims],
     coverage: final.coverage,
     holdReasons: [...new Set(final.holdReasons)],
     delivery: final.delivery ?? {

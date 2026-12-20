@@ -28,6 +28,14 @@ export interface EvidencePort {
   /** What the session knows about who the customer is. */
   identity(scope: EvidenceScope): Promise<IdentityState>;
   consent(scope: EvidenceScope, actionRequestId: string): Promise<ConsentRecord | null>;
+  /** The verified customer's own records, for matching "my last order". Optional: without it, only named ids are read. */
+  customerRecords?(scope: EvidenceScope): Promise<RecordFacts[]>;
+  /** Whose personal data a value is, by the records: the customer's own, someone else's, or unknown. Optional. */
+  whoseData?(
+    scope: EvidenceScope,
+    value: string,
+    type: "name" | "address" | "account_number",
+  ): Promise<"own" | "other" | "unknown">;
 }
 
 export interface LedgerPort {

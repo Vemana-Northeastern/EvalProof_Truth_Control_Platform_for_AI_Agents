@@ -16,7 +16,7 @@ import type {
   Delivery,
   Outcome,
   ReviewedClaim,
-  ReviewRequest,
+  ParsedReviewRequest,
   ReviewSettings,
 } from "./types.js";
 
@@ -43,7 +43,7 @@ export type Specialist = (typeof SPECIALISTS)[number];
  * same time (`checks`) and values any step may add to (`holdReasons`, `modelCalls`, `errors`) are concatenated.
  */
 export const ReviewState = Annotation.Root({
-  request: Annotation<ReviewRequest>(),
+  request: Annotation<ParsedReviewRequest>(),
   settings: Annotation<ReviewSettings>(),
   /** Set by the coordinator when the draft cannot be reviewed at all (empty, too long): skip to the judge. */
   stop: Annotation<boolean>({ reducer: (_a, b) => b, default: () => false }),
@@ -56,6 +56,11 @@ export const ReviewState = Annotation.Root({
   evidence: Annotation<Evidence | null>({ reducer: (_a, b) => b, default: () => null }),
   routes: Annotation<Specialist[]>({ reducer: (_a, b) => b, default: () => [] }),
   checks: concat<ClaimCheck>(),
+  /** Claims a specialist derived with a model (a restatement checked by the engine in its own right). */
+  derivedClaims: concat<ReviewedClaim>(),
+  /** The Coordinator's reading of what the customer wants, for traces and the extractor. */
+  intent: Annotation<string | null>({ reducer: (_a, b) => b, default: () => null }),
+  extractionDisagreements: Annotation<number>({ reducer: (_a, b) => b, default: () => 0 }),
   extraFindings: concat<Finding>(),
   extraIncomplete: concat<Incomplete>(),
   holdReasons: concat<string>(),

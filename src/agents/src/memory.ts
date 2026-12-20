@@ -35,6 +35,10 @@ export class MemoryEvidence implements EvidencePort, ActionStorePort {
     allowedContacts: [],
   };
   consents = new Map<string, ConsentRecord>();
+  /** The verified customer's own record ids, for "my last order". */
+  ownRecordIds: string[] = [];
+  /** Personal data on file and whose it is, for the Privacy Guard. */
+  people: { value: string; owner: "own" | "other" }[] = [];
   faults: Partial<Record<"record" | "actionLog" | "rules" | "identity", Fault>> = {};
   readonly reads: string[] = [];
 
@@ -102,6 +106,17 @@ export class MemoryEvidence implements EvidencePort, ActionStorePort {
 
   consent(_scope: EvidenceScope, actionRequestId: string): Promise<ConsentRecord | null> {
     return Promise.resolve(this.consents.get(actionRequestId) ?? null);
+  }
+
+  customerRecords(_scope: EvidenceScope): Promise<RecordFacts[]> {
+    return Promise.resolve(this.ownRecordIds.flatMap((id) => this.records.get(id) ?? []));
+  }
+
+  whoseData(_scope: EvidenceScope, value: string): Promise<"own" | "other" | "unknown"> {
+    const norm = (v: string) => v.toLowerCase().replace(/\s+/g, " ").trim();
+    return Promise.resolve(
+      this.people.find((p) => norm(p.value) === norm(value))?.owner ?? "unknown",
+    );
   }
 
   putAction(entry: ActionEntry): Promise<void> {

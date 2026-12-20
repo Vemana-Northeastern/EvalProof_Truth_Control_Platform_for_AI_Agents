@@ -246,6 +246,7 @@ export class ConversationRunner {
     result.status = "held";
     result.ticket = {
       priority: "NORMAL",
+      summary: `The chatbot did not answer: ${why}`,
       dueAt: new Date(
         Date.parse(this.o.now()) + this.settings.ticketDueMinutes.NORMAL * 60_000,
       ).toISOString(),
@@ -318,6 +319,8 @@ export class ConversationRunner {
           reviewId,
           attempt,
           draft: draft.text,
+          customerMessage:
+            [...this.history].reverse().find((m) => m.author === "CUSTOMER")?.text ?? null,
           subjectRecordId: this.subjectRecordId,
           simulated: this.o.simulated,
           now: this.o.now(),

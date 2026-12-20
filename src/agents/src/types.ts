@@ -31,6 +31,8 @@ export const ReviewRequestSchema = z.object({
   /** 1 for the first draft; each FIX retry is the next attempt. */
   attempt: z.number().int().positive(),
   draft: z.string(),
+  /** The customer's latest message, which the Coordinator and Evidence Finder read. Null when there is none. */
+  customerMessage: z.string().nullable().default(null),
   /** The order or reservation the conversation is about, when known ("your order"). */
   subjectRecordId: z.string().min(1).nullable(),
   simulated: z.boolean(),
@@ -38,7 +40,8 @@ export const ReviewRequestSchema = z.object({
   now: z.iso.datetime(),
   staffOverride: StaffOverrideSchema.optional(),
 });
-export type ReviewRequest = z.infer<typeof ReviewRequestSchema>;
+export type ReviewRequest = z.input<typeof ReviewRequestSchema>;
+export type ParsedReviewRequest = z.output<typeof ReviewRequestSchema>;
 
 export const ActionReviewRequestSchema = z.object({
   workspaceId: z.string().min(1),
@@ -102,7 +105,8 @@ export type ReviewSettings = z.infer<typeof ReviewSettingsSchema>;
 export const DEFAULT_SETTINGS: ReviewSettings = ReviewSettingsSchema.parse({});
 
 export type ExtractedBy = "ENGINE" | "MODEL";
-export type ReviewedClaim = Claim & { extractedBy: ExtractedBy };
+/** `derivedFrom`: a specialist's model-assisted restatement of another claim, checked by the engine in its own right. */
+export type ReviewedClaim = Claim & { extractedBy: ExtractedBy; derivedFrom?: string };
 
 export interface UncheckedSentence {
   index: number;
@@ -136,6 +140,8 @@ export type Priority = "URGENT" | "HIGH" | "NORMAL" | "LOW";
 
 export interface TicketProposal {
   priority: Priority;
+  /** A short summary for staff, from the reasons only. */
+  summary: string;
   dueAt: string;
   reasons: string[];
   simulated: boolean;
