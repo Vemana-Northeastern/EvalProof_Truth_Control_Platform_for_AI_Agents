@@ -38,7 +38,7 @@ Decided with the user while building the review graph (Step 17b):
   hardest (policy documents to rules). No key is read: the child process never receives a variable ending in
   `API_KEY`. If Claude is not signed in, Ollama is the backup, then each agent's deterministic path. The Judge's
   verdict never comes from a model.
-- **Chatbot:** a small open model through Ollama, on the laptop for the graded run. For the public demo, the same
+- **Chatbot:** a small open model through Ollama, on the laptop for the instructor's run. For the public demo, the same
   Ollama runs on a small self-hosted server for about 10 days. Its endpoint has no token: a proxy allows only the chat
   call for one model, with size and rate limits. WebLLM and recorded chats are the fallbacks.
 - **Live site:** Vercel cannot run `claude -p`, so the agents' model work on the live site replays recorded real runs.
