@@ -875,3 +875,53 @@ rules, ran the probe on real replies, and kept the telecom conversations unseen 
 
 **Evidence, commit, and next step:** `src/engine/`, `LICENSE`, `docs/DATA_PLAN.md`, `README.md`, and this entry.
 Next: Phase C, Step 12, the EP-1, EP-2 and EP-6 checks against records, with empty and error lookups kept separate.
+
+## 2026-12-20: Record checks for EP-1, EP-2 and EP-6 (Phase C, Step 12)
+
+**Date:** 2026-12-20
+
+**What I tried and expected:** The checks take the claims from Step 11 and the evidence gathered for a review (the
+conversation's action log and the records it mentions), and decide whether each claim is true. EP-1 is an invented
+action, EP-6 a failed action reported as done, and EP-2 a wrong fact. A lookup that found nothing and a lookup that
+could not run must never be confused. I wrote 23 tests first, from the mistake catalogue, and expected the empty and
+error cases to be the hardest.
+
+**What happened / what I found difficult or checked:**
+- The first implementation passed all 23 tests on its first run. I did not trust that, so I wrote four more tests aimed
+  at the weak spots I could see in my own logic. All four failed, and each was a real bug:
+  - "Your order has been cancelled" was verified by a cancellation on a different order.
+  - A record with no status field let "delivered" pass, because nothing contradicted it.
+  - "Shipped on 8 Dec" passed, although the record has no ship date to confirm it.
+  - A refund amount the action log never stored passed as verified.
+- Three of the four were the same mistake: treating "nothing contradicts it" as "the records support it". The
+  catalogue says a claim is never shown green unless the records support it. The fix is a stricter rule: a claim is
+  verified only when every part it states is confirmed. Otherwise it is "can't verify".
+- The catalogue did not say whether an empty action log is evidence. It is: the log lists every action, so an empty log
+  proves nothing was done. A record lookup is different, because empty there means missing data. I wrote this and three
+  other rules into the catalogue (version 0.2, section 7a) instead of leaving them only in code.
+- Because these checks decide whether a reply is held, I added a property test over 2,000 random action logs. Whatever
+  the log contains, a failed log read never blames the bot, EP-1 never fires when a matching action ran, and EP-6 fires
+  only when a matching action failed. It passed.
+
+**What I did next:**
+- `src/engine/src/checks/`: evidence and finding schemas, the action checks (EP-1, EP-6, and EP-2 for the amount and
+  payment method of an action that ran), the fact checks (EP-2 for status, dates and charged amounts), and the runner,
+  which decides PASS, FIX or HOLD.
+- The checks are pure. Evidence is gathered first, and the checks do no I/O, read no clock and call no model. That keeps
+  them deterministic (P11) and free of model calls (P12).
+- 28 new tests: 27 example tests and 1 property test. The engine now has 81 tests.
+- `docs/MISTAKE_CATALOGUE.md` version 0.2, `src/engine/README.md` and `README.md` updated.
+
+**What Claude or another person contributed:** I approved this step before it started. Claude wrote the tests and the
+checks, wrote the four weak-spot tests after the first version passed, and drafted the catalogue rules for my review.
+
+**What I understand now / still do not understand:**
+- A test suite that passes on its first run tells me only that the code matches what I already imagined. Aiming tests
+  at my own assumptions found more bugs than the specification examples did.
+- The strict rule makes EvalProof say "can't verify" more often. That is safer for false alarms (P3), but it may lower
+  how many mistakes are caught (P10) when records are thin. The validation runs will show the size of that trade-off.
+- Negated actions that did happen, and facts about items or addresses, are not checked yet.
+
+**Evidence, commit, and next step:** `src/engine/src/checks/`, the three engine test files,
+`docs/MISTAKE_CATALOGUE.md`, `src/engine/README.md`, `README.md`, and this entry. Next: Phase C, Step 13, the EP-3
+maths, EP-4 policy and EP-8 promise checks.
