@@ -114,3 +114,11 @@ stored.
 - **Started / finished (UTC):** 2026-12-20T22:20:24Z / 2026-12-20T22:20:25Z
 - **Summary:** 9 passed, 0 failed, 1 not run
 
+## 2026-12-20 22:32:33 UTC: Incident Analyst and Report Writer smoke test with real Claude via claude -p (Sonnet)
+
+- **Status:** PASS
+- **Commit:** 450b97a+dirty
+- **Started / finished (UTC):** 2026-12-20T22:32:33Z / 2026-12-20T22:32:33Z
+- **Summary:** 1 incident (EP-2, 3 times) with a model-written likely cause; report narrative by the model, every number matching a computed figure (checked by hand); report write 4251 ms
+- **Full output:** `reports/agents/insights-smoke.json`
+
