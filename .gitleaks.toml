@@ -1,0 +1,9 @@
+# Secret-scan settings: gitleaks' default rules, plus one skipped path.
+# src/web/.next/ is Next.js build output: git-ignored, never committed, and it holds random preview-mode keys that
+# Next creates on every build. Source files and the git history are still scanned in full.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Next.js build output (git-ignored)"
+paths = ['''(^|/)\.next/''']
