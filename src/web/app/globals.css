@@ -411,7 +411,8 @@ body {
 .pip-chasing * {
   pointer-events: none !important;
 }
-.pip-chasing > div:first-child {
+.pip-chasing > div:first-child,
+.pip-flying > div:first-child {
   display: none;
 }
 .arch-flow {

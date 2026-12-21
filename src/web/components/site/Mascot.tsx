@@ -53,6 +53,7 @@ export function Mascot() {
   const [asleep, setAsleep] = useState(false);
   const timer = useRef<number | undefined>(undefined);
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const tipOpen = useRef(false);
   const [onLeft, setOnLeft] = useState(false);
 
   useEffect(() => {
@@ -139,6 +140,11 @@ export function Mascot() {
         leftSide = nowLeft;
         setOnLeft(nowLeft);
       }
+      // Only the owl travels: an open tip card closes as soon as Pip starts to fly.
+      if (Math.abs(vx) > 0.6 && tipOpen.current) {
+        tipOpen.current = false;
+        setTip(null);
+      }
       const tilt = Math.max(-16, Math.min(16, vx * 0.9));
       el.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0) rotate(${tilt}deg)`;
       el.style.setProperty("--pip-face", facingLeft ? "-1" : "1");
@@ -155,6 +161,7 @@ export function Mascot() {
   }, [hidden]);
 
   // The working app (chat and staff console) is full of content; Pip stays on the public pages.
+  tipOpen.current = tip !== null;
   if (hidden || pathname.startsWith("/workspace")) return null;
   const dismiss = () => {
     setPip(false);
