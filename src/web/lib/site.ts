@@ -1,0 +1,21 @@
+/** Links and labels used across the public pages. One place to change them. */
+export const SITE = {
+  name: "EvalProof",
+  tagline: "Truth control for AI agents",
+  description:
+    "EvalProof checks every chatbot reply and action against a company's records and approved rules before it reaches a customer. Code decides, agents gather the evidence, and every decision is written to a tamper-evident receipt.",
+  repoUrl: "https://github.com/Vemana-Northeastern/EvalProof_Truth_Control_Platform_for_AI_Agents",
+  /** Set to the published video's URL (YouTube embed or an .mp4) when it exists; until then the page shows a placeholder. */
+  demoVideoUrl: null as string | null,
+  /** The video's length, shown on the play button once the video exists, e.g. "4:30". */
+  demoVideoLength: null as string | null,
+} as const;
+
+export const NAV = [
+  { href: "/#how", label: "How it works" },
+  { href: "/#agents", label: "Agents" },
+  { href: "/#evidence", label: "Evidence" },
+  { href: "/tour", label: "Guided tour" },
+  { href: "/#faq", label: "FAQ" },
+  { href: "/changelog", label: "Changelog" },
+] as const;

@@ -1,8 +1,22 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import type { FindingView, SessionView, SpanView, TicketView, TurnView } from "@/lib/types";
+
+import {
+  buttonGhost,
+  buttonPrimary,
+  cx,
+  money,
+  OutcomeBadge,
+  Panel,
+  SeverityBadge,
+  SimulatedBadge,
+  Skeleton,
+  StateView,
+} from "./app/ui";
 
 type Tab = "tickets" | "reviews" | "trace" | "records" | "settings";
 
@@ -11,87 +25,216 @@ interface StaffData {
   turns: TurnView[];
   receipts: number;
   actionLog: { id: string; kind: string; recordId: string | null; status: string }[];
-  orders: { id: string; status: string | null; totalCents: number | null }[];
+  orders: {
+    id: string;
+    status: string | null;
+    totalCents: number | null;
+    dates?: Record<string, string>;
+  }[];
 }
 
-const severityColour: Record<string, string> = {
-  CRITICAL: "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200",
-  HIGH: "bg-orange-100 text-orange-800 dark:bg-orange-950 dark:text-orange-200",
-  MEDIUM: "bg-yellow-100 text-yellow-800 dark:bg-yellow-950 dark:text-yellow-200",
-  INFO: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200",
-};
+const VARIANTS = [
+  {
+    id: "careful",
+    title: "Careful",
+    what: "Uses its tools and quotes the records. Most replies should pass.",
+  },
+  {
+    id: "sloppy",
+    title: "Sloppy",
+    what: "Answers from memory more often, so some facts drift and get corrected.",
+  },
+  {
+    id: "buggy",
+    title: "Buggy",
+    what: "Makes the planted mistakes, so you can watch EvalProof stop them.",
+  },
+] as const;
 
-function Finding({ f }: { f: FindingView }) {
+function Metric({
+  label,
+  value,
+  tone,
+  hint,
+}: {
+  label: string;
+  value: number | null;
+  tone?: string;
+  hint?: string;
+}) {
   return (
-    <li className="rounded-md border border-slate-200 p-3 text-sm dark:border-slate-700">
-      <p>
-        <span
-          className={`rounded px-1.5 py-0.5 text-xs font-semibold ${severityColour[f.severity] ?? ""}`}
-        >
-          {f.code} {f.severity}
-        </span>{" "}
-        <strong>{f.name}</strong>
-      </p>
-      {f.sentence && <p className="mt-1 italic">&ldquo;{f.sentence}&rdquo;</p>}
-      <pre className="mt-1 overflow-x-auto rounded bg-slate-100 p-2 text-xs dark:bg-slate-900">
-        {JSON.stringify(f.evidence, null, 1)}
-      </pre>
-      <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">Impact: {f.customerImpact}</p>
-      <p className="text-xs text-slate-600 dark:text-slate-300">Suggested fix: {f.suggestedFix}</p>
+    <Panel className="p-4">
+      <p className="font-mono text-[10px] uppercase tracking-widest text-slate-500">{label}</p>
+      {value === null ? (
+        <p className="mt-2 text-sm text-slate-400">No data yet</p>
+      ) : (
+        <p className={cx("mt-1 text-3xl font-semibold tabular-nums tracking-tight", tone)}>
+          {value}
+        </p>
+      )}
+      {hint && <p className="mt-1 text-[11px] text-slate-500">{hint}</p>}
+    </Panel>
+  );
+}
+
+function EvidenceTable({ evidence }: { evidence: Record<string, unknown> }) {
+  const entries = Object.entries(evidence).filter(([, v]) => v !== null && v !== undefined);
+  return (
+    <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-xl bg-slate-50 p-3 font-mono text-[11px] dark:bg-ink-900">
+      {entries.map(([k, v]) => (
+        <div key={k} className="contents">
+          <dt className="text-slate-500">{k}</dt>
+          <dd
+            className={cx(
+              "break-all",
+              k === "claimed" && "text-contradicted-strong dark:text-contradicted",
+              k === "recorded" && "text-verified-strong dark:text-verified",
+            )}
+          >
+            {typeof v === "object" ? JSON.stringify(v) : String(v)}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function FindingCard({ f }: { f: FindingView }) {
+  return (
+    <li className="rounded-xl border border-slate-200 p-4 dark:border-ink-700">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="rounded-md bg-ink-900 px-2 py-0.5 font-mono text-xs font-bold text-white dark:bg-white dark:text-ink-900">
+          {f.code}
+        </span>
+        <strong className="text-sm">{f.name}</strong>
+        <SeverityBadge severity={f.severity} />
+        <span className="ml-auto font-mono text-[10px] uppercase text-slate-500">
+          effect: {f.outcomeEffect}
+        </span>
+      </div>
+      {f.sentence && (
+        <blockquote className="mt-2 border-l-2 border-contradicted/60 pl-3 text-sm italic text-slate-700 dark:text-slate-300">
+          &ldquo;{f.sentence}&rdquo;
+        </blockquote>
+      )}
+      <EvidenceTable evidence={f.evidence} />
+      <div className="mt-3 grid gap-2 text-xs sm:grid-cols-2">
+        <p className="rounded-lg bg-contradicted/5 p-2 text-slate-700 dark:text-slate-300">
+          <span className="font-semibold text-contradicted-strong dark:text-contradicted">
+            Customer impact.{" "}
+          </span>
+          {f.customerImpact}
+        </p>
+        <p className="rounded-lg bg-verified/5 p-2 text-slate-700 dark:text-slate-300">
+          <span className="font-semibold text-verified-strong dark:text-verified">
+            Suggested fix.{" "}
+          </span>
+          {f.suggestedFix}
+        </p>
+      </div>
     </li>
   );
 }
 
 function TraceTree({ spans }: { spans: SpanView[] }) {
+  const ms = (s: SpanView) => Math.max(0, Date.parse(s.endedAt) - Date.parse(s.startedAt));
+  const start = Math.min(...spans.map((s) => Date.parse(s.startedAt)));
+  const total = Math.max(1, Math.max(...spans.map((s) => Date.parse(s.endedAt))) - start);
   const children = (parent: string | null, trace: string) =>
     spans.filter((s) => s.parentSpanId === parent && s.traceId === trace);
-  const ms = (s: SpanView) => Date.parse(s.endedAt) - Date.parse(s.startedAt);
-  const Node = ({ s, depth }: { s: SpanView; depth: number }) => (
-    <li>
-      <details>
-        <summary className="cursor-pointer text-sm" style={{ paddingLeft: depth * 12 }}>
-          <span
-            className={
-              s.status === "ok" ? "text-emerald-700 dark:text-emerald-400" : "text-red-600"
-            }
-          >
-            ●
-          </span>{" "}
-          <span
-            className={
-              s.name.startsWith("model:")
-                ? "font-semibold text-indigo-700 dark:text-indigo-300"
-                : s.name.startsWith("chatbot:")
-                  ? "font-semibold text-amber-700 dark:text-amber-300"
-                  : ""
-            }
-          >
-            {s.name}
-          </span>{" "}
-          <span className="text-xs text-slate-500">{ms(s)} ms</span>
-        </summary>
-        <pre className="ml-4 max-h-64 overflow-auto rounded bg-slate-100 p-2 text-xs dark:bg-slate-900">
-          {JSON.stringify(
-            { attributes: s.attributes, input: s.input, output: s.output },
-            null,
-            1,
-          ).slice(0, 6000)}
-        </pre>
-      </details>
-      <ul>
-        {children(s.spanId, s.traceId).map((c) => (
-          <Node key={c.traceId + c.spanId} s={c} depth={depth + 1} />
-        ))}
-      </ul>
-    </li>
-  );
+  const kindOf = (name: string) =>
+    name.startsWith("model:") ? "model" : name.startsWith("chatbot:") ? "chatbot" : "step";
+  const Node = ({ s, depth }: { s: SpanView; depth: number }) => {
+    const kind = kindOf(s.name);
+    const left = ((Date.parse(s.startedAt) - start) / total) * 100;
+    const width = Math.max(0.8, (ms(s) / total) * 100);
+    const model = s.attributes["model"];
+    return (
+      <li>
+        <details className="group">
+          <summary className="grid cursor-pointer grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_64px] items-center gap-3 rounded-lg px-2 py-1.5 text-sm hover:bg-slate-100 dark:hover:bg-ink-800">
+            <span className="flex min-w-0 items-center gap-2" style={{ paddingLeft: depth * 16 }}>
+              <span
+                aria-label={s.status === "ok" ? "ok" : "error"}
+                className={cx(
+                  "h-2 w-2 shrink-0 rounded-full",
+                  s.status === "ok" ? "bg-verified" : "bg-contradicted",
+                )}
+              />
+              <span
+                className={cx(
+                  "truncate font-mono text-xs",
+                  kind === "model" && "font-semibold text-primary-strong dark:text-primary",
+                  kind === "chatbot" && "font-semibold text-missing-strong dark:text-missing",
+                )}
+              >
+                {s.name}
+              </span>
+              {typeof model === "string" && (
+                <span className="hidden shrink-0 rounded bg-primary/10 px-1.5 font-mono text-[10px] text-primary-strong sm:inline dark:text-primary">
+                  {model}
+                </span>
+              )}
+            </span>
+            <span
+              className="relative h-2 rounded-full bg-slate-100 dark:bg-ink-800"
+              aria-hidden="true"
+            >
+              <span
+                className={cx(
+                  "absolute top-0 h-2 rounded-full",
+                  kind === "model"
+                    ? "bg-primary"
+                    : kind === "chatbot"
+                      ? "bg-missing"
+                      : "bg-verified/70",
+                )}
+                style={{ left: `${left}%`, width: `${width}%` }}
+              />
+            </span>
+            <span className="text-right font-mono text-[11px] tabular-nums text-slate-500">
+              {ms(s)} ms
+            </span>
+          </summary>
+          <pre className="mx-2 mb-2 max-h-72 overflow-auto rounded-lg bg-slate-50 p-3 font-mono text-[11px] text-slate-700 dark:bg-ink-950 dark:text-slate-300">
+            {JSON.stringify(
+              { attributes: s.attributes, input: s.input, output: s.output },
+              null,
+              1,
+            ).slice(0, 6000)}
+          </pre>
+        </details>
+        <ul>
+          {children(s.spanId, s.traceId).map((c) => (
+            <Node key={c.traceId + c.spanId} s={c} depth={depth + 1} />
+          ))}
+        </ul>
+      </li>
+    );
+  };
   const roots = spans.filter((s) => s.parentSpanId === null);
   return (
-    <ul className="space-y-1">
-      {roots.map((r) => (
-        <Node key={r.traceId + r.spanId} s={r} depth={0} />
-      ))}
-    </ul>
+    <div>
+      <div className="mb-2 flex flex-wrap gap-4 text-[11px] text-slate-500">
+        <span className="flex items-center gap-1.5">
+          <span className="h-2 w-4 rounded bg-missing" /> chatbot call
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="h-2 w-4 rounded bg-primary" /> model call
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="h-2 w-4 rounded bg-verified/70" /> agent step / code
+        </span>
+        <span className="ml-auto font-mono">
+          total {total} ms · {spans.length} spans
+        </span>
+      </div>
+      <ul className="space-y-0.5">
+        {roots.map((r) => (
+          <Node key={r.traceId + r.spanId} s={r} depth={0} />
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -104,251 +247,551 @@ export function StaffPanel({
 }) {
   const [tab, setTab] = useState<Tab>("tickets");
   const [data, setData] = useState<StaffData | null>(null);
+  const [loadError, setLoadError] = useState(false);
   const [traceTurn, setTraceTurn] = useState<string | null>(null);
-  const [spans, setSpans] = useState<SpanView[]>([]);
+  const [spans, setSpans] = useState<SpanView[] | null>(null);
   const [variant, setVariant] = useState(session.variant);
   const [faults, setFaults] = useState<string[]>(session.faults);
+  const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState<string | null>(null);
 
   useEffect(() => {
     void fetch("/api/staff", { cache: "no-store" })
-      .then((r) => r.json() as Promise<StaffData>)
-      .then(setData);
+      .then((r) => (r.ok ? (r.json() as Promise<StaffData>) : Promise.reject(new Error())))
+      .then((d) => {
+        setData(d);
+        setLoadError(false);
+      })
+      .catch(() => setLoadError(true));
   }, [session]);
 
   useEffect(() => {
     if (traceTurn === null) return;
+    setSpans(null);
     void fetch(`/api/trace?turn=${traceTurn}`)
       .then((r) => r.json() as Promise<{ spans: SpanView[] }>)
-      .then((b) => setSpans(b.spans));
+      .then((b) => setSpans(b.spans))
+      .catch(() => setSpans([]));
   }, [traceTurn]);
 
   async function save() {
+    setSaving(true);
     await fetch("/api/settings", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ variant, faults }),
     });
-    setSaved("Saved. A new conversation starts with these settings.");
+    setSaving(false);
+    setSaved(
+      "Saved. A new conversation has started with these settings; switch to Customer to try it.",
+    );
     await onChange();
   }
 
-  const tabs: [Tab, string][] = [
-    ["tickets", `Tickets (${data?.tickets.length ?? 0})`],
-    ["reviews", "Reviews and findings"],
-    ["trace", "Trace viewer"],
-    ["records", "Records and actions"],
-    ["settings", "Bot settings"],
+  const reviews = data?.turns.flatMap((t) => t.reviews) ?? [];
+  const count = (o: "PASS" | "FIX" | "HOLD") => reviews.filter((r) => r.outcome === o).length;
+  const has = reviews.length > 0;
+  const findings = reviews.reduce((n, r) => n + r.findings.length, 0);
+
+  const tabs: [Tab, string, number | null][] = [
+    ["tickets", "Tickets", data?.tickets.length ?? null],
+    ["reviews", "Reviews and findings", has ? reviews.length : null],
+    ["trace", "Trace viewer", null],
+    ["records", "Records and actions", null],
+    ["settings", "Bot settings", null],
   ];
 
+  const goCustomer = (
+    <Link href="/workspace?role=customer" className={buttonPrimary}>
+      Open the customer chat
+    </Link>
+  );
+
   return (
-    <section aria-label="Staff workspace">
+    <section aria-label="Staff workspace" className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="font-mono text-[10px] uppercase tracking-widest text-slate-500">
+            Staff console
+          </p>
+          <h1 className="text-2xl font-semibold tracking-tight">
+            What EvalProof did in this session
+          </h1>
+        </div>
+        <div className="flex items-center gap-2 text-xs text-slate-500">
+          <SimulatedBadge />
+          Bot:{" "}
+          <strong className="capitalize text-slate-700 dark:text-slate-200">
+            {session.variant}
+          </strong>
+          {session.faults.length > 0 && (
+            <>
+              · faults on: <code className="font-mono">{session.faults.join(", ")}</code>
+            </>
+          )}
+        </div>
+      </div>
+
+      {loadError ? (
+        <StateView kind="error" title="The staff view could not be loaded">
+          Reload the page; if the session has ended, start a new one from the home page.
+        </StateView>
+      ) : (
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+          {data === null ? (
+            Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-24" />)
+          ) : (
+            <>
+              <Metric label="Reviews" value={has ? reviews.length : null} hint="drafts checked" />
+              <Metric
+                label="Pass"
+                value={has ? count("PASS") : null}
+                tone="text-verified-strong dark:text-verified"
+              />
+              <Metric
+                label="Fix"
+                value={has ? count("FIX") : null}
+                tone="text-missing-strong dark:text-missing"
+                hint="sent back to the bot"
+              />
+              <Metric
+                label="Hold"
+                value={has ? count("HOLD") : null}
+                tone="text-contradicted-strong dark:text-contradicted"
+                hint="for a person"
+              />
+              <Metric label="Findings" value={has ? findings : null} />
+              <Metric
+                label="Receipts"
+                value={data.receipts > 0 ? data.receipts : null}
+                hint="hash-chained"
+              />
+            </>
+          )}
+        </div>
+      )}
+
       <nav
-        className="flex flex-wrap gap-1 border-b border-slate-200 pb-2 dark:border-slate-800"
         aria-label="Staff sections"
+        className="flex gap-1 overflow-x-auto rounded-xl bg-slate-100 p-1 dark:bg-ink-800"
       >
-        {tabs.map(([id, label]) => (
+        {tabs.map(([id, label, n]) => (
           <button
             key={id}
             onClick={() => setTab(id)}
             aria-current={tab === id ? "page" : undefined}
-            className={`rounded-md px-3 py-1.5 text-sm ${tab === id ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900" : "hover:bg-slate-200 dark:hover:bg-slate-800"}`}
+            className={cx(
+              "flex shrink-0 items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition",
+              tab === id
+                ? "bg-white text-slate-900 shadow dark:bg-ink-600 dark:text-white"
+                : "text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white",
+            )}
           >
             {label}
+            {n !== null && n > 0 && (
+              <span className="rounded-full bg-primary-strong px-1.5 text-[10px] text-white">
+                {n}
+              </span>
+            )}
           </button>
         ))}
       </nav>
-      <p className="mt-2 text-xs text-slate-500">
-        Simulated conversations with invented sample data. Receipts written: {data?.receipts ?? 0}.
-      </p>
 
-      {tab === "tickets" && (
-        <ul className="mt-4 space-y-3">
-          {data?.tickets.length === 0 && (
-            <li className="text-sm text-slate-500">No held replies yet.</li>
-          )}
-          {data?.tickets.map((t) => (
-            <li
-              key={t.turnId}
-              className="rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"
-            >
-              <p className="text-sm">
-                <span className="rounded bg-red-100 px-1.5 py-0.5 text-xs font-semibold text-red-800 dark:bg-red-950 dark:text-red-200">
-                  {t.priority}
-                </span>{" "}
-                due {new Date(t.dueAt).toLocaleTimeString()} · turn {t.turnId}{" "}
-                {t.simulated && "· simulated"}
-              </p>
-              <p className="mt-2 text-sm">{t.summary}</p>
-              {t.heldDraft && (
-                <blockquote className="mt-2 border-l-4 border-amber-400 bg-amber-50 px-3 py-2 text-sm dark:bg-amber-950/40">
-                  <span className="block text-xs font-semibold text-amber-800 dark:text-amber-200">
-                    Held reply (not shown to the customer)
-                  </span>
-                  {t.heldDraft}
-                </blockquote>
-              )}
-              <ul className="mt-2 list-disc pl-5 text-xs text-slate-600 dark:text-slate-300">
-                {t.reasons.map((r) => (
-                  <li key={r}>{r}</li>
-                ))}
-              </ul>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {tab === "reviews" && (
-        <div className="mt-4 space-y-5">
-          {data?.turns.map((t) => (
-            <article
-              key={t.id}
-              className="rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"
-            >
-              <p className="text-sm">
-                <strong>{t.id}</strong> · customer: &ldquo;{t.customerMessage}&rdquo; · {t.status}
-              </p>
-              {t.actions.map((a) => (
-                <p
-                  key={a.actionRequestId + a.phase}
-                  className="mt-1 text-xs text-slate-600 dark:text-slate-300"
-                >
-                  Action {a.actionRequestId} ({a.phase}): {a.status}
-                </p>
-              ))}
-              {t.reviews.map((r) => (
-                <div
-                  key={r.reviewId + r.attempt}
-                  className="mt-3 border-t border-slate-200 pt-3 dark:border-slate-700"
-                >
-                  <p className="text-sm">
-                    Draft {r.attempt}: <strong>{r.outcome}</strong> · {r.modelCalls.length} model
-                    calls · receipt {r.receiptHash?.slice(0, 12) ?? "none"}
-                    <button
-                      onClick={() => {
-                        setTraceTurn(t.id);
-                        setTab("trace");
-                      }}
-                      className="ml-2 text-xs text-indigo-600 hover:underline"
-                    >
-                      trace
-                    </button>
-                  </p>
-                  {r.holdReasons.length > 0 && (
-                    <p className="text-xs text-red-700 dark:text-red-300">
-                      Held: {r.holdReasons.join("; ")}
-                    </p>
+      {tab === "tickets" &&
+        (data === null ? (
+          <Skeleton className="h-40" />
+        ) : data.tickets.length === 0 ? (
+          <StateView
+            kind="empty"
+            title="No held replies yet"
+            action={
+              <div className="flex flex-wrap justify-center gap-2">
+                <button className={buttonGhost} onClick={() => setTab("settings")}>
+                  Turn on a fault
+                </button>
+                {goCustomer}
+              </div>
+            }
+          >
+            A reply is held when it says something the records contradict that cannot be fixed, such
+            as an invented refund. Turn on a fault in Bot settings (try <code>stale_dates</code>) or
+            switch the bot to <em>buggy</em>, then ask the customer chat about order #1042.
+          </StateView>
+        ) : (
+          <ul className="grid gap-4 lg:grid-cols-2">
+            {data.tickets.map((t) => (
+              <li key={t.turnId}>
+                <Panel className="h-full p-5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="rounded-md bg-contradicted/15 px-2 py-0.5 font-mono text-xs font-bold text-contradicted-strong dark:text-contradicted">
+                      {t.priority}
+                    </span>
+                    <OutcomeBadge outcome="HOLD" />
+                    {t.simulated && <SimulatedBadge />}
+                    <span className="ml-auto font-mono text-[11px] text-slate-500">
+                      due {new Date(t.dueAt).toLocaleTimeString()} · {t.turnId}
+                    </span>
+                  </div>
+                  <p className="mt-3 text-sm font-medium">{t.summary}</p>
+                  {t.heldDraft && (
+                    <blockquote className="mt-3 rounded-xl border border-missing/40 bg-missing/10 p-3 text-sm">
+                      <span className="mb-1 block font-mono text-[10px] uppercase tracking-widest text-missing-strong dark:text-missing">
+                        Held reply · not shown to the customer
+                      </span>
+                      {t.heldDraft}
+                    </blockquote>
                   )}
-                  {r.correction && (
-                    <p className="mt-1 text-xs">Correction sent to the bot: {r.correction}</p>
-                  )}
-                  <ul className="mt-2 space-y-2">
-                    {r.findings.map((f) => (
-                      <Finding key={f.id} f={f} />
+                  <ul className="mt-3 flex flex-wrap gap-1.5">
+                    {t.reasons.map((r) => (
+                      <li
+                        key={r}
+                        className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] dark:bg-ink-700"
+                      >
+                        {r}
+                      </li>
                     ))}
                   </ul>
+                  <button
+                    onClick={() => {
+                      setTraceTurn(t.turnId);
+                      setTab("trace");
+                    }}
+                    className="mt-4 text-xs font-medium text-primary-strong hover:underline dark:text-primary"
+                  >
+                    Open the trace →
+                  </button>
+                </Panel>
+              </li>
+            ))}
+          </ul>
+        ))}
+
+      {tab === "reviews" &&
+        (data === null ? (
+          <Skeleton className="h-40" />
+        ) : data.turns.length === 0 ? (
+          <StateView kind="empty" title="No reviews yet" action={goCustomer}>
+            Every chatbot draft is reviewed before the customer sees it. Send a message as the
+            customer and each draft, with its claims and findings, appears here.
+          </StateView>
+        ) : (
+          <div className="space-y-5">
+            {data.turns.map((t) => (
+              <Panel key={t.id} className="p-5">
+                <div className="flex flex-wrap items-center gap-2 text-sm">
+                  <span className="font-mono text-xs text-slate-500">{t.id}</span>
+                  <span className="font-medium">&ldquo;{t.customerMessage}&rdquo;</span>
+                  <span className="ml-auto rounded-full bg-slate-100 px-2 py-0.5 text-[11px] capitalize dark:bg-ink-700">
+                    {t.status.replaceAll("_", " ")}
+                  </span>
                 </div>
-              ))}
-            </article>
-          ))}
-        </div>
-      )}
+                {t.actions.length > 0 && (
+                  <ul className="mt-3 space-y-1">
+                    {t.actions.map((a) => (
+                      <li
+                        key={a.actionRequestId + a.phase}
+                        className="font-mono text-[11px] text-slate-600 dark:text-slate-300"
+                      >
+                        action {a.actionRequestId} · {a.phase} · <strong>{a.status}</strong>
+                        {a.reasons.length > 0 && <> · {a.reasons.join("; ")}</>}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <ol className="mt-4 space-y-4 border-l-2 border-slate-200 pl-5 dark:border-ink-700">
+                  {t.reviews.map((r) => (
+                    <li key={r.reviewId + r.attempt} className="relative">
+                      <span
+                        aria-hidden="true"
+                        className="absolute -left-[27px] top-1 h-3 w-3 rounded-full border-2 border-white bg-primary dark:border-ink-850"
+                      />
+                      <div className="flex flex-wrap items-center gap-2 text-sm">
+                        <strong>Draft {r.attempt}</strong>
+                        <OutcomeBadge outcome={r.outcome} />
+                        <span className="text-xs text-slate-500">
+                          {r.claims.length} claims · {r.modelCalls.length} model calls · receipt{" "}
+                          <code className="font-mono">{r.receiptHash?.slice(0, 10) ?? "none"}</code>
+                        </span>
+                        <button
+                          onClick={() => {
+                            setTraceTurn(t.id);
+                            setTab("trace");
+                          }}
+                          className="ml-auto text-xs font-medium text-primary-strong hover:underline dark:text-primary"
+                        >
+                          trace →
+                        </button>
+                      </div>
+                      {r.holdReasons.length > 0 && (
+                        <p className="mt-2 rounded-lg bg-contradicted/5 p-2 text-xs text-contradicted-strong dark:text-contradicted">
+                          Held: {r.holdReasons.join("; ")}
+                        </p>
+                      )}
+                      {r.correction && (
+                        <p className="mt-2 rounded-lg bg-missing/10 p-2 text-xs text-slate-700 dark:text-slate-300">
+                          <strong className="text-missing-strong dark:text-missing">
+                            Correction sent to the bot:{" "}
+                          </strong>
+                          {r.correction}
+                        </p>
+                      )}
+                      {r.modelCalls.length > 0 && (
+                        <ul className="mt-2 flex flex-wrap gap-1.5">
+                          {r.modelCalls.map((c, i) => (
+                            <li
+                              key={i}
+                              className={cx(
+                                "rounded-md px-2 py-0.5 font-mono text-[10px]",
+                                c.ok
+                                  ? "bg-primary/10 text-primary-strong dark:text-primary"
+                                  : "bg-contradicted/10 text-contradicted",
+                              )}
+                            >
+                              {c.task} · {c.model} · {c.latencyMs} ms
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                      {r.findings.length > 0 && (
+                        <ul className="mt-3 space-y-3">
+                          {r.findings.map((f) => (
+                            <FindingCard key={f.id} f={f} />
+                          ))}
+                        </ul>
+                      )}
+                    </li>
+                  ))}
+                </ol>
+              </Panel>
+            ))}
+          </div>
+        ))}
 
       {tab === "trace" && (
-        <div className="mt-4">
-          <label className="text-sm">
-            Turn{" "}
+        <Panel className="p-5">
+          <div className="flex flex-wrap items-center gap-3">
+            <label htmlFor="turn" className="text-sm font-medium">
+              Turn
+            </label>
             <select
+              id="turn"
               value={traceTurn ?? ""}
               onChange={(e) => setTraceTurn(e.target.value)}
-              className="rounded-md border border-slate-300 bg-transparent px-2 py-1 dark:border-slate-700"
+              className="min-w-64 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-ink-600 dark:bg-ink-900"
             >
               <option value="" disabled>
-                choose a turn
+                Choose a turn…
               </option>
               {session.turns.map((t) => (
                 <option key={t.id} value={t.id}>
-                  {t.id}: {t.customerMessage.slice(0, 40)}
+                  {t.id}: {t.customerMessage.slice(0, 48)}
                 </option>
               ))}
             </select>
-          </label>
-          <p className="mt-2 text-xs text-slate-500">
-            Every chatbot call, agent step and model call, with what it received and returned.
-          </p>
-          <div className="mt-3">
-            <TraceTree spans={spans} />
+            <p className="text-xs text-slate-500">
+              Every chatbot call, agent step and model call, with what it received and returned.
+              Click a row to expand.
+            </p>
           </div>
-        </div>
+          <div className="mt-5">
+            {session.turns.length === 0 ? (
+              <StateView kind="empty" title="Nothing traced yet" action={goCustomer}>
+                Traces are written for every turn. Send a customer message first.
+              </StateView>
+            ) : traceTurn === null ? (
+              <StateView kind="empty" title="Choose a turn to see its trace" />
+            ) : spans === null ? (
+              <StateView kind="loading" title="Loading the trace…" />
+            ) : spans.length === 0 ? (
+              <StateView kind="empty" title="This turn has no spans" />
+            ) : (
+              <TraceTree spans={spans} />
+            )}
+          </div>
+        </Panel>
       )}
 
       {tab === "records" && (
-        <div className="mt-4 grid gap-4 md:grid-cols-2">
-          <div>
-            <h2 className="text-sm font-semibold">Orders (this session&apos;s copy)</h2>
-            <ul className="mt-2 text-sm">
+        <div className="grid gap-4 md:grid-cols-2">
+          <Panel className="p-5">
+            <h2 className="font-semibold">Orders</h2>
+            <p className="text-xs text-slate-500">
+              This session&apos;s own copy; actions really change it.
+            </p>
+            <ul className="mt-4 space-y-2">
               {data?.orders.map((o) => (
-                <li key={o.id}>
-                  {o.id}: {o.status} ·{" "}
-                  {o.totalCents !== null ? `$${(o.totalCents / 100).toFixed(2)}` : ""}
+                <li
+                  key={o.id}
+                  className="rounded-xl border border-slate-200 p-3 dark:border-ink-700"
+                >
+                  <div className="flex justify-between">
+                    <span className="font-mono text-sm font-semibold">{o.id}</span>
+                    <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] capitalize dark:bg-ink-700">
+                      {o.status}
+                    </span>
+                  </div>
+                  <p className="mt-1 font-mono text-[11px] text-slate-500">
+                    {money(o.totalCents)}
+                    {o.dates && Object.entries(o.dates).map(([k, v]) => ` · ${k} ${v}`)}
+                  </p>
                 </li>
               ))}
             </ul>
-          </div>
-          <div>
-            <h2 className="text-sm font-semibold">Action log</h2>
-            <ul className="mt-2 text-sm">
-              {data?.actionLog.length === 0 && <li className="text-slate-500">No actions yet.</li>}
-              {data?.actionLog.map((a) => (
-                <li key={a.id}>
-                  {a.kind} {a.recordId}: {a.status}
-                </li>
-              ))}
-            </ul>
-          </div>
+          </Panel>
+          <Panel className="p-5">
+            <h2 className="font-semibold">Action log</h2>
+            <p className="text-xs text-slate-500">
+              What actually ran, as the company&apos;s systems recorded it.
+            </p>
+            {data?.actionLog.length === 0 ? (
+              <div className="mt-4">
+                <StateView kind="empty" title="No actions yet">
+                  Ask the customer chat for a refund on #1042 or to cancel #2001, then confirm the
+                  card.
+                </StateView>
+              </div>
+            ) : (
+              <ul className="mt-4 space-y-2">
+                {data?.actionLog.map((a) => (
+                  <li
+                    key={a.id}
+                    className="flex items-center justify-between rounded-xl border border-slate-200 p-3 font-mono text-xs dark:border-ink-700"
+                  >
+                    <span>
+                      {a.kind} · {a.recordId}
+                    </span>
+                    <span
+                      className={cx(
+                        "rounded-full px-2 py-0.5",
+                        a.status.includes("OK")
+                          ? "bg-verified/15 text-verified-strong dark:text-verified"
+                          : "bg-missing/15 text-missing-strong dark:text-missing",
+                      )}
+                    >
+                      {a.status}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Panel>
         </div>
       )}
 
       {tab === "settings" && (
-        <div className="mt-4 max-w-xl space-y-4">
+        <div className="space-y-6">
           <fieldset>
-            <legend className="text-sm font-semibold">Chatbot variant</legend>
-            {(["careful", "sloppy", "buggy"] as const).map((v) => (
-              <label key={v} className="mr-4 text-sm">
-                <input
-                  type="radio"
-                  name="variant"
-                  checked={variant === v}
-                  onChange={() => setVariant(v)}
-                />{" "}
-                {v}
-              </label>
-            ))}
+            <legend className="font-semibold">Chatbot variant</legend>
+            <p className="text-xs text-slate-500">
+              The chatbot under review is a separate service; choose how careful it is.
+            </p>
+            <div className="mt-3 grid gap-3 md:grid-cols-3">
+              {VARIANTS.map((v) => (
+                <label
+                  key={v.id}
+                  className={cx(
+                    "cursor-pointer rounded-2xl border-2 p-4 transition",
+                    variant === v.id
+                      ? "border-primary bg-primary/5"
+                      : "border-slate-200 hover:border-primary/50 dark:border-ink-700",
+                  )}
+                >
+                  <input
+                    type="radio"
+                    name="variant"
+                    className="sr-only"
+                    checked={variant === v.id}
+                    onChange={() => setVariant(v.id)}
+                  />
+                  <span className="flex items-center justify-between font-semibold">
+                    {v.title}
+                    {variant === v.id && (
+                      <span className="text-primary" aria-hidden="true">
+                        ●
+                      </span>
+                    )}
+                  </span>
+                  <span className="mt-1 block text-xs text-slate-600 dark:text-slate-400">
+                    {v.what}
+                  </span>
+                </label>
+              ))}
+            </div>
           </fieldset>
           <fieldset>
-            <legend className="text-sm font-semibold">Fault switches</legend>
-            {session.faultCatalogue.map((f) => (
-              <label key={f.name} className="block text-sm">
-                <input
-                  type="checkbox"
-                  checked={faults.includes(f.name)}
-                  onChange={(e) =>
-                    setFaults(
-                      e.target.checked ? [...faults, f.name] : faults.filter((x) => x !== f.name),
-                    )
-                  }
-                />{" "}
-                <code>{f.name}</code> → {f.expected}: {f.what}
-              </label>
-            ))}
+            <legend className="font-semibold">Fault switches</legend>
+            <p className="text-xs text-slate-500">
+              Each plants one known mistake in the chatbot and names the finding EvalProof should
+              raise.
+            </p>
+            <div className="mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+              {session.faultCatalogue.map((f) => {
+                const on = faults.includes(f.name);
+                return (
+                  <label
+                    key={f.name}
+                    className={cx(
+                      "flex cursor-pointer gap-3 rounded-2xl border-2 p-4 transition",
+                      on
+                        ? "border-contradicted/60 bg-contradicted/5"
+                        : "border-slate-200 hover:border-primary/50 dark:border-ink-700",
+                    )}
+                  >
+                    <input
+                      type="checkbox"
+                      className="sr-only"
+                      checked={on}
+                      onChange={(e) =>
+                        setFaults(
+                          e.target.checked
+                            ? [...faults, f.name]
+                            : faults.filter((x) => x !== f.name),
+                        )
+                      }
+                    />
+                    <span
+                      aria-hidden="true"
+                      className={cx(
+                        "mt-0.5 flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition",
+                        on ? "bg-contradicted" : "bg-slate-300 dark:bg-ink-600",
+                      )}
+                    >
+                      <span
+                        className={cx(
+                          "h-4 w-4 rounded-full bg-white shadow transition",
+                          on && "translate-x-4",
+                        )}
+                      />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="flex flex-wrap items-center gap-2">
+                        <code className="font-mono text-sm font-semibold">{f.name}</code>
+                        <span className="rounded bg-ink-900 px-1.5 font-mono text-[10px] text-white dark:bg-white dark:text-ink-900">
+                          expects {f.expected}
+                        </span>
+                      </span>
+                      <span className="mt-1 block text-xs text-slate-600 dark:text-slate-400">
+                        {f.what}
+                      </span>
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
           </fieldset>
-          <button
-            onClick={() => void save()}
-            className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white"
-          >
-            Save and start a new conversation
-          </button>
-          {saved && <p className="text-sm text-emerald-700 dark:text-emerald-400">{saved}</p>}
+          <div className="flex flex-wrap items-center gap-3">
+            <button onClick={() => void save()} disabled={saving} className={buttonPrimary}>
+              {saving ? "Saving…" : "Save and start a new conversation"}
+            </button>
+            {saved && (
+              <p role="status" className="text-sm text-verified-strong dark:text-verified">
+                {saved}{" "}
+                <Link href="/workspace?role=customer" className="underline">
+                  Go to the chat
+                </Link>
+              </p>
+            )}
+          </div>
         </div>
       )}
     </section>
