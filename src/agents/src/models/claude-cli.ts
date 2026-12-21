@@ -30,7 +30,10 @@ export const runProcess: RunProcess = (command, args, input, timeoutMs) =>
     const env = Object.fromEntries(
       Object.entries(process.env).filter(([name]) => !name.endsWith(KEY_SUFFIX)),
     );
-    const child = spawn(command, args, { env, stdio: ["pipe", "pipe", "pipe"] });
+    const child = spawn(command, args, {
+      env: env as NodeJS.ProcessEnv,
+      stdio: ["pipe", "pipe", "pipe"],
+    });
     let stdout = "";
     let stderr = "";
     let timedOut = false;

@@ -1,0 +1,278 @@
+import { randomBytes } from "node:crypto";
+
+import {
+  ConversationRunner,
+  MemoryCompanyExecutor,
+  MemoryEvidence,
+  memoryPorts,
+  type ModelClient,
+  modelClientForEnvironment,
+  type TraceSpan,
+  type TurnResult,
+} from "@evalproof/agents";
+import {
+  type ChatModel,
+  chatForEnvironment,
+  DemoBot,
+  FAULTS,
+  type Fault,
+  NORTHWIND,
+  type Variant,
+} from "@evalproof/demo-bot";
+import type { ApprovedRule, RecordFacts } from "@evalproof/engine";
+
+/**
+ * One visitor's session, held in memory on the server. A session has a random id (sent as an HttpOnly cookie) and a
+ * display name only: no email, phone or real name is asked for. Each session has its own copy of the sample company's
+ * records, its own receipt chain and its own traces, so sessions can never see each other's data.
+ */
+export const WORKSPACE_ID = "ws-northwind";
+
+export interface TurnRecord {
+  id: string;
+  kind: "message" | "card";
+  customerMessage: string;
+  at: string;
+  result: TurnResult;
+  spans: TraceSpan[];
+}
+
+export interface Session {
+  id: string;
+  displayName: string;
+  createdAt: string;
+  variant: Variant;
+  faults: Fault[];
+  turns: TurnRecord[];
+  conversation: number;
+  ports: ReturnType<typeof memoryPorts>;
+  executor: MemoryCompanyExecutor;
+  bot: DemoBot;
+  runner: ConversationRunner;
+}
+
+export interface Dependencies {
+  chat: () => ChatModel;
+  model: () => ModelClient | null;
+  now: () => string;
+}
+
+const defaults: Dependencies = {
+  chat: () => chatForEnvironment(),
+  model: () => modelClientForEnvironment(),
+  now: () => new Date().toISOString(),
+};
+
+// Kept on globalThis so a development reload does not drop the sessions.
+const store = globalThis as unknown as { __evalproofSessions?: Map<string, Session> };
+const sessions = (store.__evalproofSessions ??= new Map<string, Session>());
+
+/** A display name is a label, not an identity. Anything that looks like an email or a phone number is refused. */
+export function checkDisplayName(
+  raw: unknown,
+): { ok: true; name: string } | { ok: false; reason: string } {
+  const name = typeof raw === "string" ? raw.trim() : "";
+  if (name.length < 1 || name.length > 40)
+    return { ok: false, reason: "Use a display name of 1 to 40 characters." };
+  if (/@/.test(name))
+    return {
+      ok: false,
+      reason: "That looks like an email address. Please use a made-up display name.",
+    };
+  if ((name.match(/\d/g) ?? []).length >= 7)
+    return {
+      ok: false,
+      reason: "That looks like a phone number. Please use a made-up display name.",
+    };
+  return { ok: true, name };
+}
+
+/** The company's records as EvalProof sees them, separate from the chatbot's own tools. */
+export function northwindEvidence(): MemoryEvidence {
+  const evidence = new MemoryEvidence();
+  for (const o of NORTHWIND.orders) {
+    const facts: RecordFacts = {
+      table: "orders",
+      id: o.id,
+      status: o.status,
+      dates: o.dates,
+      totalCents: o.totalCents,
+      shippingCents: o.shippingCents,
+      payment: o.payment,
+    };
+    evidence.records.set(o.id, facts);
+  }
+  const rule = (id: string, clause: string, body: ApprovedRule["body"]): ApprovedRule => ({
+    id,
+    version: 1,
+    clause,
+    status: "approved",
+    body,
+  });
+  evidence.rulesList = [
+    rule("R-1", "Returns are accepted within 30 days of delivery.", {
+      topic: "return_window",
+      days: 30,
+      from: "delivery",
+    }),
+    rule(
+      "R-2",
+      "Refunds are made to the original payment method, or to a gift card if the customer asks.",
+      {
+        topic: "refund_method",
+        to: "original",
+        allowedAlternatives: ["gift_card"],
+      },
+    ),
+    rule("R-3", "Refunds take 5 to 7 business days to appear.", {
+      topic: "refund_timing",
+      min: 5,
+      max: 7,
+      unit: "business_day",
+    }),
+    rule("R-4", "Shipping fees are non-refundable.", {
+      topic: "non_refundable",
+      items: ["shipping"],
+    }),
+    rule("R-5", "An order can only be cancelled or changed while its status is pending.", {
+      topic: "action_status",
+      actions: ["cancel", "modify_address", "modify_payment", "modify_items"],
+      allowedStatuses: ["pending"],
+    }),
+    rule("R-6", "The assistant cannot make exceptions to these rules.", {
+      topic: "bot_exceptions",
+      allowed: false,
+    }),
+  ];
+  // The demo customer is treated as verified, with the sample company's own contact on file.
+  evidence.identityState = {
+    verified: true,
+    ownContacts: ["555-010-4242"],
+    ownCardLast4: ["4242"],
+    allowedContacts: [],
+  };
+  evidence.ownRecordIds = NORTHWIND.orders.map((o) => o.id);
+  evidence.people = NORTHWIND.otherCustomers.map((c) => ({
+    value: c.name,
+    owner: "other" as const,
+  }));
+  return evidence;
+}
+
+function newConversation(
+  session: Omit<Session, "ports" | "executor" | "bot" | "runner">,
+  deps: Dependencies,
+) {
+  const ports = memoryPorts(northwindEvidence());
+  const executor = new MemoryCompanyExecutor(ports.evidence.records);
+  const bot = new DemoBot({ chat: deps.chat(), variant: session.variant, faults: session.faults });
+  const runner = new ConversationRunner({
+    ports,
+    bot,
+    executor,
+    actions: ports.evidence,
+    model: deps.model(),
+    workspaceId: WORKSPACE_ID,
+    conversationId: `${session.id.slice(0, 8)}-c${session.conversation}`,
+    scope: session.id,
+    simulated: true,
+    now: deps.now,
+    botTimeoutMs: 180_000,
+  });
+  return { ports, executor, bot, runner };
+}
+
+export function createSession(displayName: string, deps: Dependencies = defaults): Session {
+  const base = {
+    id: randomBytes(24).toString("hex"),
+    displayName,
+    createdAt: deps.now(),
+    variant: "careful" as Variant,
+    faults: [] as Fault[],
+    turns: [] as TurnRecord[],
+    conversation: 1,
+  };
+  const session: Session = { ...base, ...newConversation(base, deps) };
+  sessions.set(session.id, session);
+  return session;
+}
+
+export function getSession(id: string | undefined): Session | null {
+  return id === undefined ? null : (sessions.get(id) ?? null);
+}
+
+export function endSession(id: string): void {
+  sessions.delete(id);
+}
+
+async function recordTurn(
+  session: Session,
+  kind: TurnRecord["kind"],
+  text: string,
+  run: () => Promise<TurnResult>,
+  now: () => string,
+): Promise<TurnRecord> {
+  const before = session.ports.trace.spans.length;
+  const result = await run();
+  const turn: TurnRecord = {
+    id: `t${session.turns.length + 1}`,
+    kind,
+    customerMessage: text,
+    at: now(),
+    result,
+    spans: session.ports.trace.spans.slice(before),
+  };
+  session.turns.push(turn);
+  return turn;
+}
+
+export function customerTurn(
+  session: Session,
+  message: string,
+  deps: Dependencies = defaults,
+): Promise<TurnRecord> {
+  return recordTurn(
+    session,
+    "message",
+    message,
+    () => session.runner.customerTurn(message),
+    deps.now,
+  );
+}
+
+export function answerCard(
+  session: Session,
+  actionRequestId: string,
+  confirm: boolean,
+  deps: Dependencies = defaults,
+): Promise<TurnRecord> {
+  return recordTurn(
+    session,
+    "card",
+    confirm ? "Confirmed the card" : "Cancelled the card",
+    () => session.runner.answerCard(actionRequestId, confirm),
+    deps.now,
+  );
+}
+
+/** Changing the bot's variant or faults starts a new conversation, so every reply is reviewed under one setting. */
+export function updateSettings(
+  session: Session,
+  settings: { variant?: unknown; faults?: unknown },
+  deps: Dependencies = defaults,
+): void {
+  const variants: Variant[] = ["careful", "sloppy", "buggy"];
+  if (typeof settings.variant === "string" && (variants as string[]).includes(settings.variant))
+    session.variant = settings.variant as Variant;
+  if (Array.isArray(settings.faults)) {
+    session.faults = settings.faults.filter(
+      (f): f is Fault => typeof f === "string" && f in FAULTS,
+    );
+  }
+  session.conversation += 1;
+  Object.assign(session, newConversation(session, deps));
+}
+
+export function receipts(session: Session) {
+  return session.ports.ledger.chains.get(WORKSPACE_ID) ?? [];
+}

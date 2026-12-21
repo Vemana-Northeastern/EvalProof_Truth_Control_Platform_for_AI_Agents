@@ -105,6 +105,8 @@ export interface TurnResult {
   actions: ActionReviewResult[];
   cards: ConfirmationCard[];
   ticket: TicketProposal | null;
+  /** For staff only: the text of the draft that was held, so the ticket shows what the customer did not see. */
+  heldDraft: string | null;
   status: "delivered" | "held" | "cards_only" | "awaiting_staff" | "blocked" | "cancelled";
 }
 
@@ -114,6 +116,7 @@ const empty = (): TurnResult => ({
   actions: [],
   cards: [],
   ticket: null,
+  heldDraft: null,
   status: "delivered",
 });
 
@@ -382,6 +385,7 @@ export class ConversationRunner {
       }
       result.status = "held";
       result.ticket = d.kind === "hold" ? d.ticket : null;
+      result.heldDraft = draft.text;
       result.shown.push({ author: "SYSTEM", text: HOLD_MESSAGE });
       this.history.push({ author: "SYSTEM", text: HOLD_MESSAGE });
       return result;
