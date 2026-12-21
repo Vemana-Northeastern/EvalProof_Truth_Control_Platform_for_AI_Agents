@@ -30,11 +30,11 @@
   --color-butter-300: #e6c77c;
   --color-butter-600: #a87a24;
   --color-butter-700: #7d5a17;
-  --color-rose-50: #fbefec;
-  --color-rose-100: #f5dcd5;
-  --color-rose-300: #e3a596;
-  --color-rose-500: #b4442e;
-  --color-rose-700: #8e3322;
+  --color-rose-50: #fff1f1;
+  --color-rose-100: #ffdede;
+  --color-rose-300: #ff9b9b;
+  --color-rose-500: #e5202e;
+  --color-rose-700: #c4111f;
   --color-sky-50: #eef3f8;
   --color-sky-100: #dbe6f0;
   --color-sky-300: #9fb9d3;
@@ -52,8 +52,8 @@
   --color-primary-strong: #a24c1d;
   --color-verified: #7cc495;
   --color-verified-strong: #24623c;
-  --color-contradicted: #e48a76;
-  --color-contradicted-strong: #8e3322;
+  --color-contradicted: #ff4d57;
+  --color-contradicted-strong: #d0111f;
   --color-missing: #e6b85c;
   --color-missing-strong: #7d5a17;
   --color-simulated: #9fb9d3;
@@ -406,4 +406,23 @@ body {
 }
 .pip-flying .pip-shadow {
   opacity: 0.2;
+}
+.pip-chasing,
+.pip-chasing * {
+  pointer-events: none !important;
+}
+.pip-chasing > div:first-child {
+  display: none;
+}
+.arch-flow {
+  stroke-dasharray: 6 6;
+  animation: dash 1.2s linear infinite;
+}
+.arch-node rect {
+  transition:
+    transform 0.25s ease,
+    filter 0.25s ease;
+}
+.arch-node:hover rect {
+  filter: drop-shadow(0 8px 14px rgb(162 76 29 / 0.22));
 }

@@ -62,38 +62,66 @@ export function Mascot() {
     };
   }, []);
 
-  // Flight: follow the scroll target smoothly; face the direction of travel and flap harder while moving.
+  // Flight: Pip chases the mouse pointer around the page, trailing just behind and beside it, and flies back to its
+  // resting place on the margin (which moves with the scroll) a few seconds after the pointer stops. It faces the
+  // way it flies and flaps harder while moving. While chasing it ignores clicks, so it never blocks the page.
   useEffect(() => {
     if (hidden) return;
     const el = rootRef.current;
     if (el === null) return;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let pos = targetFor(window.scrollY, window.innerWidth, window.innerHeight);
+    let mouse: { x: number; y: number } | null = null;
+    let lastMove = 0;
     let facingLeft = false;
     let leftSide = false;
     let frame = 0;
-    const apply = (vx: number) => {
-      const tilt = Math.max(-14, Math.min(14, vx * 0.9));
-      el.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0) rotate(${tilt}deg)`;
-      el.style.setProperty("--pip-face", facingLeft ? "-1" : "1");
-      el.classList.toggle("pip-flying", Math.abs(vx) > 0.6);
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      mouse = { x: e.clientX, y: e.clientY };
+      lastMove = performance.now();
     };
+    const onLeave = () => {
+      lastMove = 0;
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    document.documentElement.addEventListener("mouseleave", onLeave);
     const step = () => {
-      const target = targetFor(window.scrollY, window.innerWidth, window.innerHeight);
-      const vx = still ? 0 : (target.x - pos.x) * 0.08;
-      pos = still ? target : { x: pos.x + vx, y: pos.y + (target.y - pos.y) * 0.08 };
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const chasing = !still && mouse !== null && performance.now() - lastMove < 2500;
+      let target = targetFor(window.scrollY, vw, vh);
+      if (chasing && mouse !== null) {
+        // Sit beside the pointer on the side with more room, slightly below it.
+        const side = mouse.x > vw - SIZE - 80 ? -SIZE - 36 : 36;
+        target = {
+          x: Math.min(Math.max(mouse.x + side, 8), vw - SIZE - 8),
+          y: Math.min(Math.max(mouse.y - SIZE / 3, 70), vh - SIZE - 8),
+        };
+      }
+      const k = chasing ? 0.07 : 0.05;
+      const vx = still ? 0 : (target.x - pos.x) * k;
+      pos = still ? target : { x: pos.x + vx, y: pos.y + (target.y - pos.y) * k };
       if (vx < -0.6) facingLeft = true;
       else if (vx > 0.6) facingLeft = false;
-      const nowLeft = pos.x < window.innerWidth / 2;
+      const nowLeft = pos.x < vw / 2;
       if (nowLeft !== leftSide) {
         leftSide = nowLeft;
         setOnLeft(nowLeft);
       }
-      apply(vx);
+      const tilt = Math.max(-16, Math.min(16, vx * 0.9));
+      el.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0) rotate(${tilt}deg)`;
+      el.style.setProperty("--pip-face", facingLeft ? "-1" : "1");
+      el.classList.toggle("pip-flying", Math.abs(vx) > 0.6);
+      el.classList.toggle("pip-chasing", chasing);
       frame = window.requestAnimationFrame(step);
     };
     frame = window.requestAnimationFrame(step);
-    return () => window.cancelAnimationFrame(frame);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("pointermove", onMove);
+      document.documentElement.removeEventListener("mouseleave", onLeave);
+    };
   }, [hidden]);
 
   // The working app (chat and staff console) is full of content; Pip stays on the public pages.
@@ -111,7 +139,7 @@ export function Mascot() {
   return (
     <div
       ref={rootRef}
-      className="pointer-events-none fixed left-0 top-0 z-40 hidden will-change-transform min-[1400px]:block"
+      className="pointer-events-none fixed left-0 top-0 z-40 hidden will-change-transform lg:block"
       style={{ width: SIZE, height: SIZE }}
       aria-live="polite"
     >
