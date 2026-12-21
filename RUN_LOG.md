@@ -286,3 +286,10 @@ stored.
 - **Status:** PASS (same result as runs 1 to 3 on every measure; only `ranAt` differs)
 - **Output:** `reports/eval/results-run4.json` (sha256 2a652fd80865…)
 - **Live checks:** `reports/demo_bot/website-flows.json` (16 scenarios through the website API) and `reports/demo_bot/website-fixes-live.json`
+## 2026-12-21 01:12:34 UTC: ethics gate
+
+- **Status:** PASS
+- **Commit:** cb20d81+dirty
+- **Started / finished (UTC):** 2026-12-21T01:12:34Z / 2026-12-21T01:12:36Z
+- **Summary:** 9 passed, 0 failed, 1 not run
+

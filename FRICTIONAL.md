@@ -1612,3 +1612,38 @@ product; only looking at it did. I have not yet seen the site on the live host.
 
 **Evidence, commit, and next step:** `src/web/app/page.tsx`, `src/web/components/*`, and this entry. Next: the
 attestation, README and case study, then deployment.
+
+## 2026-12-20: Choosing a role, the pastel redesign, and every flow tested live (Phases F to H)
+
+**Date:** 2026-12-20
+
+**What I tried and expected:** I rejected "you start as the customer and switch to staff any time": a visitor should
+choose a role. I also asked for a softer, pastel, more animated site with nothing from the brief left out, and for
+proof that the customer side, the staff side and EvalProof itself all give the answers we want.
+
+**What happened / what I found difficult or checked:**
+- The start form now asks for a display name and a role (Customer or Staff); `/start` is its own page, and the home
+  page has a "Two roles" section, an animated architecture diagram, and a "For reviewers" section linking every
+  project document. The site is light pastel by default, with dark mode as an option.
+- Every website flow was run live with real Claude, sixteen scenarios in separate sessions
+  (`reports/demo_bot/website-flows.json`): questions, a refund and a cancellation end to end, a declined card, every
+  fault switch, the sloppy and buggy bots, privacy, empty, long and prompt-injection messages, and the receipt chains.
+- It found four real problems: a greeting held because "today" looked like a date, a polite refusal held as a privacy
+  leak, a fault switch that never fired with a well-behaved model, and an identity fault the site could not show
+  because the demo customer was always verified. Each was fixed test-first; the benchmark re-run was unchanged.
+- I wrote the README's four-part top, the attestation and the case study, and computed where EvalProof and the keyword
+  checker disagree: no planted mistake got past both.
+
+**What I did next:** the role chooser and pastel screens, the fixes in `src/agents` and `src/demo_bot`, the documents,
+and `scripts/compare_checkers.py`.
+
+**What Claude or another person contributed:** I set the standard and the role rule. Claude built the pastel home page
+and the documents; one helper agent rebuilt the app screens and role choice, another ran every flow live and fixed what
+broke; Claude reviewed and checked each change before committing.
+
+**What I understand now / still do not understand:** Running the real flows end to end found more than any number of
+unit tests: two of the four bugs only appear with a polite, well-behaved model. I still have not seen the site on the
+live host.
+
+**Evidence, commit, and next step:** `reports/demo_bot/website-flows.json`, `reports/eval/results-run4.json`,
+`src/web/components/StartForm.tsx`, and this entry. Next: deployment, the video and submission.
