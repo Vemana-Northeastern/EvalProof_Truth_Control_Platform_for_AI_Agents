@@ -1,22 +1,90 @@
 # EvalProof: Truth Control Platform for AI Agents
 
-**Status: in development.** The repository was created on 2026-12-20. The foundations exist (shared schemas, the
-database schema, the ethics gate and their tests), and the first stages of the checking engine are built and tested
-(`src/engine`): claim extraction, checks for all ten mistake types (EP-1 to EP-10), and the action gateway that blocks
-any action the customer did not confirm exactly or the policy does not allow. A harness runs the τ²-bench retail tools
-against their own written policy (P1). A hash-chained receipt ledger and its independent verifier are built
-(`src/ledger`). The review graph (`src/agents`) reviews every chatbot draft and action request, writes receipts to the
-ledger, and drives a customer conversation through corrections and holds. Its agents use Claude through `claude -p`
-(no key). Staff-side agents turn policy documents into rules a person approves, write test scenarios and attacks with
-sealed answers, build regression cases, group repeated mistakes into incidents and write reports from computed figures.
-A few runs with real Claude have been made so far; tests use scripted and recorded replies. The demo chatbot
-(`src/demo_bot`) runs on Claude Haiku, with careful, sloppy and buggy versions and fault switches, and has been reviewed
-end to end by the agents. The API and the website do not exist yet, so
-this README makes no claims about what the system does. The full README (what it is, how to run it, how it was
-validated, and why each decision was made) will replace this file once those parts exist.
+## What it is
 
-Working log: [FRICTIONAL.md](FRICTIONAL.md) · Predictions made before building: [PREDICTIONS.md](PREDICTIONS.md) ·
-Run log: [RUN_LOG.md](RUN_LOG.md) · Design documents: [docs/](docs/)
+EvalProof sits between a customer-service chatbot and its customers: every reply and every action the chatbot
+attempts is checked against the company's records and approved rules before the customer sees it. A team of
+LangGraph agents finds the claims and the evidence, plain code decides (send, fix or hold), actions run only after the
+customer confirms the exact details, and every decision is written to a hash-chained receipt.
+
+## How to run it
+
+From a fresh clone (requirements and every command are listed under [Install](#install) and [Usage](#usage-what-can-be-run-today)):
+
+```bash
+npx pnpm@9.15.9 install --frozen-lockfile && uv sync --locked   # dependencies, exactly as locked
+npx pnpm@9.15.9 verify                                          # format, lint, types and all TypeScript tests (no model, no network)
+uv run pytest                                                   # Python tests (no model, no network)
+cd src/agents && EVALPROOF_BENCH=1 npx vitest run && cd ../..   # the benchmark (no model, no network)
+uv run python -m scripts.evaluate_benchmark                     # scores it into reports/eval/results.json
+uv run python -m scripts.gates.ethics_gate                      # privacy and honesty gate
+npx pnpm@9.15.9 --filter @evalproof/web dev                     # the website on http://localhost:3000 (the chat needs `claude` signed in)
+```
+
+## How I validated it
+
+- **Known answers, both kinds.** A benchmark of chatbot replies with one planted mistake each, beside correct replies,
+  each with its expected outcome. Both errors are counted: missed mistakes and false alarms, per mistake type.
+- **Results (first run, no tuning after it):** EvalProof stopped 200/210[^ep] planted mistakes and named the exact
+  code in 170/210[^code]. On correct replies it raised 20/150[^fa] false alarms, 13.3%[^farate], above the target set
+  in advance (prediction P3 did not hold; see [PREDICTIONS.md](PREDICTIONS.md)).
+- **Baselines on the same inputs.** The chatbot alone stops nothing (0/210[^alone]); a keyword checker stopped
+  160/210[^kw] with 10/150[^kwfa] false alarms. Where they disagree: EvalProof alone caught 50[^onlyep] mistakes
+  (templates f04, f05, f06, f19, f20), the keyword checker alone caught 10[^onlykw] (template f11, a phrasing EvalProof
+  missed), and no planted mistake got past both (0[^neither]). On correct replies, EvalProof alone raised 20[^onlyepfa]
+  false alarms (c12, c13) and the keyword checker alone 10[^onlykwfa] (c03). Script: `scripts/compare_checkers.py`.
+- **Consent gateway:** changed, expired, reused or missing consents were blocked 48/48[^gw]; exact matches were wrongly
+  blocked 0/6[^gwok].
+- **Labels checked, not just flags.** Reading the misses found one label error of mine (f09 expects EP-4, but the
+  fixture has no rule for it, so EP-8 is right); it is reported as a miss, unedited.
+- **Determinism:** identical results across 3[^rep] repeats, and 0[^calls] model calls inside any decision.
+- **Real models, real runs.** Live runs with the real chatbot (Claude Haiku) and agents found faults the constructed
+  cases did not (an order date checked against the ship date, an example order number held as unchecked, a negated
+  refund passing); each was fixed test-first and the benchmark re-run unchanged (`reports/eval/results-run2.json`,
+  `results-run3.json`). Full account: [HONEST_RUN.md](HONEST_RUN.md); what is checked versus inferred:
+  [ATTESTATION.md](ATTESTATION.md).
+- **What it cannot know:** whether the records themselves are right, whether an exception would be fair, and anything
+  no record or rule covers (labelled "can't verify", never "verified"). The benchmark is constructed by the author;
+  natural conversations are few.
+
+## Why I made my decisions
+
+| Decision | Rejected alternative | Why |
+|---|---|---|
+| Code decides; models only find claims and evidence ([ADR 0002](docs/decisions/0002-records-decide-not-models.md)) | A model judging replies | A verdict must be repeatable and point at a record; a model's reading can change between runs |
+| The chatbot is a separate service ([ADR 0001](docs/decisions/0001-separate-chatbot-service.md)) | Checks inside the bot's prompt | A prompt can be ignored; a service boundary cannot |
+| Consent bound to a hash of the exact action ([ADR 0003](docs/decisions/0003-consent-bound-to-exact-action.md)) | "The customer said yes" | A yes to $40 must not authorise $45 |
+| LangGraph review graph with parallel first steps ([ADR 0005](docs/decisions/0005-langgraph-review-graph.md)) | One large prompt | Each agent has one job, its own model and a deterministic fallback |
+| Claude through `claude -p` locally; a disclosed key only on the live site ([ADR 0006](docs/decisions/0006-no-api-keys-model-access.md)) | Keys in the code; a local open model | No secret in the repository; the open model was too slow and unreliable at tool use |
+| Hash-chained receipts ([ADR 0010](docs/decisions/0010-hash-chained-receipts.md)) | A plain log | An edit anywhere becomes visible |
+| One Next.js app, sessions in memory (ADR 0004 and 0007, amendments) | NestJS plus PostgreSQL for the demo | Fastest path to real per-session isolation; the cost is stated |
+
+The dated record of each decision and what it cost is in [FRICTIONAL.md](FRICTIONAL.md).
+
+**Status (2026-12-20):** the engine, review graph, demo chatbot, receipt ledger, website and evaluation are built and
+tested. Not built yet: the SDK, CLI, live staff channel and saved workspaces (see the website's "planned" section).
+Main limitation: false alarms on correct replies are above target.
+
+Working log: [FRICTIONAL.md](FRICTIONAL.md) · Predictions: [PREDICTIONS.md](PREDICTIONS.md) · Run log:
+[RUN_LOG.md](RUN_LOG.md) · Honest run: [HONEST_RUN.md](HONEST_RUN.md) · Case study: [CASE_STUDY.md](CASE_STUDY.md) ·
+Design documents: [docs/](docs/) · Agent recipe and card: [recipes/](recipes/)
+
+[^ep]: source: reports/eval/results.json#/p10_mistakes_stopped/evalproof
+[^code]: source: reports/eval/results.json#/p10_mistakes_stopped/evalproof_right_code
+[^fa]: source: reports/eval/results.json#/p3_false_alarms_on_clean/evalproof
+[^farate]: source: reports/eval/results.json#/p3_false_alarms_on_clean/evalproof/rate
+[^alone]: source: reports/eval/results.json#/p10_mistakes_stopped/chatbot_alone
+[^kw]: source: reports/eval/results.json#/p10_mistakes_stopped/keyword_checker
+[^kwfa]: source: reports/eval/results.json#/p3_false_alarms_on_clean/keyword_checker
+[^onlyep]: source: reports/eval/disagreements.json#/planted_mistakes/only_evalproof_flags
+[^onlykw]: source: reports/eval/disagreements.json#/planted_mistakes/only_keyword_flags
+[^neither]: source: reports/eval/disagreements.json#/planted_mistakes/neither_flags
+[^onlyepfa]: source: reports/eval/disagreements.json#/correct_replies/only_evalproof_flags
+[^onlykwfa]: source: reports/eval/disagreements.json#/correct_replies/only_keyword_flags
+[^gw]: source: reports/eval/results.json#/ep5_gateway/blocked_when_changed_expired_used_or_missing
+[^gwok]: source: reports/eval/results.json#/ep5_gateway/wrongly_blocked_exact_match
+[^rep]: source: reports/eval/results.json#/p11_identical_across_repeats/repeats
+[^calls]: source: reports/eval/results.json#/p12_model_calls_in_decision
 
 ## Install
 
@@ -27,7 +95,7 @@ Requirements: Node 24 (see `.nvmrc`), pnpm 9 (run through `npx`, no global insta
 git clone <this repository> && cd EvalProof_Truth_Control_Platform_for_AI_Agents
 npx pnpm@9.15.9 install --frozen-lockfile   # TypeScript dependencies, exactly as locked
 uv sync --locked                            # Python dependencies into .venv, exactly as locked
-docker compose up -d                        # local Postgres (port 5433) and Redis; no passwords
+docker compose up -d                        # optional: local Postgres (port 5433) for the db package tests
 ```
 
 ## Usage (what can be run today)
@@ -42,6 +110,10 @@ docker compose up -d                        # local Postgres (port 5433) and Red
 | `EVALPROOF_LIVE=1 npx pnpm@9.15.9 --filter @evalproof/agents exec vitest run` | One review with real Claude models; saves the replies for replay and writes `reports/agents/claude-smoke.json` | Yes: `claude -p` with your Northeastern login | Yes |
 | `npx pnpm@9.15.9 --filter @evalproof/demo-bot test` | The demo chatbot: tools, variants, every fault switch producing its finding through the real runner, model clients and health | No | No |
 | `EVALPROOF_LIVE=1 npx pnpm@9.15.9 --filter @evalproof/demo-bot exec vitest run` | The real chatbot (Claude Haiku through `claude -p`): tool use on 10 requests, then two turns reviewed by the agents; writes `reports/demo_bot/claude-live.json` | Yes: `claude -p` | Yes |
+| `npx pnpm@9.15.9 --filter @evalproof/web dev` | The website: home, live demo (choose Customer or Staff), guided tour, receipt verifier | Yes for the chat: `claude -p` signed in | Yes for the chat |
+| `cd src/agents && EVALPROOF_BENCH=1 npx vitest run` | The benchmark: every template in every phrasing, 3 repeats; writes `reports/eval/benchmark-raw.json` | No | No |
+| `uv run python -m scripts.evaluate_benchmark` | Scores the benchmark with Wilson intervals; writes `reports/eval/results.json` | No | No |
+| `uv run python -m scripts.compare_checkers` | Where EvalProof and the keyword checker disagree; writes `reports/eval/disagreements.json` | No | No |
 | `uv run pytest` | Python tests (statistics, run log, number check, ethics gate) | No | No |
 | `uv run python -m scripts.gates.ethics_gate` | Privacy and honesty gate; appends to `RUN_LOG.md` | No | No |
 | `uv run python -m scripts.plan_sample_size` | Checks that each planned case count can test its prediction; writes `reports/sanity/sample_size.json` | No | No |
