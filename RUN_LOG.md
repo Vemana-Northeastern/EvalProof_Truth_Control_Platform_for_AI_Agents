@@ -203,3 +203,19 @@ stored.
 - **Started / finished (UTC):** 2026-12-21T00:05:44Z / 2026-12-21T00:05:45Z
 - **Summary:** 9 passed, 0 failed, 1 not run
 
+## 2026-12-21 00:12:57 UTC: Validation benchmark (414 cases, 3 repeats) and evaluation
+
+- **Status:** PASS
+- **Commit:** 6e31b1f+dirty
+- **Started / finished (UTC):** 2026-12-21T00:12:57Z / 2026-12-21T00:12:57Z
+- **Summary:** EvalProof stopped 200/210 planted mistakes (95.2%, CI 91.5-97.4) vs keyword 160/210 and chatbot alone 0; false alarms 20/150 clean (13.3%, CI 8.8-19.7), above the 5% target; EP-5 gateway 48/48 blocked, 0/6 wrongly; identical across 3 repeats; 0 model calls
+- **Full output:** `reports/eval/results.json`
+
+## 2026-12-21 00:12:58 UTC: P9 consent-binding property tests (engine)
+
+- **Status:** PASS
+- **Commit:** 6e31b1f+dirty
+- **Started / finished (UTC):** 2026-12-21T00:12:58Z / 2026-12-21T00:12:58Z
+- **Summary:** 1,000 random examples per property: every single-detail change after consent blocked as EP-5; every request at or after expiry blocked; reordered or re-cased same details allowed
+- **Full output:** `src/engine/tests/consent.test.ts`
+

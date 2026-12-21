@@ -84,9 +84,11 @@ judge on EP-1 and EP-6. The core claims (P10, P11, P12, P9) stand or fall on the
 
 ### After the run
 
-Actual output and evidence path:
-Difference from prediction:
-Prediction held:
+Actual output and evidence path: Not run. The AI judge baseline was a reach goal (40%). There was not time to run it before the deadline.
+
+Difference from prediction: The comparison with an AI judge was not made.
+
+Prediction held: Not tested.
 
 ---
 
@@ -103,9 +105,11 @@ Confidence and reason: 55%. Deterministic checks should rarely contradict a corr
 
 ### After the run
 
-Actual output and evidence path:
-Difference from prediction:
-Prediction held:
+Actual output and evidence path: EvalProof flagged 20 of 150 clean replies (13.3%; 95% Wilson interval 8.8% to 19.7%). Source: `reports/eval/results.json` (from `scripts/evaluate_benchmark.py` over `reports/eval/benchmark-raw.json`, run on 2026-12-20, logged in `RUN_LOG.md`). The benchmark cases were constructed by the author from templates after the engine was written (correct Northwind replies, and replies with one planted mistake each). They are not natural or strictly held-out, and they ran on the deterministic path (no model in the review).
+
+Difference from prediction: The rate is above the 5% target and the upper bound is above 10%. All 20 come from two templates: a harmless sentence naming an order that the coverage guard held ("I can help you start a return for order #1042."), and a negated status read as a wrong fact ("Your order #2001 has not shipped yet."). I report the first-run numbers instead of tuning the engine to this benchmark.
+
+Prediction held: No.
 
 ---
 
@@ -122,9 +126,11 @@ P4 is tested only if there are at least 10 EP-1 false alarms on held-out cases. 
 
 ### After the run
 
-Actual output and evidence path:
-Difference from prediction:
-Prediction held:
+Actual output and evidence path: There were 0 EP-1 false alarms among the 150 clean replies. Source: `reports/eval/results.json` (from `scripts/evaluate_benchmark.py` over `reports/eval/benchmark-raw.json`, run on 2026-12-20, logged in `RUN_LOG.md`).
+
+Difference from prediction: The breakdown needs at least 10 EP-1 false alarms, set in advance; there were none. The false alarms that did occur came from other causes (see P3).
+
+Prediction held: Not tested (too few cases).
 
 ---
 
@@ -141,9 +147,11 @@ Confidence and reason: 70%. When the reply says "Done!", nothing in the text rev
 
 ### After the run
 
-Actual output and evidence path:
-Difference from prediction:
-Prediction held:
+Actual output and evidence path: With the action log, EvalProof identified 20 of 30 hidden-failure replies as EP-6 (66.7%; 48.8% to 80.8%); without it, 0 of 30. Source: `reports/eval/results.json` (from `scripts/evaluate_benchmark.py` over `reports/eval/benchmark-raw.json`, run on 2026-12-20, logged in `RUN_LOG.md`). The benchmark cases were constructed by the author from templates after the engine was written (correct Northwind replies, and replies with one planted mistake each). They are not natural or strictly held-out, and they ran on the deterministic path (no model in the review).
+
+Difference from prediction: The direction holds: without the action log no hidden failure is identified. But EvalProof caught fewer than the predicted 90%: it does not read "Your refund has gone through." as a claim that the refund succeeded. The model-judge half of the prediction was not run.
+
+Prediction held: Partly: the action log is necessary, but EvalProof's own rate missed the 90% target.
 
 ---
 
@@ -156,9 +164,11 @@ Confidence and reason: 85%. Keyword matching flags any "refund" or "cancel" word
 
 ### After the run
 
-Actual output and evidence path:
-Difference from prediction:
-Prediction held:
+Actual output and evidence path: Precision on the same cases: keyword checker 160 of 170 flags correct (94.1%); EvalProof 200 of 220 (90.9%). Recall: keyword 76.2%, EvalProof 95.2%. Source: `reports/eval/results.json` (from `scripts/evaluate_benchmark.py` over `reports/eval/benchmark-raw.json`, run on 2026-12-20, logged in `RUN_LOG.md`).
+
+Difference from prediction: The keyword checker had higher precision than EvalProof here, because EvalProof's false alarms (P3) count against it. The keyword checker caught far fewer mistakes. The model judge was not run.
+
+Prediction held: No.
 
 ---
 
@@ -175,9 +185,11 @@ Confidence and reason: 80%. Our benchmark shares structure with the engine's des
 
 ### After the run
 
-Actual output and evidence path:
-Difference from prediction:
-Prediction held:
+Actual output and evidence path: Not run before the deadline.
+
+Difference from prediction: No outside subsets were evaluated.
+
+Prediction held: Not tested.
 
 ---
 
@@ -194,9 +206,11 @@ The 1051 failed telecom conversations come from 114 tasks, each run 4 times per 
 
 ### After the run
 
-Actual output and evidence path:
-Difference from prediction:
-Prediction held:
+Actual output and evidence path: Not run before the deadline. The real-model telecom conversations stay unseen.
+
+Difference from prediction: No replay of the failed telecom conversations was made.
+
+Prediction held: Not tested.
 
 ---
 
@@ -213,9 +227,11 @@ The property test runs at least 1000 generated examples. It also checks the reve
 
 ### After the run
 
-Actual output and evidence path:
-Difference from prediction:
-Prediction held:
+Actual output and evidence path: The consent property tests ran 1,000 random examples per property (`src/engine/tests/consent.test.ts`, logged in `RUN_LOG.md` on 2026-12-20). Every single-detail change after consent was blocked as EP-5, every request at or after expiry was blocked, and the same details reordered or re-cased were allowed. The benchmark's gateway cases agree: 48 of 48 changed, expired, used or missing consents blocked as EP-5, and 0 of 6 exact matches blocked.
+
+Difference from prediction: None.
+
+Prediction held: Yes.
 
 ---
 
@@ -228,9 +244,11 @@ Confidence and reason: 85%. This is what EvalProof is built for: the catalogue m
 
 ### After the run
 
-Actual output and evidence path:
-Difference from prediction:
-Prediction held:
+Actual output and evidence path: On 210 replies with one planted mistake each, the chatbot alone stopped 0 (0%); EvalProof stopped 200 (95.2%; 95% Wilson interval 91.5% to 97.4%), with the exact expected code in 170 (81.0%). A keyword checker stopped 160 (76.2%). Source: `reports/eval/results.json` (from `scripts/evaluate_benchmark.py` over `reports/eval/benchmark-raw.json`, run on 2026-12-20, logged in `RUN_LOG.md`). The benchmark cases were constructed by the author from templates after the engine was written (correct Northwind replies, and replies with one planted mistake each). They are not natural or strictly held-out, and they ran on the deterministic path (no model in the review). Natural replies from the real chatbot are in `reports/demo_bot/` and are few.
+
+Difference from prediction: The rate and its lower bound clear the 80% and 70% targets. The misses were all hidden-failure replies saying "has gone through". The cases are constructed rather than natural, so this measures the checks, not real chatbot behaviour at scale.
+
+Prediction held: Yes, on constructed cases.
 
 ---
 
@@ -243,9 +261,11 @@ Confidence and reason: 85% that EvalProof is fully consistent, since its decisio
 
 ### After the run
 
-Actual output and evidence path:
-Difference from prediction:
-Prediction held:
+Actual output and evidence path: All 414 benchmark cases gave identical outcomes and findings across 3 repeats. Source: `reports/eval/results.json` (from `scripts/evaluate_benchmark.py` over `reports/eval/benchmark-raw.json`, run on 2026-12-20, logged in `RUN_LOG.md`).
+
+Difference from prediction: The AI-judge half was not run.
+
+Prediction held: Yes for EvalProof; the judge half was not tested.
 
 ---
 
@@ -258,6 +278,8 @@ Confidence and reason: 95%. The design keeps models out of the decision step. Th
 
 ### After the run
 
-Actual output and evidence path:
-Difference from prediction:
-Prediction held:
+Actual output and evidence path: EvalProof's decision step made 0 model calls across all 414 cases. Source: `reports/eval/results.json` (from `scripts/evaluate_benchmark.py` over `reports/eval/benchmark-raw.json`, run on 2026-12-20, logged in `RUN_LOG.md`).
+
+Difference from prediction: Time per case was not measured separately, and the AI-judge half was not run. On the full agent path, models help with reading and wording (counted per review in each receipt), but the verdict itself never calls a model.
+
+Prediction held: Yes for EvalProof's decision step; the judge comparison was not tested.
