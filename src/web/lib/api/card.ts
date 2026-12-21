@@ -2,10 +2,6 @@ import { currentSession, json, noSession, readJson } from "@/lib/http";
 import { answerCard } from "@/lib/store";
 import { turnView } from "@/lib/view";
 
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
-export const maxDuration = 300;
-
 /** The customer confirms or cancels a confirmation card. The action runs only through the gateway, once. */
 export async function POST(request: Request): Promise<Response> {
   const session = await currentSession();

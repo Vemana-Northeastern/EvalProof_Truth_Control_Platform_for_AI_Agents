@@ -4,9 +4,6 @@ import { COOKIE, currentSession, json, noSession, readJson } from "@/lib/http";
 import { checkDisplayName, createSession, endSession } from "@/lib/store";
 import { sessionView } from "@/lib/view";
 
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
-
 /** Start a session with a display name only. The id goes in an HttpOnly cookie; nothing personal is stored. */
 export async function POST(request: Request): Promise<Response> {
   const body = await readJson(request);

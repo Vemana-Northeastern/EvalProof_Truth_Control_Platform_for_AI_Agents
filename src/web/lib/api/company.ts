@@ -2,9 +2,6 @@ import { currentSession, json, noSession, readJson } from "@/lib/http";
 import { setCompany } from "@/lib/store";
 import { sessionView } from "@/lib/view";
 
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
-
 /**
  * Use your own made-up company data ({ company: {...} }) or go back to the sample company ({ company: null }).
  * The input is validated, anything that looks like personal data is refused, and a new conversation starts.

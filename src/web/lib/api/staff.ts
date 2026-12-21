@@ -2,9 +2,6 @@ import { currentSession, json, noSession } from "@/lib/http";
 import { receipts } from "@/lib/store";
 import { turnView } from "@/lib/view";
 
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
-
 /** The staff view of this session: tickets for held replies, and every review with its findings. */
 export async function GET(): Promise<Response> {
   const session = await currentSession();
