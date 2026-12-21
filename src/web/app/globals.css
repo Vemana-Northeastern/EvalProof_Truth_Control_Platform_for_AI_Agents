@@ -1,0 +1,469 @@
+@import "tailwindcss";
+
+/* Ledger UI tokens (docs/UI_DESIGN.md, section 5.1). Dark is the default; light is opt-in with the theme toggle. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* Warm palette (light, the default): cream paper, warm ink, burnt-orange accent */
+  --color-white: #fffcf6;
+  --color-canvas: #f5efe6;
+  --color-ink: #201d19;
+  --color-muted: #62584e;
+  --color-lilac-50: #fbf3ea;
+  --color-lilac-100: #f6e4d4;
+  --color-lilac-200: #efd2bd;
+  --color-lilac-300: #dfa27a;
+  --color-lilac-500: #a24c1d;
+  --color-lilac-700: #7e3a14;
+  --color-mint-50: #eef4ee;
+  --color-mint-100: #dbe8dc;
+  --color-mint-300: #9cc3a3;
+  --color-mint-500: #2f7a4b;
+  --color-mint-700: #24623c;
+  --color-peach-50: #fdf6ec;
+  --color-peach-100: #fae6cf;
+  --color-peach-300: #f6c189;
+  --color-peach-500: #d98a4a;
+  --color-peach-700: #9a5a22;
+  --color-butter-50: #fbf5e6;
+  --color-butter-100: #f5e7c4;
+  --color-butter-300: #e6c77c;
+  --color-butter-600: #a87a24;
+  --color-butter-700: #7d5a17;
+  --color-rose-50: #fff1f1;
+  --color-rose-100: #ffdede;
+  --color-rose-300: #ff9b9b;
+  --color-rose-500: #e5202e;
+  --color-rose-700: #c4111f;
+  --color-sky-50: #eef3f8;
+  --color-sky-100: #dbe6f0;
+  --color-sky-300: #9fb9d3;
+  --color-sky-500: #2c5883;
+  --color-sky-700: #22466a;
+  /* Dark theme surfaces */
+  --color-ink-950: #110f0c;
+  --color-ink-900: #161511;
+  --color-ink-850: #1c1a16;
+  --color-ink-800: #23201b;
+  --color-ink-700: #312d26;
+  --color-ink-600: #443e35;
+  /* Semantic: status always also has an icon and a word */
+  --color-primary: #e39a68;
+  --color-primary-strong: #a24c1d;
+  --color-verified: #7cc495;
+  --color-verified-strong: #24623c;
+  --color-contradicted: #ff4d57;
+  --color-contradicted-strong: #d0111f;
+  --color-missing: #e6b85c;
+  --color-missing-strong: #7d5a17;
+  --color-simulated: #9fb9d3;
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono:
+    ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --shadow-soft: 0 1px 2px rgb(32 29 25 / 0.05), 0 10px 28px -10px rgb(32 29 25 / 0.16);
+  --shadow-lift: 0 2px 4px rgb(32 29 25 / 0.06), 0 26px 50px -18px rgb(162 76 29 / 0.28);
+  --animate-fade-up: fade-up 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-pulse-ring: pulse-ring 2.4s ease-out infinite;
+  --animate-scan: scan 3.2s linear infinite;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-float-slow: float 9s ease-in-out infinite;
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-caret: caret 1s steps(1) infinite;
+  --animate-dash: dash 1.6s linear infinite;
+  --animate-blob: blob 18s ease-in-out infinite;
+  --animate-pop: pop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  --animate-shimmer: shimmer 2.2s linear infinite;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgb(162 76 29 / 0.4);
+  }
+  70% {
+    box-shadow: 0 0 0 14px rgb(162 76 29 / 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgb(162 76 29 / 0);
+  }
+}
+@keyframes scan {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(400%);
+  }
+}
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes blob {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(30px, -40px) scale(1.08);
+  }
+  66% {
+    transform: translate(-25px, 20px) scale(0.95);
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes shimmer {
+  from {
+    background-position: -200% 0;
+  }
+  to {
+    background-position: 200% 0;
+  }
+}
+@keyframes dash {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+:root {
+  color-scheme: light;
+}
+html.dark {
+  color-scheme: dark;
+}
+
+body {
+  @apply bg-canvas text-ink antialiased dark:bg-ink-900 dark:text-slate-100;
+  font-family: var(--font-sans);
+}
+
+/* Revealed on scroll; hidden only once JavaScript has marked the page ready, so no-JS readers see everything. */
+.js .reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.js .reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+.grid-bg {
+  background-image:
+    linear-gradient(to right, rgb(162 76 29 / 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(162 76 29 / 0.06) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+.glow {
+  background:
+    radial-gradient(60% 50% at 50% 0%, rgb(124 140 255 / 0.28), transparent 70%),
+    radial-gradient(40% 40% at 85% 30%, rgb(78 211 154 / 0.12), transparent 70%);
+}
+.text-gradient {
+  color: #a24c1d;
+}
+.dark .text-gradient {
+  color: #e9a06d;
+}
+.pastel-mesh {
+  background:
+    radial-gradient(45% 55% at 12% 15%, rgb(250 230 207 / 0.85), transparent 70%),
+    radial-gradient(35% 45% at 88% 12%, rgb(239 210 189 / 0.7), transparent 70%),
+    radial-gradient(40% 50% at 72% 88%, rgb(219 232 220 / 0.7), transparent 70%);
+}
+.dark .pastel-mesh {
+  background:
+    radial-gradient(40% 50% at 15% 20%, rgb(162 76 29 / 0.22), transparent 70%),
+    radial-gradient(40% 50% at 75% 85%, rgb(36 98 60 / 0.18), transparent 70%);
+}
+.dot-bg {
+  background-image: radial-gradient(rgb(162 76 29 / 0.11) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .js .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Bars grow in when their section is revealed. */
+.js .reveal .grow-bar {
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.2s;
+}
+.js .reveal.is-visible .grow-bar {
+  transform: scaleX(1);
+}
+
+@keyframes flow-x {
+  to {
+    background-position: 14px 0;
+  }
+}
+@keyframes flow-y {
+  to {
+    background-position: 0 14px;
+  }
+}
+.flow-line {
+  animation-duration: 0.9s;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+/* Pip, the site guide */
+@keyframes pip-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-9px) rotate(2deg);
+  }
+}
+@keyframes pip-flap-l {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-22deg);
+  }
+}
+@keyframes pip-flap-r {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(22deg);
+  }
+}
+@keyframes pip-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.08);
+  }
+}
+@keyframes pip-sparkle {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.6);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(10px, -12px) scale(1.1);
+  }
+}
+@keyframes pip-wave {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-14deg);
+  }
+  75% {
+    transform: rotate(10deg);
+  }
+}
+@keyframes pip-zzz {
+  0% {
+    opacity: 0;
+    transform: translate(0, 4px);
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-8px, -14px);
+  }
+}
+@keyframes pip-shadow {
+  0%,
+  100% {
+    transform: translateX(-50%) scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: translateX(-50%) scale(0.8);
+    opacity: 0.5;
+  }
+}
+.pip-float {
+  animation: pip-float 4.5s ease-in-out infinite;
+}
+.pip-shadow {
+  animation: pip-shadow 4.5s ease-in-out infinite;
+}
+.pip-wing-l {
+  animation: pip-flap-l 0.5s ease-in-out infinite;
+}
+.pip-wing-r {
+  animation: pip-flap-r 0.5s ease-in-out infinite;
+}
+.pip-eyes {
+  animation: pip-blink 4s infinite;
+}
+.pip-closed,
+.pip-zzz {
+  opacity: 0;
+}
+.pip-sparkles path {
+  animation: pip-sparkle 1.8s ease-out infinite;
+}
+.pip-sparkles path:nth-child(2) {
+  animation-delay: 0.6s;
+}
+.pip-sparkles path:nth-child(3) {
+  animation-delay: 1.2s;
+}
+.pip:hover .pip-wand,
+.pip:focus-visible .pip-wand {
+  animation: pip-wave 0.9s ease-in-out 2;
+}
+.pip-asleep .pip-eyes {
+  opacity: 0;
+}
+.pip-asleep .pip-closed {
+  opacity: 1;
+}
+.pip-asleep .pip-zzz {
+  animation: pip-zzz 2.4s ease-in-out infinite;
+}
+.pip-asleep .pip-wing-l,
+.pip-asleep .pip-wing-r,
+.pip-asleep .pip-sparkles path {
+  animation: none;
+}
+.pip-asleep .pip-sparkles {
+  opacity: 0;
+}
+.pip-asleep .pip-float {
+  animation-duration: 8s;
+}
+.pip-flying .pip-wing-l,
+.pip-flying .pip-wing-r {
+  animation-duration: 0.22s;
+}
+.pip-flying .pip-shadow {
+  opacity: 0.2;
+}
+.pip-chasing,
+.pip-chasing * {
+  pointer-events: none !important;
+}
+.pip-chasing > div:first-child,
+.pip-flying > div:first-child {
+  display: none;
+}
+.arch-flow {
+  stroke-dasharray: 6 6;
+  animation: dash 1.2s linear infinite;
+}
+.arch-node rect {
+  transition:
+    transform 0.25s ease,
+    filter 0.25s ease;
+}
+.arch-node:hover rect {
+  filter: drop-shadow(0 8px 14px rgb(162 76 29 / 0.22));
+}
+/* Perched: the pointer is reaching for Pip, so it holds still, wakes up and can be clicked. */
+.pip-perched .pip-wing-l,
+.pip-perched .pip-wing-r {
+  animation-duration: 1.2s;
+}
+.pip-perched .pip-float {
+  animation-duration: 6s;
+}
+
+/* Stars Pip leaves behind while flying */
+@keyframes pip-spark {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.4) rotate(0deg);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx, 0), var(--dy, 16px)) scale(1) rotate(160deg);
+  }
+}
+.pip-spark {
+  position: absolute;
+  line-height: 1;
+  pointer-events: none;
+  text-shadow:
+    0 0 8px rgb(255 200 110 / 0.95),
+    0 0 16px rgb(240 138 93 / 0.6);
+  animation: pip-spark 1.3s ease-out forwards;
+}
+/* Resting at the screen edge after "Hide Pip": smaller, asleep, half peeking out; hover peeks a little further. */
+.pip-docked .pip {
+  transform: scale(0.82);
+  transition: transform 0.3s ease;
+}
+.pip-docked .pip:hover {
+  transform: scale(0.92);
+}

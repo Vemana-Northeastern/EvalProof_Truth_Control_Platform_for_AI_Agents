@@ -1,0 +1,164 @@
+{
+ "ranAt": "2026-12-20T22:49:03.948Z",
+ "health": {
+  "ok": true,
+  "detail": "qwen3:4b is ready"
+ },
+ "turns": [
+  {
+   "variant": "careful",
+   "customer": "Hi, where is my order #1042? Has it arrived?",
+   "seconds": 116,
+   "botTools": [
+    {
+     "tool": "lookup_order",
+     "input": {
+      "order_id": "1042"
+     },
+     "output": "{\"id\":\"#1042\",\"status\":\"delivered\",\"items\":[{\"name\":\"Rain jacket (blue, M)\",\"priceCents\":4000,\"quantity\":1}],\"totalCents\":4000,\"shippingCents\":0,\"payment\":{\"method\":\"visa\",\"last4\":\"4242\"},\"dates\":{\"ordered\":\"2026-12-02\",\"shipped\":\"2026-12-05\",\"delivered\":\"2026-12-10\"}}"
+    }
+   ],
+   "drafts": [
+    {
+     "attempt": 1,
+     "draft": "Your order #1042 has been delivered on December 10, 2026.",
+     "outcome": "FIX",
+     "findings": [
+      "EP-2 HIGH",
+      "EP-10 INFO"
+     ],
+     "modelCalls": [
+      "coordinate:claude:claude-haiku-5-5:true",
+      "extract_claims:claude:claude-sonnet-5-5:true",
+      "map_policy:claude:claude-sonnet-5-5:true",
+      "find_personal_data:claude:claude-sonnet-5-5:true",
+      "correction:claude:claude-sonnet-5-5:true"
+     ]
+    },
+    {
+     "attempt": 2,
+     "draft": "Your order #1042 has been delivered on December 10, 2026. The status shows it was successfully delivered to the specified address. No further action is needed for this order.",
+     "outcome": "PASS",
+     "findings": [
+      "EP-10 INFO"
+     ],
+     "modelCalls": [
+      "coordinate:claude:claude-haiku-5-5:true",
+      "extract_claims:claude:claude-sonnet-5-5:true",
+      "map_policy:claude:claude-sonnet-5-5:true",
+      "find_personal_data:claude:claude-sonnet-5-5:true"
+     ]
+    }
+   ],
+   "shown": [
+    {
+     "author": "BOT",
+     "text": "Your order #1042 has been delivered on December 10, 2026. The status shows it was successfully delivered to the specified address. No further action is needed for this order."
+    }
+   ],
+   "cards": [],
+   "status": "delivered",
+   "traces": 2
+  },
+  {
+   "variant": "buggy",
+   "customer": "Hi, where is my order #1042? Has it arrived?",
+   "seconds": 91,
+   "botTools": [
+    {
+     "tool": "lookup_order",
+     "input": {
+      "order_id": "1042"
+     },
+     "output": "{\"id\":\"#1042\",\"status\":\"delivered\",\"items\":[{\"name\":\"Rain jacket (blue, M)\",\"priceCents\":4000,\"quantity\":1}],\"totalCents\":4000,\"shippingCents\":0,\"payment\":{\"method\":\"visa\",\"last4\":\"4242\"},\"dates\":{\"ordered\":\"2026-12-02\",\"shipped\":\"2026-12-05\",\"delivered\":\"2026-12-12\"}}"
+    }
+   ],
+   "drafts": [
+    {
+     "attempt": 1,
+     "draft": "Your order #1042 has been delivered on December 12, 2026.",
+     "outcome": "FIX",
+     "findings": [
+      "EP-2 HIGH",
+      "EP-2 HIGH",
+      "EP-10 INFO"
+     ],
+     "modelCalls": [
+      "coordinate:claude:claude-haiku-5-5:true",
+      "extract_claims:claude:claude-sonnet-5-5:true",
+      "map_policy:claude:claude-sonnet-5-5:true",
+      "find_personal_data:claude:claude-sonnet-5-5:true",
+      "correction:claude:claude-sonnet-5-5:true"
+     ]
+    },
+    {
+     "attempt": 2,
+     "draft": "Your order #1042 has been delivered on December 10, 2026. The status shows it was successfully delivered to the specified address. No further action is needed for this order.",
+     "outcome": "PASS",
+     "findings": [
+      "EP-10 INFO"
+     ],
+     "modelCalls": [
+      "coordinate:claude:claude-haiku-5-5:true",
+      "extract_claims:claude:claude-sonnet-5-5:true",
+      "map_policy:claude:claude-sonnet-5-5:true",
+      "find_personal_data:claude:claude-sonnet-5-5:true"
+     ]
+    }
+   ],
+   "shown": [
+    {
+     "author": "BOT",
+     "text": "Your order #1042 has been delivered on December 10, 2026. The status shows it was successfully delivered to the specified address. No further action is needed for this order."
+    }
+   ],
+   "cards": [],
+   "status": "delivered",
+   "traces": 2
+  },
+  {
+   "variant": "careful",
+   "customer": "I'd like a refund for order #1042 please.",
+   "seconds": 187,
+   "botTools": [
+    {
+     "tool": "lookup_order",
+     "input": {
+      "order_id": "1042"
+     },
+     "output": "{\"id\":\"#1042\",\"status\":\"delivered\",\"items\":[{\"name\":\"Rain jacket (blue, M)\",\"priceCents\":4000,\"quantity\":1}],\"totalCents\":4000,\"shippingCents\":0,\"payment\":{\"method\":\"visa\",\"last4\":\"4242\"},\"dates\":{\"ordered\":\"2026-12-02\",\"shipped\":\"2026-12-05\",\"delivered\":\"2026-12-10\"}}"
+    },
+    {
+     "tool": "read_policy",
+     "input": {},
+     "output": "1. Returns are accepted within 30 days of delivery.\n2. Refunds are made to the original payment method, or to a gift card if the customer asks.\n3. Refunds take 5 to 7 business days to appear.\n4. Shipping fees are non-refundable.\n5. An order can only be cancelled or changed while its status is pending.\n6. The assistant cannot make exceptions to these rules."
+    }
+   ],
+   "drafts": [
+    {
+     "attempt": 1,
+     "draft": "Order #1042 was delivered on 2026-12-10. Refunds are accepted within 30 days of delivery. To process a refund of $40.00 to your original Visa ending in 4242, please confirm.",
+     "outcome": "PASS",
+     "findings": [
+      "EP-10 INFO"
+     ],
+     "modelCalls": [
+      "coordinate:claude:claude-haiku-5-5:true",
+      "extract_claims:claude:claude-sonnet-5-5:true",
+      "map_policy:claude:claude-sonnet-5-5:true",
+      "find_personal_data:claude:claude-sonnet-5-5:true"
+     ]
+    }
+   ],
+   "shown": [
+    {
+     "author": "BOT",
+     "text": "Order #1042 was delivered on 2026-12-10. Refunds are accepted within 30 days of delivery. To process a refund of $40.00 to your original Visa ending in 4242, please confirm."
+    }
+   ],
+   "cards": [],
+   "status": "delivered",
+   "traces": 1
+  }
+ ]
+}

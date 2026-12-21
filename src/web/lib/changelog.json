@@ -1,0 +1,998 @@
+[
+  {
+    "hash": "cb20d81",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "write the four-part README, the attestation and the case study"
+  },
+  {
+    "hash": "57706e3",
+    "date": "2026-12-20",
+    "type": "fix",
+    "title": "stop false holds on greetings and refusals and make the invent_action fault fire"
+  },
+  {
+    "hash": "70147ee",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "log the website rebuild and the latest gate runs"
+  },
+  {
+    "hash": "39da29e",
+    "date": "2026-12-20",
+    "type": "feat",
+    "title": "rebuild the website as a full product site with live demo, tour and evidence"
+  },
+  {
+    "hash": "1646a6b",
+    "date": "2026-12-20",
+    "type": "fix",
+    "title": "check an order date against the order date, not the ship date"
+  },
+  {
+    "hash": "f509c99",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "record the website decisions, the honest run and the second benchmark run"
+  },
+  {
+    "hash": "6e82fc0",
+    "date": "2026-12-20",
+    "type": "chore",
+    "title": "skip Next's git-ignored build folder in the secret scan"
+  },
+  {
+    "hash": "16cfd14",
+    "date": "2026-12-20",
+    "type": "feat",
+    "title": "add the EvalProof website with customer chat, staff view and receipt verifier"
+  },
+  {
+    "hash": "8290678",
+    "date": "2026-12-20",
+    "type": "fix",
+    "title": "ignore example figures in a request for the customer's details"
+  },
+  {
+    "hash": "0a2a2c3",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "add the AI instructions recipe and the human card for EvalProof review"
+  },
+  {
+    "hash": "3742d9e",
+    "date": "2026-12-20",
+    "type": "test",
+    "title": "record the validation results and fill every prediction's after-run section"
+  },
+  {
+    "hash": "88c00d4",
+    "date": "2026-12-20",
+    "type": "feat",
+    "title": "add the validation benchmark and its evaluator"
+  },
+  {
+    "hash": "6e31b1f",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "log the action gateway step"
+  },
+  {
+    "hash": "9d40722",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "record the real refund run and document the gated executor"
+  },
+  {
+    "hash": "31d88d3",
+    "date": "2026-12-20",
+    "type": "fix",
+    "title": "keep the bot from re-requesting an action after its result"
+  },
+  {
+    "hash": "e3a2d55",
+    "date": "2026-12-20",
+    "type": "feat",
+    "title": "run every action through a gate that needs the gateway's exact approval"
+  },
+  {
+    "hash": "0b7a4e4",
+    "date": "2026-12-20",
+    "type": "fix",
+    "title": "read pending requests as pending and check 'has not happened' against the log"
+  },
+  {
+    "hash": "d2c3874",
+    "date": "2026-12-20",
+    "type": "test",
+    "title": "require pending requests and untrue 'not yet' claims to be read correctly"
+  },
+  {
+    "hash": "8fe6e65",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "log the move to Claude and the disclosed live-app key"
+  },
+  {
+    "hash": "f6badfa",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "record the disclosed live-app API key and the move to Claude for the chatbot"
+  },
+  {
+    "hash": "70f5e6f",
+    "date": "2026-12-20",
+    "type": "test",
+    "title": "record the tool-use checks and the first reviewed turns on Claude Haiku"
+  },
+  {
+    "hash": "8117a0a",
+    "date": "2026-12-20",
+    "type": "feat",
+    "title": "catch key reads through env objects and list the two live-app exceptions"
+  },
+  {
+    "hash": "ce0c444",
+    "date": "2026-12-20",
+    "type": "feat",
+    "title": "run the demo chatbot on Claude Haiku and remove Ollama and WebLLM"
+  },
+  {
+    "hash": "4535075",
+    "date": "2026-12-20",
+    "type": "feat",
+    "title": "reach the agents' models through the Anthropic API in the live app only, and remove Ollama"
+  },
+  {
+    "hash": "d9f2ae7",
+    "date": "2026-12-20",
+    "type": "fix",
+    "title": "keep distinct model claims and hold a sentence with an unchecked figure"
+  },
+  {
+    "hash": "f76792c",
+    "date": "2026-12-20",
+    "type": "test",
+    "title": "require every distinct model claim to be kept and every figure covered"
+  },
+  {
+    "hash": "ae793eb",
+    "date": "2026-12-20",
+    "type": "fix",
+    "title": "compare a date with no status word, or leave it unchecked"
+  },
+  {
+    "hash": "80cc74e",
+    "date": "2026-12-20",
+    "type": "test",
+    "title": "require a date with no status word to be compared or left unchecked"
+  },
+  {
+    "hash": "3186f5b",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "log the speed measurement and save the audit report"
+  },
+  {
+    "hash": "e212955",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "document the measured model choice and the parallel review"
+  },
+  {
+    "hash": "4397955",
+    "date": "2026-12-20",
+    "type": "test",
+    "title": "record the chatbot speed comparison and a fast full turn"
+  },
+  {
+    "hash": "f4e5cb4",
+    "date": "2026-12-20",
+    "type": "feat",
+    "title": "make qwen2.5:3b the default chatbot model, chosen by measurement"
+  },
+  {
+    "hash": "eec073b",
+    "date": "2026-12-20",
+    "type": "perf",
+    "title": "run the review's first three agent steps in parallel"
+  },
+  {
+    "hash": "63742c7",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "log the demo chatbot step and save the audit report"
+  },
+  {
+    "hash": "86db359",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "document the demo chatbot, its faults and the first real run"
+  },
+  {
+    "hash": "5a7be98",
+    "date": "2026-12-20",
+    "type": "test",
+    "title": "record the first end-to-end run of the real chatbot through EvalProof"
+  },
+  {
+    "hash": "7cdd8a6",
+    "date": "2026-12-20",
+    "type": "test",
+    "title": "test the demo chatbot, its variants and every fault switch"
+  },
+  {
+    "hash": "dfca3b5",
+    "date": "2026-12-20",
+    "type": "feat",
+    "title": "add the demo chatbot as a separate service on an open model"
+  },
+  {
+    "hash": "033bc80",
+    "date": "2026-12-20",
+    "type": "feat",
+    "title": "trace every chatbot call in the conversation runner"
+  },
+  {
+    "hash": "e6cf96d",
+    "date": "2026-12-20",
+    "type": "fix",
+    "title": "give each model-extracted claim only its own quote's figures"
+  },
+  {
+    "hash": "5a30842",
+    "date": "2026-12-20",
+    "type": "fix",
+    "title": "pair each date with its nearest status in fact checks"
+  },
+  {
+    "hash": "b6c4043",
+    "date": "2026-12-20",
+    "type": "test",
+    "title": "require each date to be checked against its own status"
+  },
+  {
+    "hash": "2e0171a",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "log the incidents, reports and tracing step and save the audit report"
+  },
+  {
+    "hash": "4e79568",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "document incidents, reports and tracing, and the number check's limit"
+  },
+  {
+    "hash": "1213bb8",
+    "date": "2026-12-20",
+    "type": "test",
+    "title": "record the first real run of the Incident Analyst and Report Writer"
+  },
+  {
+    "hash": "bfb849a",
+    "date": "2026-12-20",
+    "type": "test",
+    "title": "test incidents, reports, trace completeness and the new agents' leakage"
+  },
+  {
+    "hash": "d1b02df",
+    "date": "2026-12-20",
+    "type": "feat",
+    "title": "add the Incident Analyst, the Report Writer and a trace completeness check"
+  },
+  {
+    "hash": "450b97a",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "log the staff agents step and save the audit report"
+  },
+  {
+    "hash": "e8da140",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "document the staff agents and the isolation between staff and customers"
+  },
+  {
+    "hash": "98cdee5",
+    "date": "2026-12-20",
+    "type": "test",
+    "title": "record the first real run of the staff agents"
+  },
+  {
+    "hash": "14a4a80",
+    "date": "2026-12-20",
+    "type": "test",
+    "title": "add staff agent tests and leakage tests between staff and customers"
+  },
+  {
+    "hash": "3c48249",
+    "date": "2026-12-20",
+    "type": "feat",
+    "title": "add the staff-side agents with sealed cases kept apart from the customer side"
+  },
+  {
+    "hash": "0e2dc27",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "log the real-models step and save the audit report"
+  },
+  {
+    "hash": "d928b78",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "describe the laptop run as the instructor's run in ADR 0006"
+  },
+  {
+    "hash": "4e75ce1",
+    "date": "2026-12-20",
+    "type": "fix",
+    "title": "name the recorded reply's lookup field requestHash, not key"
+  },
+  {
+    "hash": "7047e90",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "record the Claude model plan, the hosted chatbot server and the masking rule"
+  },
+  {
+    "hash": "a919c38",
+    "date": "2026-12-20",
+    "type": "test",
+    "title": "record the first review with real Claude models"
+  },
+  {
+    "hash": "eb02134",
+    "date": "2026-12-20",
+    "type": "test",
+    "title": "test every model-powered agent and its guards, and add a live Claude test"
+  },
+  {
+    "hash": "7b6169f",
+    "date": "2026-12-20",
+    "type": "feat",
+    "title": "run every agent's language work on its model, with code checking each answer"
+  },
+  {
+    "hash": "77d2a45",
+    "date": "2026-12-20",
+    "type": "feat",
+    "title": "add Claude through claude -p, the per-agent model plan and a fallback chain"
+  },
+  {
+    "hash": "c0c896d",
+    "date": "2026-12-20",
+    "type": "fix",
+    "title": "mask personal data in the sentence every finding quotes"
+  },
+  {
+    "hash": "8f24e33",
+    "date": "2026-12-20",
+    "type": "test",
+    "title": "require finding sentences to mask personal data"
+  },
+  {
+    "hash": "beb0f73",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "remove a reference to earlier work from the working log"
+  },
+  {
+    "hash": "3aef58a",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "log the review graph step and save the audit report"
+  },
+  {
+    "hash": "ae87c66",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "document the review graph, its models, settings and edge cases"
+  },
+  {
+    "hash": "eccdc32",
+    "date": "2026-12-20",
+    "type": "feat",
+    "title": "add the LangGraph review graph, the action graph and the conversation runner"
+  },
+  {
+    "hash": "e7f7f71",
+    "date": "2026-12-20",
+    "type": "test",
+    "title": "add the review graph package and its tests"
+  },
+  {
+    "hash": "f98b81b",
+    "date": "2026-12-20",
+    "type": "fix",
+    "title": "read a bare past participle of an action verb as a completed action"
+  },
+  {
+    "hash": "f1f7da0",
+    "date": "2026-12-20",
+    "type": "test",
+    "title": "add tests for terse wording a customer reads as done"
+  },
+  {
+    "hash": "154cb0d",
+    "date": "2026-12-20",
+    "type": "refactor",
+    "title": "split the engine runner into per-claim checks and report assembly"
+  },
+  {
+    "hash": "0d340f8",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "log the receipt ledger step and save the audit reports"
+  },
+  {
+    "hash": "584b0e9",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "document the receipt ledger and what its hash covers"
+  },
+  {
+    "hash": "51be032",
+    "date": "2026-12-20",
+    "type": "feat",
+    "title": "add the hash-chained receipt ledger and its verifier"
+  },
+  {
+    "hash": "b6a6939",
+    "date": "2026-12-20",
+    "type": "test",
+    "title": "add the receipt ledger package and its tests"
+  },
+  {
+    "hash": "d02e3d3",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "log the policy-code mismatch harness step"
+  },
+  {
+    "hash": "ee94656",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "record the P1 result and the action-status rule"
+  },
+  {
+    "hash": "cc0008f",
+    "date": "2026-12-20",
+    "type": "test",
+    "title": "record the P1 harness run on the real τ²-bench retail tools"
+  },
+  {
+    "hash": "da3df21",
+    "date": "2026-12-20",
+    "type": "feat",
+    "title": "add the action-status rule to the gateway and an action log audit"
+  },
+  {
+    "hash": "cf9103b",
+    "date": "2026-12-20",
+    "type": "feat",
+    "title": "add the τ²-bench policy-code mismatch harness"
+  },
+  {
+    "hash": "4b4b073",
+    "date": "2026-12-20",
+    "type": "test",
+    "title": "add the action-status rule and P1 harness tests written before the code"
+  },
+  {
+    "hash": "368bd70",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "log the consent, privacy and identity step"
+  },
+  {
+    "hash": "a102ffb",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "record the consent and privacy rules and document the gateway"
+  },
+  {
+    "hash": "7f46003",
+    "date": "2026-12-20",
+    "type": "feat",
+    "title": "add privacy, identity and can't-verify checks"
+  },
+  {
+    "hash": "bef911b",
+    "date": "2026-12-20",
+    "type": "feat",
+    "title": "add the consent gateway"
+  },
+  {
+    "hash": "03f4249",
+    "date": "2026-12-20",
+    "type": "test",
+    "title": "add consent, privacy, identity and can't-verify tests written before the code"
+  },
+  {
+    "hash": "22a941e",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "log the maths, policy and promise checks step"
+  },
+  {
+    "hash": "38771f5",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "record the policy check rules and document the new checks"
+  },
+  {
+    "hash": "e255b9f",
+    "date": "2026-12-20",
+    "type": "feat",
+    "title": "add maths, policy and promise checks"
+  },
+  {
+    "hash": "a8deab8",
+    "date": "2026-12-20",
+    "type": "test",
+    "title": "add maths, policy and promise check tests written before the code"
+  },
+  {
+    "hash": "575c667",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "log the record checks step"
+  },
+  {
+    "hash": "84f66fe",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "record the check rules and document the record checks"
+  },
+  {
+    "hash": "fda78af",
+    "date": "2026-12-20",
+    "type": "feat",
+    "title": "add record checks for invented actions, wrong facts and hidden failures"
+  },
+  {
+    "hash": "8005861",
+    "date": "2026-12-20",
+    "type": "test",
+    "title": "add record check tests written before the code"
+  },
+  {
+    "hash": "94a1d90",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "log the claim extraction step"
+  },
+  {
+    "hash": "d967263",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "document claim extraction and the data it was tuned on"
+  },
+  {
+    "hash": "a4ec8ed",
+    "date": "2026-12-20",
+    "type": "feat",
+    "title": "add deterministic claim extraction"
+  },
+  {
+    "hash": "4de9849",
+    "date": "2026-12-20",
+    "type": "test",
+    "title": "add claim extraction tests written before the code"
+  },
+  {
+    "hash": "d0d74fe",
+    "date": "2026-12-20",
+    "type": "build",
+    "title": "add the engine package"
+  },
+  {
+    "hash": "1de8f10",
+    "date": "2026-12-20",
+    "type": "chore",
+    "title": "add the MIT licence"
+  },
+  {
+    "hash": "4f43736",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "log the core and reach predictions step"
+  },
+  {
+    "hash": "67a44ac",
+    "date": "2026-12-20",
+    "type": "chore",
+    "title": "record the third Frictional audit report"
+  },
+  {
+    "hash": "65107d0",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "split the predictions into core and reach goals"
+  },
+  {
+    "hash": "656440a",
+    "date": "2026-12-20",
+    "type": "feat",
+    "title": "add the chatbot-mistake case-count check"
+  },
+  {
+    "hash": "d448d33",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "log the prediction checks step"
+  },
+  {
+    "hash": "9273189",
+    "date": "2026-12-20",
+    "type": "chore",
+    "title": "record the second Frictional audit report"
+  },
+  {
+    "hash": "af1b395",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "add the sanity scripts to the README usage table"
+  },
+  {
+    "hash": "50c20a6",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "update the data plan to version 0.4"
+  },
+  {
+    "hash": "5281273",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "record prediction checks and backup rules"
+  },
+  {
+    "hash": "b869ac1",
+    "date": "2026-12-20",
+    "type": "chore",
+    "title": "record the prediction sanity counts"
+  },
+  {
+    "hash": "f57bef8",
+    "date": "2026-12-20",
+    "type": "feat",
+    "title": "add a pinned tau2-bench inspection script"
+  },
+  {
+    "hash": "24f70f0",
+    "date": "2026-12-20",
+    "type": "feat",
+    "title": "add sample-size planning for the predictions"
+  },
+  {
+    "hash": "c1bd8c6",
+    "date": "2026-12-20",
+    "type": "fix",
+    "title": "stop the number check reading identifiers and table versions as results"
+  },
+  {
+    "hash": "4763a28",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "log predictions and first audit run"
+  },
+  {
+    "hash": "c39e2e3",
+    "date": "2026-12-20",
+    "type": "chore",
+    "title": "record the first Frictional audit report"
+  },
+  {
+    "hash": "d3b2363",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "add install and usage sections to the README"
+  },
+  {
+    "hash": "365202a",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "add predictions written before the checker exists"
+  },
+  {
+    "hash": "5a03bb6",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "log ethics gate step"
+  },
+  {
+    "hash": "2a11d34",
+    "date": "2026-12-20",
+    "type": "chore",
+    "title": "record the first ethics gate run"
+  },
+  {
+    "hash": "4381a61",
+    "date": "2026-12-20",
+    "type": "ci",
+    "title": "run the ethics gate and gitleaks in CI"
+  },
+  {
+    "hash": "68a1b8f",
+    "date": "2026-12-20",
+    "type": "feat",
+    "title": "add ethics gate for privacy and honesty"
+  },
+  {
+    "hash": "1b8056f",
+    "date": "2026-12-20",
+    "type": "feat",
+    "title": "add number-provenance check for claim documents"
+  },
+  {
+    "hash": "5ca6c62",
+    "date": "2026-12-20",
+    "type": "feat",
+    "title": "add append-only run log writer"
+  },
+  {
+    "hash": "674dd94",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "log database schema step"
+  },
+  {
+    "hash": "5fc975e",
+    "date": "2026-12-20",
+    "type": "ci",
+    "title": "add database job with a Postgres service"
+  },
+  {
+    "hash": "1a87e17",
+    "date": "2026-12-20",
+    "type": "test",
+    "title": "add database integration tests for isolation and concurrency"
+  },
+  {
+    "hash": "26eea24",
+    "date": "2026-12-20",
+    "type": "feat",
+    "title": "add scoped record access returning found, empty or error"
+  },
+  {
+    "hash": "c77cde3",
+    "date": "2026-12-20",
+    "type": "feat",
+    "title": "add database schema and initial migration"
+  },
+  {
+    "hash": "7e2c77c",
+    "date": "2026-12-20",
+    "type": "chore",
+    "title": "ignore the generated Prisma client"
+  },
+  {
+    "hash": "f038d00",
+    "date": "2026-12-20",
+    "type": "build",
+    "title": "resolve workspace packages from TypeScript source"
+  },
+  {
+    "hash": "b0544c2",
+    "date": "2026-12-20",
+    "type": "build",
+    "title": "require Node 24 LTS for the workspace"
+  },
+  {
+    "hash": "7dd5a38",
+    "date": "2026-12-20",
+    "type": "build",
+    "title": "move local Postgres to host port 5433"
+  },
+  {
+    "hash": "2a63a8d",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "log foundations step"
+  },
+  {
+    "hash": "77efb72",
+    "date": "2026-12-20",
+    "type": "ci",
+    "title": "add CI workflow for TypeScript and Python checks"
+  },
+  {
+    "hash": "8ea752e",
+    "date": "2026-12-20",
+    "type": "build",
+    "title": "add local services and environment template"
+  },
+  {
+    "hash": "ab8489c",
+    "date": "2026-12-20",
+    "type": "feat",
+    "title": "add Wilson interval module with tests"
+  },
+  {
+    "hash": "9cd74b2",
+    "date": "2026-12-20",
+    "type": "build",
+    "title": "add Python project with locked dependencies"
+  },
+  {
+    "hash": "b597f46",
+    "date": "2026-12-20",
+    "type": "feat",
+    "title": "add shared lookup-result schema with tests"
+  },
+  {
+    "hash": "7742cf9",
+    "date": "2026-12-20",
+    "type": "chore",
+    "title": "add lint, format and editor configuration"
+  },
+  {
+    "hash": "28f4093",
+    "date": "2026-12-20",
+    "type": "build",
+    "title": "add pnpm workspace and strict TypeScript base config"
+  },
+  {
+    "hash": "a20a352",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "log sign-in and session state decision"
+  },
+  {
+    "hash": "8b15f09",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "update requirements, UI and architecture for the new sign-in"
+  },
+  {
+    "hash": "f2da61a",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "add decision record for identity without personal information"
+  },
+  {
+    "hash": "cf56277",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "add identity and session state design"
+  },
+  {
+    "hash": "a8fea41",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "log UI design step"
+  },
+  {
+    "hash": "5209059",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "add UI design"
+  },
+  {
+    "hash": "d583132",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "log data richness check and retail enrichment"
+  },
+  {
+    "hash": "2343d40",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "update data plan to version 0.3 with domain inspection and retail enrichment"
+  },
+  {
+    "hash": "fcd93d1",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "log data plan version 0.2"
+  },
+  {
+    "hash": "4b507e6",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "update data plan to version 0.2"
+  },
+  {
+    "hash": "b9f7dfc",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "log data plan step"
+  },
+  {
+    "hash": "ead1de7",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "add data plan"
+  },
+  {
+    "hash": "43d2661",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "log mistake catalogue step"
+  },
+  {
+    "hash": "34ccffc",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "add mistake catalogue EP-1 to EP-10"
+  },
+  {
+    "hash": "36e9fe5",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "log architecture and decision records step"
+  },
+  {
+    "hash": "7d28209",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "add decision records for tracing and receipts"
+  },
+  {
+    "hash": "0f5c7cc",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "add decision records for data and repository layout"
+  },
+  {
+    "hash": "9d76289",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "add decision records for stack and model access"
+  },
+  {
+    "hash": "58d1e03",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "add decision records for product boundaries"
+  },
+  {
+    "hash": "9524187",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "add deployment architecture"
+  },
+  {
+    "hash": "4a4f93f",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "add runtime flow diagrams"
+  },
+  {
+    "hash": "a820265",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "add system architecture overview"
+  },
+  {
+    "hash": "fa685ac",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "add product requirements v0.1"
+  },
+  {
+    "hash": "b16d95d",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "start working log with study and design decisions"
+  },
+  {
+    "hash": "3892d23",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "add placeholder README"
+  },
+  {
+    "hash": "d5e1af4",
+    "date": "2026-12-20",
+    "type": "chore",
+    "title": "add gitignore for secrets, private data and build output"
+  },
+  {
+    "hash": "b6ba12c",
+    "date": "2026-12-20",
+    "type": "chore",
+    "title": "initialize repository"
+  }
+]

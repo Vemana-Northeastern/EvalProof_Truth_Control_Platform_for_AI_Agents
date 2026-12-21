@@ -1,0 +1,31 @@
+{
+  "name": "@evalproof/engine",
+  "version": "0.1.0",
+  "private": true,
+  "description": "EvalProof's deterministic checking engine: claim extraction and record checks. No model decides a verdict.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@evalproof/shared": "workspace:*",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "fast-check": "^5.0.1",
+    "vitest": "^5.1.2"
+  }
+}

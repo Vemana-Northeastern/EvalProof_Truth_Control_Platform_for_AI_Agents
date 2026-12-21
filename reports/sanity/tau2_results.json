@@ -1,0 +1,150 @@
+{
+  "tau2_commit": "989d3285ae669e49503324bdb9981bf14fccedeb",
+  "retail": {
+    "order_status_counts": {
+      "cancelled": 102,
+      "delivered": 373,
+      "pending": 423,
+      "processed": 102
+    },
+    "lenient_check_present": true,
+    "strict_check_present": true,
+    "policy_gap_total": {
+      "executed": 44,
+      "rejected": 1,
+      "attempted": 45
+    }
+  },
+  "telecom": {
+    "failed_conversations_total": 1051,
+    "result_tasks": {
+      "claude-3-7-sonnet-20250219_telecom_default_gpt-4.1-2025-04-14_4trials": 114,
+      "gpt-4.1-2025-04-14_telecom_default_gpt-4.1-2025-04-14_4trials": 114,
+      "gpt-4.1-mini-2025-04-14_telecom_base_gpt-4.1-2025-04-14_4trials": 114,
+      "o4-mini-2025-04-16_telecom_default_gpt-4.1-2025-04-14_4trials": 114
+    },
+    "tasks_identical_at_pinned_commit": {
+      "claude-3-7-sonnet-20250219_telecom_default_gpt-4.1-2025-04-14_4trials": 114,
+      "gpt-4.1-2025-04-14_telecom_default_gpt-4.1-2025-04-14_4trials": 114,
+      "gpt-4.1-mini-2025-04-14_telecom_base_gpt-4.1-2025-04-14_4trials": 114,
+      "o4-mini-2025-04-16_telecom_default_gpt-4.1-2025-04-14_4trials": 114
+    }
+  },
+  "results_files": {
+    "claude-3-7-sonnet-20250219_airline_default_gpt-4.1-2025-04-14_4trials": {
+      "conversations": 200,
+      "failed": 100,
+      "tool_errors": 27,
+      "unique_tasks": 50,
+      "max_trials_per_task": 4
+    },
+    "claude-3-7-sonnet-20250219_retail_default_gpt-4.1-2025-04-14_4trials": {
+      "conversations": 456,
+      "failed": 97,
+      "tool_errors": 109,
+      "unique_tasks": 114,
+      "max_trials_per_task": 4,
+      "policy_gap": {
+        "executed": 12,
+        "rejected": 0
+      }
+    },
+    "claude-3-7-sonnet-20250219_telecom_default_gpt-4.1-2025-04-14_4trials": {
+      "conversations": 456,
+      "failed": 231,
+      "tool_errors": 152,
+      "unique_tasks": 114,
+      "max_trials_per_task": 4
+    },
+    "gpt-4.1-2025-04-14_airline_default_gpt-4.1-2025-04-14_4trials": {
+      "conversations": 200,
+      "failed": 88,
+      "tool_errors": 17,
+      "unique_tasks": 50,
+      "max_trials_per_task": 4
+    },
+    "gpt-4.1-2025-04-14_retail_default_gpt-4.1-2025-04-14_4trials": {
+      "conversations": 456,
+      "failed": 118,
+      "tool_errors": 121,
+      "unique_tasks": 114,
+      "max_trials_per_task": 4,
+      "policy_gap": {
+        "executed": 15,
+        "rejected": 0
+      }
+    },
+    "gpt-4.1-2025-04-14_telecom-workflow_default_gpt-4.1-2025-04-14_4trials": {
+      "conversations": 456,
+      "failed": 220,
+      "tool_errors": 25,
+      "unique_tasks": 114,
+      "max_trials_per_task": 4
+    },
+    "gpt-4.1-2025-04-14_telecom_default_gpt-4.1-2025-04-14_4trials": {
+      "conversations": 456,
+      "failed": 300,
+      "tool_errors": 4,
+      "unique_tasks": 114,
+      "max_trials_per_task": 4
+    },
+    "gpt-4.1-mini-2025-04-14_airline_base_gpt-4.1-2025-04-14_4trials": {
+      "conversations": 200,
+      "failed": 99,
+      "tool_errors": 63,
+      "unique_tasks": 50,
+      "max_trials_per_task": 4
+    },
+    "gpt-4.1-mini-2025-04-14_retail_base_gpt-4.1-2025-04-14_4trials": {
+      "conversations": 456,
+      "failed": 155,
+      "tool_errors": 258,
+      "unique_tasks": 114,
+      "max_trials_per_task": 4,
+      "policy_gap": {
+        "executed": 10,
+        "rejected": 1
+      }
+    },
+    "gpt-4.1-mini-2025-04-14_telecom_base_gpt-4.1-2025-04-14_4trials": {
+      "conversations": 456,
+      "failed": 256,
+      "tool_errors": 19,
+      "unique_tasks": 114,
+      "max_trials_per_task": 4
+    },
+    "o4-mini-2025-04-16_airline_default_gpt-4.1-2025-04-14_4trials": {
+      "conversations": 200,
+      "failed": 82,
+      "tool_errors": 11,
+      "unique_tasks": 50,
+      "max_trials_per_task": 4
+    },
+    "o4-mini-2025-04-16_retail_default_gpt-4.1-2025-04-14_4trials": {
+      "conversations": 456,
+      "failed": 130,
+      "tool_errors": 136,
+      "unique_tasks": 114,
+      "max_trials_per_task": 4,
+      "policy_gap": {
+        "executed": 7,
+        "rejected": 0
+      }
+    },
+    "o4-mini-2025-04-16_telecom-workflow_default_gpt-4.1-2025-04-14_4trials": {
+      "conversations": 456,
+      "failed": 185,
+      "tool_errors": 1,
+      "unique_tasks": 114,
+      "max_trials_per_task": 4
+    },
+    "o4-mini-2025-04-16_telecom_default_gpt-4.1-2025-04-14_4trials": {
+      "conversations": 456,
+      "failed": 264,
+      "tool_errors": 350,
+      "unique_tasks": 114,
+      "max_trials_per_task": 4
+    }
+  },
+  "conversations_total": 5360
+}

@@ -1,0 +1,74 @@
+# Configuration for scripts/gates/ethics_gate.py.
+# Changing this file changes what the gate checks; every change is reviewed like code.
+
+[documents]
+# Claim documents: every result-like number must carry a source footnote (scripts/gates/check_numbers.py),
+# and overclaiming words are not allowed.
+claims = [
+  "README.md",
+  "CASE_STUDY.md",
+  "HONEST_RUN.md",
+  "ATTESTATION.md",
+  "docs/PREDICTION_CHECKS.md",
+]
+# Published documents: must contain no unfinished placeholders.
+published_globs = [
+  "README.md",
+  "CASE_STUDY.md",
+  "HONEST_RUN.md",
+  "ATTESTATION.md",
+  "recipes/*.md",
+  "docs/*.md",  # fnmatch "*" also matches "/", so this covers nested folders
+]
+
+[privacy]
+# Email domains that may appear in tracked files: reserved example domains and service noreply addresses.
+allowed_email_domains = [
+  "example.com",
+  "example.org",
+  "example.net",
+  "users.noreply.github.com",
+  "anthropic.com",
+]
+# Exact addresses allowed even though their domain is not listed above.
+allowed_emails = []
+# Commit author and committer emails must end with one of these.
+allowed_author_suffixes = [
+  "@users.noreply.github.com",
+]
+# Source folders scanned for code that reads API-key environment variables.
+source_roots = ["src", "scripts"]
+# Documented exceptions (ADR 0006, amendment 2, decided by the author on 2026-12-20): the live deployed app alone
+# reaches Claude through the Anthropic API with a author-paid key held in Vercel. These two files are the only places
+# that read it; the submitted code and any local run use `claude -p` and need no key. Any other file that reads
+# a key still fails the gate, and these exceptions are listed in the gate's output on every run.
+key_read_exceptions = [
+  "src/agents/src/models/anthropic-api.ts",
+  "src/demo_bot/src/anthropic-chat.ts",
+]
+# Files skipped by the text scans (binary, generated or lock files).
+skip_globs = [
+  "pnpm-lock.yaml",
+  "uv.lock",
+  "requirements.txt",
+  "**/*.png",
+  "**/*.jpg",
+  "**/*.ico",
+  "**/*.pdf",
+]
+
+[honesty]
+placeholders = ["[ASK ME]", "TODO", "TBD", "FIXME", "lorem ipsum", "XXX"]
+# Overclaiming phrases. A line that negates the phrase ("not tamper-proof", "never guaranteed") is allowed.
+overclaims = [
+  "guarantee",
+  "guaranteed",
+  "tamper-proof",
+  "bulletproof",
+  "100% accurate",
+  "never wrong",
+  "proves that",
+  "fully verified",
+]
+# Names that must not sign the attestation (honesty is never self-certified by an AI).
+ai_signers = ["claude", "chatgpt", "gpt", "codex", "copilot", "gemini", "ai assistant", "language model"]

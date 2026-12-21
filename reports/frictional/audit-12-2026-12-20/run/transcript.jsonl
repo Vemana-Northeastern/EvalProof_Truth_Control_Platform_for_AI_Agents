@@ -1,0 +1,169 @@
+{"t": 2.824, "phase": "setup", "n": 1, "stream": "stdout", "line": "Scope: all 8 workspace projects"}
+{"t": 2.85, "phase": "setup", "n": 1, "stream": "stdout", "line": "Lockfile is up to date, resolution step is skipped"}
+{"t": 2.872, "phase": "setup", "n": 1, "stream": "stdout", "line": "Progress: resolved 1, reused 0, downloaded 0, added 0"}
+{"t": 2.891, "phase": "setup", "n": 1, "stream": "stdout", "line": "Packages: +341"}
+{"t": 2.891, "phase": "setup", "n": 1, "stream": "stdout", "line": "++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++"}
+{"t": 3.872, "phase": "setup", "n": 1, "stream": "stdout", "line": "Progress: resolved 341, reused 0, downloaded 99, added 91"}
+{"t": 4.873, "phase": "setup", "n": 1, "stream": "stdout", "line": "Progress: resolved 341, reused 0, downloaded 110, added 99"}
+{"t": 5.878, "phase": "setup", "n": 1, "stream": "stdout", "line": "Progress: resolved 341, reused 0, downloaded 192, added 190"}
+{"t": 6.874, "phase": "setup", "n": 1, "stream": "stdout", "line": "Progress: resolved 341, reused 0, downloaded 220, added 209"}
+{"t": 7.875, "phase": "setup", "n": 1, "stream": "stdout", "line": "Progress: resolved 341, reused 0, downloaded 283, added 273"}
+{"t": 8.877, "phase": "setup", "n": 1, "stream": "stdout", "line": "Progress: resolved 341, reused 0, downloaded 326, added 326"}
+{"t": 9.88, "phase": "setup", "n": 1, "stream": "stdout", "line": "Progress: resolved 341, reused 0, downloaded 336, added 336"}
+{"t": 10.88, "phase": "setup", "n": 1, "stream": "stdout", "line": "Progress: resolved 341, reused 0, downloaded 339, added 337"}
+{"t": 13.047, "phase": "setup", "n": 1, "stream": "stdout", "line": "Progress: resolved 341, reused 0, downloaded 340, added 337"}
+{"t": 13.733, "phase": "setup", "n": 1, "stream": "stdout", "line": "Progress: resolved 341, reused 0, downloaded 341, added 341, done"}
+{"t": 13.983, "phase": "setup", "n": 1, "stream": "stdout", "line": ".../node_modules/@prisma/engines postinstall$ node scripts/postinstall.js"}
+{"t": 13.999, "phase": "setup", "n": 1, "stream": "stdout", "line": ".../esbuild@0.28.2/node_modules/esbuild postinstall$ node install.js"}
+{"t": 14.034, "phase": "setup", "n": 1, "stream": "stdout", "line": ".../esbuild@0.28.2/node_modules/esbuild postinstall: Done"}
+{"t": 14.673, "phase": "setup", "n": 1, "stream": "stdout", "line": ".../node_modules/@prisma/engines postinstall: Done"}
+{"t": 14.718, "phase": "setup", "n": 1, "stream": "stdout", "line": ".../node_modules/prisma preinstall$ node scripts/preinstall-entry.js"}
+{"t": 14.744, "phase": "setup", "n": 1, "stream": "stdout", "line": ".../node_modules/prisma preinstall: Done"}
+{"t": 14.969, "phase": "setup", "n": 1, "stream": "stdout", "line": ""}
+{"t": 14.969, "phase": "setup", "n": 1, "stream": "stdout", "line": "devDependencies:"}
+{"t": 14.969, "phase": "setup", "n": 1, "stream": "stdout", "line": "+ @eslint/js 10.0.1"}
+{"t": 14.969, "phase": "setup", "n": 1, "stream": "stdout", "line": "+ eslint 10.17.0"}
+{"t": 14.969, "phase": "setup", "n": 1, "stream": "stdout", "line": "+ prettier 3.10.3"}
+{"t": 14.969, "phase": "setup", "n": 1, "stream": "stdout", "line": "+ typescript 6.0.3"}
+{"t": 14.969, "phase": "setup", "n": 1, "stream": "stdout", "line": "+ typescript-eslint 8.76.0"}
+{"t": 14.969, "phase": "setup", "n": 1, "stream": "stdout", "line": ""}
+{"t": 14.986, "phase": "setup", "n": 1, "stream": "stdout", "line": "Done in 12.3s using pnpm v9.15.9"}
+{"t": 20.179, "phase": "setup", "n": 2, "stream": "stderr", "line": "debconf: delaying package configuration, since apt-utils is not installed"}
+{"t": 27.988, "phase": "setup", "n": 2, "stream": "stderr", "line": "WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv"}
+{"t": 29.069, "phase": "test", "n": 1, "stream": "stdout", "line": "Scope: 7 of 8 workspace projects"}
+{"t": 29.07, "phase": "test", "n": 1, "stream": "stdout", "line": "src/ledger test$ vitest run"}
+{"t": 29.07, "phase": "test", "n": 1, "stream": "stdout", "line": "src/shared test$ vitest run"}
+{"t": 29.38, "phase": "test", "n": 1, "stream": "stdout", "line": "src/shared test: \u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv5.1.2 \u001b[39m\u001b[90m/work/src/shared\u001b[39m"}
+{"t": 29.39, "phase": "test", "n": 1, "stream": "stdout", "line": "src/ledger test: \u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv5.1.2 \u001b[39m\u001b[90m/work/src/ledger\u001b[39m"}
+{"t": 29.822, "phase": "test", "n": 1, "stream": "stdout", "line": "src/shared test:  \u001b[32m✓\u001b[39m tests/lookup-result.test.ts \u001b[2m(\u001b[22m\u001b[2m6 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 8\u001b[2mms\u001b[22m\u001b[39m"}
+{"t": 29.828, "phase": "test", "n": 1, "stream": "stdout", "line": "src/shared test: \u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m"}
+{"t": 29.829, "phase": "test", "n": 1, "stream": "stdout", "line": "src/shared test: \u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m6 passed\u001b[39m\u001b[22m\u001b[90m (6)\u001b[39m"}
+{"t": 29.829, "phase": "test", "n": 1, "stream": "stdout", "line": "src/shared test: \u001b[2m   Start at \u001b[22m 03:19:04"}
+{"t": 29.829, "phase": "test", "n": 1, "stream": "stdout", "line": "src/shared test: \u001b[2m   Duration \u001b[22m 440ms\u001b[2m (transform 53%, import 24%, worker 18%, tests 5%, environment 1%)\u001b[22m"}
+{"t": 29.874, "phase": "test", "n": 1, "stream": "stdout", "line": "src/shared test: Done"}
+{"t": 30.334, "phase": "test", "n": 1, "stream": "stdout", "line": "src/ledger test:  \u001b[32m✓\u001b[39m tests/ledger.test.ts \u001b[2m(\u001b[22m\u001b[2m22 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[33m 455\u001b[2mms\u001b[22m\u001b[39m"}
+{"t": 30.337, "phase": "test", "n": 1, "stream": "stdout", "line": "src/ledger test: \u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m"}
+{"t": 30.337, "phase": "test", "n": 1, "stream": "stdout", "line": "src/ledger test: \u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m22 passed\u001b[39m\u001b[22m\u001b[90m (22)\u001b[39m"}
+{"t": 30.337, "phase": "test", "n": 1, "stream": "stdout", "line": "src/ledger test: \u001b[2m   Start at \u001b[22m 03:19:04"}
+{"t": 30.337, "phase": "test", "n": 1, "stream": "stdout", "line": "src/ledger test: \u001b[2m   Duration \u001b[22m 941ms\u001b[2m (tests 69%, import 19%, transform 11%, worker 1%)\u001b[22m"}
+{"t": 30.36, "phase": "test", "n": 1, "stream": "stdout", "line": "src/ledger test: Done"}
+{"t": 30.361, "phase": "test", "n": 1, "stream": "stdout", "line": "src/db test$ vitest run --dir tests/unit"}
+{"t": 30.361, "phase": "test", "n": 1, "stream": "stdout", "line": "src/engine test$ vitest run"}
+{"t": 30.574, "phase": "test", "n": 1, "stream": "stdout", "line": "src/engine test: \u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv5.1.2 \u001b[39m\u001b[90m/work/src/engine\u001b[39m"}
+{"t": 30.576, "phase": "test", "n": 1, "stream": "stdout", "line": "src/db test: \u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv5.1.2 \u001b[39m\u001b[90m/work/src/db\u001b[39m"}
+{"t": 30.819, "phase": "test", "n": 1, "stream": "stdout", "line": "src/db test:  \u001b[32m✓\u001b[39m tests/unit/scoped-records.test.ts \u001b[2m(\u001b[22m\u001b[2m6 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 6\u001b[2mms\u001b[22m\u001b[39m"}
+{"t": 30.822, "phase": "test", "n": 1, "stream": "stdout", "line": "src/db test: \u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m"}
+{"t": 30.822, "phase": "test", "n": 1, "stream": "stdout", "line": "src/db test: \u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m6 passed\u001b[39m\u001b[22m\u001b[90m (6)\u001b[39m"}
+{"t": 30.822, "phase": "test", "n": 1, "stream": "stdout", "line": "src/db test: \u001b[2m   Start at \u001b[22m 03:19:05"}
+{"t": 30.822, "phase": "test", "n": 1, "stream": "stdout", "line": "src/db test: \u001b[2m   Duration \u001b[22m 242ms\u001b[2m (transform 67%, import 28%, tests 4%, worker 1%)\u001b[22m"}
+{"t": 30.889, "phase": "test", "n": 1, "stream": "stdout", "line": "src/db test: Done"}
+{"t": 31.009, "phase": "test", "n": 1, "stream": "stdout", "line": "src/engine test:  \u001b[32m✓\u001b[39m tests/check-records.test.ts \u001b[2m(\u001b[22m\u001b[2m40 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 28\u001b[2mms\u001b[22m\u001b[39m"}
+{"t": 31.162, "phase": "test", "n": 1, "stream": "stdout", "line": "src/engine test:  \u001b[32m✓\u001b[39m tests/extract-claims.test.ts \u001b[2m(\u001b[22m\u001b[2m55 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 39\u001b[2mms\u001b[22m\u001b[39m"}
+{"t": 31.278, "phase": "test", "n": 1, "stream": "stdout", "line": "src/engine test:  \u001b[32m✓\u001b[39m tests/check-rules.test.ts \u001b[2m(\u001b[22m\u001b[2m24 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 18\u001b[2mms\u001b[22m\u001b[39m"}
+{"t": 31.403, "phase": "test", "n": 1, "stream": "stdout", "line": "src/engine test:  \u001b[32m✓\u001b[39m tests/action-policy.test.ts \u001b[2m(\u001b[22m\u001b[2m18 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 27\u001b[2mms\u001b[22m\u001b[39m"}
+{"t": 31.61, "phase": "test", "n": 1, "stream": "stdout", "line": "src/engine test:  \u001b[32m✓\u001b[39m tests/consent.test.ts \u001b[2m(\u001b[22m\u001b[2m19 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 100\u001b[2mms\u001b[22m\u001b[39m"}
+{"t": 31.732, "phase": "test", "n": 1, "stream": "stdout", "line": "src/engine test:  \u001b[32m✓\u001b[39m tests/check-privacy.test.ts \u001b[2m(\u001b[22m\u001b[2m21 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 21\u001b[2mms\u001b[22m\u001b[39m"}
+{"t": 31.897, "phase": "test", "n": 1, "stream": "stdout", "line": "src/engine test:  \u001b[32m✓\u001b[39m tests/check-properties.test.ts \u001b[2m(\u001b[22m\u001b[2m2 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 71\u001b[2mms\u001b[22m\u001b[39m"}
+{"t": 31.998, "phase": "test", "n": 1, "stream": "stdout", "line": "src/engine test:  \u001b[32m✓\u001b[39m tests/sentences.test.ts \u001b[2m(\u001b[22m\u001b[2m5 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 15\u001b[2mms\u001b[22m\u001b[39m"}
+{"t": 32.001, "phase": "test", "n": 1, "stream": "stdout", "line": "src/engine test: \u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m8 passed\u001b[39m\u001b[22m\u001b[90m (8)\u001b[39m"}
+{"t": 32.002, "phase": "test", "n": 1, "stream": "stdout", "line": "src/engine test: \u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m184 passed\u001b[39m\u001b[22m\u001b[90m (184)\u001b[39m"}
+{"t": 32.002, "phase": "test", "n": 1, "stream": "stdout", "line": "src/engine test: \u001b[2m   Start at \u001b[22m 03:19:05"}
+{"t": 32.002, "phase": "test", "n": 1, "stream": "stdout", "line": "src/engine test: \u001b[2m   Duration \u001b[22m 1.42s\u001b[2m (import 39%, tests 34%, transform 25%, worker 2%)\u001b[22m"}
+{"t": 32.002, "phase": "test", "n": 1, "stream": "stdout", "line": "src/engine test: \u001b[2m    Isolate \u001b[22m \u001b[33m8 workers spawned\u001b[39m\u001b[2m · ~53ms startup each (spawn + environment, per file)\u001b[22m"}
+{"t": 32.002, "phase": "test", "n": 1, "stream": "stdout", "line": "src/engine test: \u001b[2m            \u001b[22m \u001b[2mat least ~374ms faster with \u001b[22m\u001b[33misolate: false\u001b[39m\u001b[2m — reuses workers across files instead of one per file\u001b[22m"}
+{"t": 32.009, "phase": "test", "n": 1, "stream": "stdout", "line": "src/engine test: Done"}
+{"t": 32.01, "phase": "test", "n": 1, "stream": "stdout", "line": "src/agents test$ vitest run"}
+{"t": 32.15, "phase": "test", "n": 1, "stream": "stdout", "line": "src/agents test: \u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv5.1.2 \u001b[39m\u001b[90m/work/src/agents\u001b[39m"}
+{"t": 32.907, "phase": "test", "n": 1, "stream": "stdout", "line": "src/agents test:  \u001b[32m✓\u001b[39m tests/model-agents.test.ts \u001b[2m(\u001b[22m\u001b[2m32 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 174\u001b[2mms\u001b[22m\u001b[39m"}
+{"t": 33.963, "phase": "test", "n": 1, "stream": "stdout", "line": "src/agents test:  \u001b[32m✓\u001b[39m tests/review-graph.test.ts \u001b[2m(\u001b[22m\u001b[2m34 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[33m 741\u001b[2mms\u001b[22m\u001b[39m"}
+{"t": 33.963, "phase": "test", "n": 1, "stream": "stdout", "line": "src/agents test:    \u001b[32m✓\u001b[39m property: splitting claims across specialists never changes the engine's verdict \u001b[2m(1)\u001b[22m"}
+{"t": 33.963, "phase": "test", "n": 1, "stream": "stdout", "line": "src/agents test:      \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m gives the same findings, verdicts and outcome as the engine alone (300 random replies)\u001b[33m 518\u001b[2mms\u001b[22m\u001b[39m"}
+{"t": 34.405, "phase": "test", "n": 1, "stream": "stdout", "line": "src/agents test:  \u001b[32m✓\u001b[39m tests/actions-and-turns.test.ts \u001b[2m(\u001b[22m\u001b[2m23 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 149\u001b[2mms\u001b[22m\u001b[39m"}
+{"t": 34.731, "phase": "test", "n": 1, "stream": "stdout", "line": "src/agents test:  \u001b[32m✓\u001b[39m tests/staff.test.ts \u001b[2m(\u001b[22m\u001b[2m14 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 52\u001b[2mms\u001b[22m\u001b[39m"}
+{"t": 35.114, "phase": "test", "n": 1, "stream": "stdout", "line": "src/agents test:  \u001b[32m✓\u001b[39m tests/insights.test.ts \u001b[2m(\u001b[22m\u001b[2m13 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 118\u001b[2mms\u001b[22m\u001b[39m"}
+{"t": 35.508, "phase": "test", "n": 1, "stream": "stdout", "line": "src/agents test:  \u001b[32m✓\u001b[39m tests/leakage.test.ts \u001b[2m(\u001b[22m\u001b[2m5 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 63\u001b[2mms\u001b[22m\u001b[39m"}
+{"t": 35.8, "phase": "test", "n": 1, "stream": "stdout", "line": "src/agents test:  \u001b[32m✓\u001b[39m tests/models.test.ts \u001b[2m(\u001b[22m\u001b[2m7 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 19\u001b[2mms\u001b[22m\u001b[39m"}
+{"t": 36.164, "phase": "test", "n": 1, "stream": "stdout", "line": "src/agents test:  \u001b[32m✓\u001b[39m tests/executor.test.ts \u001b[2m(\u001b[22m\u001b[2m5 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 46\u001b[2mms\u001b[22m\u001b[39m"}
+{"t": 36.168, "phase": "test", "n": 1, "stream": "stdout", "line": "src/agents test: \u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m8 passed\u001b[39m\u001b[22m\u001b[90m (8)\u001b[39m"}
+{"t": 36.168, "phase": "test", "n": 1, "stream": "stdout", "line": "src/agents test: \u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m133 passed\u001b[39m\u001b[22m\u001b[90m (133)\u001b[39m"}
+{"t": 36.169, "phase": "test", "n": 1, "stream": "stdout", "line": "src/agents test: \u001b[2m   Start at \u001b[22m 03:19:06"}
+{"t": 36.169, "phase": "test", "n": 1, "stream": "stdout", "line": "src/agents test: \u001b[2m   Duration \u001b[22m 4.02s\u001b[2m (import 54%, tests 38%, transform 8%)\u001b[22m"}
+{"t": 36.169, "phase": "test", "n": 1, "stream": "stdout", "line": "src/agents test: \u001b[2m    Isolate \u001b[22m \u001b[33m8 workers spawned\u001b[39m\u001b[2m · ~48ms startup each (spawn + environment, per file)\u001b[22m"}
+{"t": 36.169, "phase": "test", "n": 1, "stream": "stdout", "line": "src/agents test: \u001b[2m            \u001b[22m \u001b[2mat least ~336ms faster with \u001b[22m\u001b[33misolate: false\u001b[39m\u001b[2m — reuses workers across files instead of one per file\u001b[22m"}
+{"t": 36.177, "phase": "test", "n": 1, "stream": "stdout", "line": "src/agents test: Done"}
+{"t": 36.178, "phase": "test", "n": 1, "stream": "stdout", "line": "src/demo_bot test$ vitest run"}
+{"t": 36.318, "phase": "test", "n": 1, "stream": "stdout", "line": "src/demo_bot test: \u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv5.1.2 \u001b[39m\u001b[90m/work/src/demo_bot\u001b[39m"}
+{"t": 37.122, "phase": "test", "n": 1, "stream": "stdout", "line": "src/demo_bot test:  \u001b[32m✓\u001b[39m tests/bot.test.ts \u001b[2m(\u001b[22m\u001b[2m24 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 183\u001b[2mms\u001b[22m\u001b[39m"}
+{"t": 37.125, "phase": "test", "n": 1, "stream": "stdout", "line": "src/demo_bot test: \u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m"}
+{"t": 37.125, "phase": "test", "n": 1, "stream": "stdout", "line": "src/demo_bot test: \u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m24 passed\u001b[39m\u001b[22m\u001b[90m (24)\u001b[39m"}
+{"t": 37.125, "phase": "test", "n": 1, "stream": "stdout", "line": "src/demo_bot test: \u001b[2m   Start at \u001b[22m 03:19:11"}
+{"t": 37.125, "phase": "test", "n": 1, "stream": "stdout", "line": "src/demo_bot test: \u001b[2m   Duration \u001b[22m 805ms\u001b[2m (transform 42%, import 34%, tests 24%)\u001b[22m"}
+{"t": 37.136, "phase": "test", "n": 1, "stream": "stdout", "line": "src/demo_bot test: Done"}
+{"t": 37.136, "phase": "test", "n": 1, "stream": "stdout", "line": "src/web test$ vitest run"}
+{"t": 37.288, "phase": "test", "n": 1, "stream": "stdout", "line": "src/web test: \u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv5.1.2 \u001b[39m\u001b[90m/work/src/web\u001b[39m"}
+{"t": 38.035, "phase": "test", "n": 1, "stream": "stdout", "line": "src/web test:  \u001b[32m✓\u001b[39m tests/store.test.ts \u001b[2m(\u001b[22m\u001b[2m13 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 107\u001b[2mms\u001b[22m\u001b[39m"}
+{"t": 38.04, "phase": "test", "n": 1, "stream": "stdout", "line": "src/web test: \u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m"}
+{"t": 38.04, "phase": "test", "n": 1, "stream": "stdout", "line": "src/web test: \u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m13 passed\u001b[39m\u001b[22m\u001b[90m (13)\u001b[39m"}
+{"t": 38.04, "phase": "test", "n": 1, "stream": "stdout", "line": "src/web test: \u001b[2m   Start at \u001b[22m 03:19:12"}
+{"t": 38.04, "phase": "test", "n": 1, "stream": "stdout", "line": "src/web test: \u001b[2m   Duration \u001b[22m 749ms\u001b[2m (transform 49%, import 35%, tests 16%)\u001b[22m"}
+{"t": 38.051, "phase": "test", "n": 1, "stream": "stdout", "line": "src/web test: Done"}
+{"t": 40.806, "phase": "test", "n": 2, "stream": "stdout", "line": "................ss...................................................... [ 83%]"}
+{"t": 40.812, "phase": "test", "n": 2, "stream": "stdout", "line": "..............                                                           [100%]"}
+{"t": 41.759, "phase": "serve", "n": 1, "stream": "stdout", "line": ""}
+{"t": 41.759, "phase": "serve", "n": 1, "stream": "stdout", "line": "> @evalproof/web@0.1.0 build /work/src/web"}
+{"t": 41.759, "phase": "serve", "n": 1, "stream": "stdout", "line": "> next build --webpack"}
+{"t": 41.759, "phase": "serve", "n": 1, "stream": "stdout", "line": ""}
+{"t": 41.934, "phase": "serve", "n": 1, "stream": "stdout", "line": "▲ Next.js 16.5.3 (webpack)"}
+{"t": 41.959, "phase": "serve", "n": 1, "stream": "stdout", "line": "✓ Running next.config.ts took 25ms"}
+{"t": 41.959, "phase": "serve", "n": 1, "stream": "stdout", "line": "⚠ No build cache found. Please configure build caching for faster rebuilds. Read more: https://nextjs.org/docs/messages/no-cache"}
+{"t": 41.967, "phase": "serve", "n": 1, "stream": "stdout", "line": "Attention: Next.js now collects completely anonymous telemetry regarding usage."}
+{"t": 41.967, "phase": "serve", "n": 1, "stream": "stdout", "line": "This information is used to shape Next.js' roadmap and prioritize features."}
+{"t": 41.967, "phase": "serve", "n": 1, "stream": "stdout", "line": "You can learn more, including how to opt-out if you'd not like to participate in this anonymous program, by visiting the following URL:"}
+{"t": 41.967, "phase": "serve", "n": 1, "stream": "stdout", "line": "https://nextjs.org/telemetry"}
+{"t": 41.967, "phase": "serve", "n": 1, "stream": "stdout", "line": ""}
+{"t": 41.988, "phase": "serve", "n": 1, "stream": "stdout", "line": ""}
+{"t": 42.008, "phase": "serve", "n": 1, "stream": "stdout", "line": "  Creating an optimized production build ..."}
+{"t": 51.183, "phase": "serve", "n": 1, "stream": "stdout", "line": "✓ Compiled successfully in 8.9s"}
+{"t": 51.189, "phase": "serve", "n": 1, "stream": "stdout", "line": "  Running TypeScript ..."}
+{"t": 56.079, "phase": "serve", "n": 1, "stream": "stdout", "line": "  Finished TypeScript in 4.9s ..."}
+{"t": 56.089, "phase": "serve", "n": 1, "stream": "stdout", "line": "  Collecting page data using 1 worker ..."}
+{"t": 57.915, "phase": "serve", "n": 1, "stream": "stdout", "line": "  Generating static pages using 1 worker (0/12) ..."}
+{"t": 58.705, "phase": "serve", "n": 1, "stream": "stdout", "line": "  Generating static pages using 1 worker (3/12) "}
+{"t": 58.705, "phase": "serve", "n": 1, "stream": "stdout", "line": "  Generating static pages using 1 worker (6/12) "}
+{"t": 58.705, "phase": "serve", "n": 1, "stream": "stdout", "line": "  Generating static pages using 1 worker (9/12) "}
+{"t": 58.705, "phase": "serve", "n": 1, "stream": "stdout", "line": "✓ Generating static pages using 1 worker (12/12) in 789ms"}
+{"t": 59.266, "phase": "serve", "n": 1, "stream": "stdout", "line": "  Finalizing page optimization ..."}
+{"t": 59.266, "phase": "serve", "n": 1, "stream": "stdout", "line": "  Collecting build traces ..."}
+{"t": 60.756, "phase": "serve", "n": 1, "stream": "stdout", "line": ""}
+{"t": 60.757, "phase": "serve", "n": 1, "stream": "stdout", "line": "Route (app)"}
+{"t": 60.757, "phase": "serve", "n": 1, "stream": "stdout", "line": "┌ ○ /"}
+{"t": 60.757, "phase": "serve", "n": 1, "stream": "stdout", "line": "├ ○ /_not-found"}
+{"t": 60.757, "phase": "serve", "n": 1, "stream": "stdout", "line": "├ ƒ /api/approve"}
+{"t": 60.757, "phase": "serve", "n": 1, "stream": "stdout", "line": "├ ƒ /api/card"}
+{"t": 60.757, "phase": "serve", "n": 1, "stream": "stdout", "line": "├ ƒ /api/chat"}
+{"t": 60.757, "phase": "serve", "n": 1, "stream": "stdout", "line": "├ ƒ /api/company"}
+{"t": 60.757, "phase": "serve", "n": 1, "stream": "stdout", "line": "├ ƒ /api/health"}
+{"t": 60.757, "phase": "serve", "n": 1, "stream": "stdout", "line": "├ ƒ /api/receipts"}
+{"t": 60.757, "phase": "serve", "n": 1, "stream": "stdout", "line": "├ ƒ /api/session"}
+{"t": 60.757, "phase": "serve", "n": 1, "stream": "stdout", "line": "├ ƒ /api/settings"}
+{"t": 60.757, "phase": "serve", "n": 1, "stream": "stdout", "line": "├ ƒ /api/staff"}
+{"t": 60.757, "phase": "serve", "n": 1, "stream": "stdout", "line": "├ ƒ /api/trace"}
+{"t": 60.757, "phase": "serve", "n": 1, "stream": "stdout", "line": "├ ○ /changelog"}
+{"t": 60.757, "phase": "serve", "n": 1, "stream": "stdout", "line": "├ ○ /guide"}
+{"t": 60.757, "phase": "serve", "n": 1, "stream": "stdout", "line": "├ ○ /icon.svg"}
+{"t": 60.757, "phase": "serve", "n": 1, "stream": "stdout", "line": "├ ○ /opengraph-image"}
+{"t": 60.757, "phase": "serve", "n": 1, "stream": "stdout", "line": "├ ○ /privacy"}
+{"t": 60.757, "phase": "serve", "n": 1, "stream": "stdout", "line": "├ ○ /start"}
+{"t": 60.757, "phase": "serve", "n": 1, "stream": "stdout", "line": "├ ○ /tour"}
+{"t": 60.757, "phase": "serve", "n": 1, "stream": "stdout", "line": "├ ○ /verify"}
+{"t": 60.757, "phase": "serve", "n": 1, "stream": "stdout", "line": "└ ○ /workspace"}
+{"t": 60.757, "phase": "serve", "n": 1, "stream": "stdout", "line": ""}
+{"t": 60.757, "phase": "serve", "n": 1, "stream": "stdout", "line": ""}
+{"t": 60.757, "phase": "serve", "n": 1, "stream": "stdout", "line": "○  (Static)   prerendered as static content"}
+{"t": 60.757, "phase": "serve", "n": 1, "stream": "stdout", "line": "ƒ  (Dynamic)  server-rendered on demand"}
+{"t": 60.757, "phase": "serve", "n": 1, "stream": "stdout", "line": ""}
+{"t": 61.759, "phase": "serve", "n": 1, "stream": "stdout", "line": "▲ Next.js 16.5.3"}
+{"t": 61.759, "phase": "serve", "n": 1, "stream": "stdout", "line": "- Local:         http://localhost:3000"}
+{"t": 61.759, "phase": "serve", "n": 1, "stream": "stdout", "line": "- Network:       http://172.17.0.4:3000"}
+{"t": 61.759, "phase": "serve", "n": 1, "stream": "stdout", "line": "✓ Ready in 74ms"}
+{"t": 61.784, "phase": "serve", "n": 1, "stream": "stdout", "line": "✓ Running next.config.ts took 24ms"}

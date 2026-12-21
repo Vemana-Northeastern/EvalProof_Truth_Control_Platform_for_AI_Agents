@@ -1,0 +1,81 @@
+# frictional run log
+# phase: test  command: 1  source: README.md: How to run it (TypeScript tests; no model, no network)
+$ npx --yes pnpm@9.15.9 -r test
+Scope: 7 of 8 workspace projects
+src/ledger test$ vitest run
+src/shared test$ vitest run
+src/shared test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/src/shared[39m
+src/ledger test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/src/ledger[39m
+src/shared test:  [32m✓[39m tests/lookup-result.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+src/shared test: [2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+src/shared test: [2m      Tests [22m [1m[32m6 passed[39m[22m[90m (6)[39m
+src/shared test: [2m   Start at [22m 03:19:04
+src/shared test: [2m   Duration [22m 440ms[2m (transform 53%, import 24%, worker 18%, tests 5%, environment 1%)[22m
+src/shared test: Done
+src/ledger test:  [32m✓[39m tests/ledger.test.ts [2m([22m[2m22 tests[22m[2m)[22m[33m 455[2mms[22m[39m
+src/ledger test: [2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+src/ledger test: [2m      Tests [22m [1m[32m22 passed[39m[22m[90m (22)[39m
+src/ledger test: [2m   Start at [22m 03:19:04
+src/ledger test: [2m   Duration [22m 941ms[2m (tests 69%, import 19%, transform 11%, worker 1%)[22m
+src/ledger test: Done
+src/db test$ vitest run --dir tests/unit
+src/engine test$ vitest run
+src/engine test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/src/engine[39m
+src/db test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/src/db[39m
+src/db test:  [32m✓[39m tests/unit/scoped-records.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+src/db test: [2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+src/db test: [2m      Tests [22m [1m[32m6 passed[39m[22m[90m (6)[39m
+src/db test: [2m   Start at [22m 03:19:05
+src/db test: [2m   Duration [22m 242ms[2m (transform 67%, import 28%, tests 4%, worker 1%)[22m
+src/db test: Done
+src/engine test:  [32m✓[39m tests/check-records.test.ts [2m([22m[2m40 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+src/engine test:  [32m✓[39m tests/extract-claims.test.ts [2m([22m[2m55 tests[22m[2m)[22m[32m 39[2mms[22m[39m
+src/engine test:  [32m✓[39m tests/check-rules.test.ts [2m([22m[2m24 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+src/engine test:  [32m✓[39m tests/action-policy.test.ts [2m([22m[2m18 tests[22m[2m)[22m[32m 27[2mms[22m[39m
+src/engine test:  [32m✓[39m tests/consent.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 100[2mms[22m[39m
+src/engine test:  [32m✓[39m tests/check-privacy.test.ts [2m([22m[2m21 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+src/engine test:  [32m✓[39m tests/check-properties.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 71[2mms[22m[39m
+src/engine test:  [32m✓[39m tests/sentences.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+src/engine test: [2m Test Files [22m [1m[32m8 passed[39m[22m[90m (8)[39m
+src/engine test: [2m      Tests [22m [1m[32m184 passed[39m[22m[90m (184)[39m
+src/engine test: [2m   Start at [22m 03:19:05
+src/engine test: [2m   Duration [22m 1.42s[2m (import 39%, tests 34%, transform 25%, worker 2%)[22m
+src/engine test: [2m    Isolate [22m [33m8 workers spawned[39m[2m · ~53ms startup each (spawn + environment, per file)[22m
+src/engine test: [2m            [22m [2mat least ~374ms faster with [22m[33misolate: false[39m[2m — reuses workers across files instead of one per file[22m
+src/engine test: Done
+src/agents test$ vitest run
+src/agents test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/src/agents[39m
+src/agents test:  [32m✓[39m tests/model-agents.test.ts [2m([22m[2m32 tests[22m[2m)[22m[32m 174[2mms[22m[39m
+src/agents test:  [32m✓[39m tests/review-graph.test.ts [2m([22m[2m34 tests[22m[2m)[22m[33m 741[2mms[22m[39m
+src/agents test:    [32m✓[39m property: splitting claims across specialists never changes the engine's verdict [2m(1)[22m
+src/agents test:      [33m[2m✓[22m[39m gives the same findings, verdicts and outcome as the engine alone (300 random replies)[33m 518[2mms[22m[39m
+src/agents test:  [32m✓[39m tests/actions-and-turns.test.ts [2m([22m[2m23 tests[22m[2m)[22m[32m 149[2mms[22m[39m
+src/agents test:  [32m✓[39m tests/staff.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 52[2mms[22m[39m
+src/agents test:  [32m✓[39m tests/insights.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 118[2mms[22m[39m
+src/agents test:  [32m✓[39m tests/leakage.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 63[2mms[22m[39m
+src/agents test:  [32m✓[39m tests/models.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+src/agents test:  [32m✓[39m tests/executor.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 46[2mms[22m[39m
+src/agents test: [2m Test Files [22m [1m[32m8 passed[39m[22m[90m (8)[39m
+src/agents test: [2m      Tests [22m [1m[32m133 passed[39m[22m[90m (133)[39m
+src/agents test: [2m   Start at [22m 03:19:06
+src/agents test: [2m   Duration [22m 4.02s[2m (import 54%, tests 38%, transform 8%)[22m
+src/agents test: [2m    Isolate [22m [33m8 workers spawned[39m[2m · ~48ms startup each (spawn + environment, per file)[22m
+src/agents test: [2m            [22m [2mat least ~336ms faster with [22m[33misolate: false[39m[2m — reuses workers across files instead of one per file[22m
+src/agents test: Done
+src/demo_bot test$ vitest run
+src/demo_bot test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/src/demo_bot[39m
+src/demo_bot test:  [32m✓[39m tests/bot.test.ts [2m([22m[2m24 tests[22m[2m)[22m[32m 183[2mms[22m[39m
+src/demo_bot test: [2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+src/demo_bot test: [2m      Tests [22m [1m[32m24 passed[39m[22m[90m (24)[39m
+src/demo_bot test: [2m   Start at [22m 03:19:11
+src/demo_bot test: [2m   Duration [22m 805ms[2m (transform 42%, import 34%, tests 24%)[22m
+src/demo_bot test: Done
+src/web test$ vitest run
+src/web test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/src/web[39m
+src/web test:  [32m✓[39m tests/store.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 107[2mms[22m[39m
+src/web test: [2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+src/web test: [2m      Tests [22m [1m[32m13 passed[39m[22m[90m (13)[39m
+src/web test: [2m   Start at [22m 03:19:12
+src/web test: [2m   Duration [22m 749ms[2m (transform 49%, import 35%, tests 16%)[22m
+src/web test: Done
+# exit code: 0  seconds: 9.841  timed out: no

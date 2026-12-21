@@ -1,0 +1,70 @@
+{
+ "ranAt": "2026-12-20T22:32:12.412Z",
+ "incidents": [
+  {
+   "id": "inc-ws-northwind-1",
+   "workspaceId": "ws-northwind",
+   "key": "EP-2|-|dates.delivered",
+   "code": "EP-2",
+   "ruleId": null,
+   "field": "dates.delivered",
+   "count": 3,
+   "severity": "HIGH",
+   "reviewIds": [
+    "rev-0",
+    "rev-1",
+    "rev-2"
+   ],
+   "findingIds": [
+    "s0-fact-1:EP-2:1",
+    "s0-fact-1:EP-2:1",
+    "s0-fact-1:EP-2:1"
+   ],
+   "firstSeen": "2026-12-20T10:00:00.000Z",
+   "lastSeen": "2026-12-20T12:00:00.000Z",
+   "title": "Wrong delivery date stated in order status replies",
+   "likelyCause": "The bot likely isn't reading the dates.delivered field from a live order or tracking lookup. It may be using stale, cached or guessed data, or a wrong date field such as shipped or estimated. No specific rule applies, so nothing checks delivery dates against the source record before the bot states them.",
+   "causeBy": "model"
+  }
+ ],
+ "report": {
+  "data": {
+   "workspaceId": "ws-northwind",
+   "from": "2026-12-20",
+   "to": "2026-12-21",
+   "reviews": 5,
+   "outcomes": {
+    "PASS": 1,
+    "FIX": 3,
+    "HOLD": 1
+   },
+   "holdRatePercent": "20.0",
+   "findingsByCode": {
+    "EP-2": 3,
+    "EP-1": 1
+   },
+   "findingsBySeverity": {
+    "HIGH": 3,
+    "CRITICAL": 1
+   },
+   "claims": {
+    "checked": 5,
+    "verified": 1,
+    "contradicted": 4,
+    "notVerifiable": 0
+   },
+   "truthScorePercent": "20.0",
+   "modelCalls": 0,
+   "incidents": 1
+  },
+  "narrative": "Report for workspace ws-northwind, 2026-12-20 to 2026-12-21.\n\nWhat happened: There were 5 reviews. 1 got PASS, 3 got FIX and 1 got HOLD. The hold rate was 20.0 percent. Of the 5 claims checked, 1 was verified and 4 were contradicted. None were not verifiable. The truth score was 20.0 percent. There was 1 incident. Model calls were 0.\n\nMost common mistakes: Code EP-2 was the most frequent finding, with 3 findings. Code EP-1 appeared 1 time. By severity, there were 3 HIGH findings and 1 CRITICAL finding.\n\nWhat to look at first: (1) Start with the CRITICAL finding, which is EP-1, and check whether it is linked to the 1 incident. (2) Then go through the 3 HIGH findings, which are EP-2. (3) Then review the 4 contradicted claims. These contradictions explain the low truth score of 20.0 percent. (4) Last, check the 1 HOLD review to see what is blocking it.\n\nNote: The figures don't show which review each finding or incident belongs to. Check that link in the underlying records.",
+  "narrativeBy": "model",
+  "call": {
+   "task": "write_report",
+   "model": "claude:claude-sonnet-5-5",
+   "ok": true,
+   "reason": null,
+   "latencyMs": 4251
+  }
+ }
+}

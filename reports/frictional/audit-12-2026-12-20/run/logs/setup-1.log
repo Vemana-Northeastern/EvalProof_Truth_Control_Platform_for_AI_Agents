@@ -1,0 +1,34 @@
+# frictional run log
+# phase: setup  command: 1  source: README.md: How to run it
+$ npx --yes pnpm@9.15.9 install --frozen-lockfile
+Scope: all 8 workspace projects
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +341
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 341, reused 0, downloaded 99, added 91
+Progress: resolved 341, reused 0, downloaded 110, added 99
+Progress: resolved 341, reused 0, downloaded 192, added 190
+Progress: resolved 341, reused 0, downloaded 220, added 209
+Progress: resolved 341, reused 0, downloaded 283, added 273
+Progress: resolved 341, reused 0, downloaded 326, added 326
+Progress: resolved 341, reused 0, downloaded 336, added 336
+Progress: resolved 341, reused 0, downloaded 339, added 337
+Progress: resolved 341, reused 0, downloaded 340, added 337
+Progress: resolved 341, reused 0, downloaded 341, added 341, done
+.../node_modules/@prisma/engines postinstall$ node scripts/postinstall.js
+.../esbuild@0.28.2/node_modules/esbuild postinstall$ node install.js
+.../esbuild@0.28.2/node_modules/esbuild postinstall: Done
+.../node_modules/@prisma/engines postinstall: Done
+.../node_modules/prisma preinstall$ node scripts/preinstall-entry.js
+.../node_modules/prisma preinstall: Done
+
+devDependencies:
++ @eslint/js 10.0.1
++ eslint 10.17.0
++ prettier 3.10.3
++ typescript 6.0.3
++ typescript-eslint 8.76.0
+
+Done in 12.3s using pnpm v9.15.9
+# exit code: 0  seconds: 14.574  timed out: no

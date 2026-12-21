@@ -1,0 +1,35 @@
+{
+  "source": "reports/eval/benchmark-raw.json",
+  "ranAt": "2026-12-21T00:11:43.886Z",
+  "planted_mistakes": {
+    "n": 210,
+    "both_flag": 150,
+    "only_evalproof_flags": 50,
+    "only_keyword_flags": 10,
+    "neither_flags": 0,
+    "templates_only_evalproof": {
+      "f04": 10,
+      "f05": 10,
+      "f06": 10,
+      "f19": 10,
+      "f20": 10
+    },
+    "templates_only_keyword": {
+      "f11": 10
+    }
+  },
+  "correct_replies": {
+    "n": 150,
+    "both_flag": 0,
+    "only_evalproof_flags": 20,
+    "only_keyword_flags": 10,
+    "neither_flags": 120,
+    "templates_only_evalproof": {
+      "c12": 10,
+      "c13": 10
+    },
+    "templates_only_keyword": {
+      "c03": 10
+    }
+  }
+}

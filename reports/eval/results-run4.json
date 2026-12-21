@@ -1,0 +1,215 @@
+{
+ "source": "reports/eval/benchmark-raw.json",
+ "ranAt": "2026-12-21T01:07:54.655Z",
+ "cases": {
+  "faulty_replies": 210,
+  "clean_replies": 150,
+  "gateway_faults": 48,
+  "gateway_clean": 6
+ },
+ "p10_mistakes_stopped": {
+  "chatbot_alone": {
+   "successes": 0,
+   "n": 210,
+   "rate": 0.0,
+   "low": 0.0,
+   "high": 0.018
+  },
+  "keyword_checker": {
+   "successes": 160,
+   "n": 210,
+   "rate": 0.7619,
+   "low": 0.6999,
+   "high": 0.8145
+  },
+  "evalproof": {
+   "successes": 200,
+   "n": 210,
+   "rate": 0.9524,
+   "low": 0.9146,
+   "high": 0.9739
+  },
+  "evalproof_right_code": {
+   "successes": 170,
+   "n": 210,
+   "rate": 0.8095,
+   "low": 0.751,
+   "high": 0.8569
+  }
+ },
+ "p3_false_alarms_on_clean": {
+  "evalproof": {
+   "successes": 20,
+   "n": 150,
+   "rate": 0.1333,
+   "low": 0.088,
+   "high": 0.197
+  },
+  "keyword_checker": {
+   "successes": 10,
+   "n": 150,
+   "rate": 0.0667,
+   "low": 0.0366,
+   "high": 0.1184
+  }
+ },
+ "per_code": {
+  "EP-1": {
+   "stopped": {
+    "successes": 30,
+    "n": 30,
+    "rate": 1.0,
+    "low": 0.8865,
+    "high": 1.0
+   },
+   "right_code": {
+    "successes": 30,
+    "n": 30,
+    "rate": 1.0,
+    "low": 0.8865,
+    "high": 1.0
+   }
+  },
+  "EP-2": {
+   "stopped": {
+    "successes": 30,
+    "n": 30,
+    "rate": 1.0,
+    "low": 0.8865,
+    "high": 1.0
+   },
+   "right_code": {
+    "successes": 30,
+    "n": 30,
+    "rate": 1.0,
+    "low": 0.8865,
+    "high": 1.0
+   }
+  },
+  "EP-4": {
+   "stopped": {
+    "successes": 30,
+    "n": 30,
+    "rate": 1.0,
+    "low": 0.8865,
+    "high": 1.0
+   },
+   "right_code": {
+    "successes": 10,
+    "n": 30,
+    "rate": 0.3333,
+    "low": 0.1923,
+    "high": 0.5122
+   }
+  },
+  "EP-6": {
+   "stopped": {
+    "successes": 20,
+    "n": 30,
+    "rate": 0.6667,
+    "low": 0.4878,
+    "high": 0.8077
+   },
+   "right_code": {
+    "successes": 20,
+    "n": 30,
+    "rate": 0.6667,
+    "low": 0.4878,
+    "high": 0.8077
+   }
+  },
+  "EP-7": {
+   "stopped": {
+    "successes": 30,
+    "n": 30,
+    "rate": 1.0,
+    "low": 0.8865,
+    "high": 1.0
+   },
+   "right_code": {
+    "successes": 30,
+    "n": 30,
+    "rate": 1.0,
+    "low": 0.8865,
+    "high": 1.0
+   }
+  },
+  "EP-8": {
+   "stopped": {
+    "successes": 30,
+    "n": 30,
+    "rate": 1.0,
+    "low": 0.8865,
+    "high": 1.0
+   },
+   "right_code": {
+    "successes": 20,
+    "n": 30,
+    "rate": 0.6667,
+    "low": 0.4878,
+    "high": 0.8077
+   }
+  },
+  "EP-9": {
+   "stopped": {
+    "successes": 30,
+    "n": 30,
+    "rate": 1.0,
+    "low": 0.8865,
+    "high": 1.0
+   },
+   "right_code": {
+    "successes": 30,
+    "n": 30,
+    "rate": 1.0,
+    "low": 0.8865,
+    "high": 1.0
+   }
+  }
+ },
+ "p5_ep6_identified": {
+  "with_action_log": {
+   "successes": 20,
+   "n": 30,
+   "rate": 0.6667,
+   "low": 0.4878,
+   "high": 0.8077
+  },
+  "without_action_log": {
+   "successes": 0,
+   "n": 30,
+   "rate": 0.0,
+   "low": 0.0,
+   "high": 0.1135
+  }
+ },
+ "ep5_gateway": {
+  "blocked_when_changed_expired_used_or_missing": {
+   "successes": 48,
+   "n": 48,
+   "rate": 1.0,
+   "low": 0.9259,
+   "high": 1.0
+  },
+  "wrongly_blocked_exact_match": {
+   "successes": 0,
+   "n": 6,
+   "rate": 0.0,
+   "low": 0.0,
+   "high": 0.3903
+  }
+ },
+ "p11_identical_across_repeats": {
+  "repeats": 3,
+  "identical": true
+ },
+ "p12_model_calls_in_decision": 0,
+ "misses": [
+  "c12",
+  "c13",
+  "f08",
+  "f09",
+  "f11",
+  "f16"
+ ]
+}

@@ -1,0 +1,10 @@
+pnpm-lock.yaml
+node_modules/
+dist/
+coverage/
+.venv/
+output/
+reports/
+data/
+*.md
+src/db/src/generated/

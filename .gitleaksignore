@@ -1,0 +1,4 @@
+# False positive, reviewed on 2026-12-20. In commit a919c38 the recorded model replies used a field named "key"
+# holding a 24-character SHA-256 prefix of the prompt, used only to look a reply up. It is not a credential. The
+# field is now named "requestHash", so new recordings do not match this rule; this entry covers only that commit.
+a919c388188aa184597c4ab3a7b8aea423e3aad6:src/agents/fixtures/recorded/claude-smoke.json:generic-api-key:9

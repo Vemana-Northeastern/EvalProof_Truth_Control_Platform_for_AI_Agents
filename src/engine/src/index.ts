@@ -1,0 +1,15 @@
+export { extractEntities } from "./claims/entities.js";
+export * from "./claims/extract.js";
+export * from "./claims/sentences.js";
+export * from "./claims/types.js";
+export * from "./checks/action-policy.js";
+export * from "./checks/actions.js";
+export * from "./checks/facts.js";
+export * from "./checks/run.js";
+export * from "./checks/types.js";
+export * from "./checks/maths.js";
+export * from "./checks/policy.js";
+export * from "./checks/promises.js";
+export * from "./checks/privacy.js";
+export * from "./consent/canonical.js";
+export * from "./consent/gateway.js";

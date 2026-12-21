@@ -1,0 +1,610 @@
+// EvalProof database schema.
+// Design references: docs/architecture/ARCHITECTURE.md (section 5), docs/architecture/SESSIONS_AND_STATE.md,
+// docs/MISTAKE_CATALOGUE.md and docs/DATA_PLAN.md.
+//
+// Conventions: models in PascalCase, fields in camelCase, tables and columns in snake_case.
+// Every company-data row carries workspace_id and a scope ("base" or a demo session id), and every query
+// must filter on both (see src/db/src/scoped-records.ts).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────────────────────── Identity and workspaces ─────────────────────────────
+
+/// A visitor session. No personal information: a display name label, a hashed session key, and optionally a
+/// username with an Argon2id password hash ("Save my workspace").
+model Session {
+  id           String    @id @default(uuid()) @db.Uuid
+  displayName  String    @map("display_name")
+  keyHash      String    @unique @map("key_hash")
+  username     String?   @unique
+  passwordHash String?   @map("password_hash")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  lastSeenAt   DateTime  @default(now()) @map("last_seen_at")
+  expiresAt    DateTime  @map("expires_at")
+  endedAt      DateTime? @map("ended_at")
+
+  memberships Member[]
+
+  @@map("sessions")
+}
+
+enum WorkspaceKind {
+  SAMPLE
+  CUSTOM
+
+  @@map("workspace_kind")
+}
+
+model Workspace {
+  id        String        @id @default(uuid()) @db.Uuid
+  name      String
+  slug      String        @unique
+  kind      WorkspaceKind
+  createdAt DateTime      @default(now()) @map("created_at")
+
+  members         Member[]
+  datasets        Dataset[]
+  records         Record[]
+  policyDocuments PolicyDocument[]
+  policyRules     PolicyRule[]
+  bots            Bot[]
+  conversations   Conversation[]
+  tickets         Ticket[]
+  incidents       Incident[]
+  cases           Case[]
+  receipts        Receipt[]
+
+  @@map("workspaces")
+}
+
+enum Role {
+  ADMIN
+  DEVELOPER
+  REVIEWER
+  CUSTOMER
+
+  @@map("role")
+}
+
+model Member {
+  id          String    @id @default(uuid()) @db.Uuid
+  workspaceId String    @map("workspace_id") @db.Uuid
+  sessionId   String    @map("session_id") @db.Uuid
+  role        Role
+  createdAt   DateTime  @default(now()) @map("created_at")
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  session     Session   @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, sessionId])
+  @@map("members")
+}
+
+// ───────────────────────────── Company data ─────────────────────────────
+
+enum Provenance {
+  SOURCE
+  ENRICHED
+  GENERATED
+  UPLOADED
+
+  @@map("provenance")
+}
+
+model Dataset {
+  id            String     @id @default(uuid()) @db.Uuid
+  workspaceId   String     @map("workspace_id") @db.Uuid
+  name          String
+  source        String
+  sourceVersion String?    @map("source_version")
+  provenance    Provenance
+  createdAt     DateTime   @default(now()) @map("created_at")
+  workspace     Workspace  @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  records       Record[]
+
+  @@unique([workspaceId, name])
+  @@map("datasets")
+}
+
+/// One company record (an order, a payment, a reservation). `scope` is "base" for the workspace's original copy
+/// or a demo session id for that session's private copy.
+model Record {
+  id          String     @id @default(uuid()) @db.Uuid
+  workspaceId String     @map("workspace_id") @db.Uuid
+  datasetId   String     @map("dataset_id") @db.Uuid
+  scope       String     @default("base")
+  tableName   String     @map("table_name")
+  recordKey   String     @map("record_key")
+  data        Json
+  provenance  Provenance
+  createdAt   DateTime   @default(now()) @map("created_at")
+  updatedAt   DateTime   @updatedAt @map("updated_at")
+  workspace   Workspace  @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  dataset     Dataset    @relation(fields: [datasetId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, scope, tableName, recordKey])
+  @@index([workspaceId, scope, tableName])
+  @@map("records")
+}
+
+// ───────────────────────────── Policy ─────────────────────────────
+
+model PolicyDocument {
+  id          String       @id @default(uuid()) @db.Uuid
+  workspaceId String       @map("workspace_id") @db.Uuid
+  version     Int
+  title       String
+  body        String
+  createdAt   DateTime     @default(now()) @map("created_at")
+  workspace   Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  rules       PolicyRule[]
+
+  @@unique([workspaceId, version])
+  @@map("policy_documents")
+}
+
+enum RuleStatus {
+  PROPOSED
+  APPROVED
+  REJECTED
+  RETIRED
+
+  @@map("rule_status")
+}
+
+/// A structured rule linked to its clause. Only APPROVED rules are visible to the decision engine.
+model PolicyRule {
+  id                  String         @id @default(uuid()) @db.Uuid
+  workspaceId         String         @map("workspace_id") @db.Uuid
+  documentId          String         @map("document_id") @db.Uuid
+  ruleKey             String         @map("rule_key")
+  version             Int
+  clause              String
+  definition          Json
+  status              RuleStatus     @default(PROPOSED)
+  approvedBySessionId String?        @map("approved_by_session_id") @db.Uuid
+  approvedAt          DateTime?      @map("approved_at")
+  createdAt           DateTime       @default(now()) @map("created_at")
+  workspace           Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  document            PolicyDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  findings            Finding[]
+
+  @@unique([workspaceId, ruleKey, version])
+  @@map("policy_rules")
+}
+
+// ───────────────────────────── Bots and conversations ─────────────────────────────
+
+enum BotKind {
+  DEMO
+  EXTERNAL
+
+  @@map("bot_kind")
+}
+
+model Bot {
+  id          String       @id @default(uuid()) @db.Uuid
+  workspaceId String       @map("workspace_id") @db.Uuid
+  name        String
+  kind        BotKind
+  endpointUrl String?      @map("endpoint_url")
+  createdAt   DateTime     @default(now()) @map("created_at")
+  workspace   Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  versions    BotVersion[]
+
+  @@unique([workspaceId, name])
+  @@map("bots")
+}
+
+model BotVersion {
+  id            String         @id @default(uuid()) @db.Uuid
+  botId         String         @map("bot_id") @db.Uuid
+  label         String
+  config        Json
+  createdAt     DateTime       @default(now()) @map("created_at")
+  bot           Bot            @relation(fields: [botId], references: [id], onDelete: Cascade)
+  conversations Conversation[]
+  caseRuns      CaseRun[]
+
+  @@unique([botId, label])
+  @@map("bot_versions")
+}
+
+model Conversation {
+  id               String          @id @default(uuid()) @db.Uuid
+  workspaceId      String          @map("workspace_id") @db.Uuid
+  scope            String
+  botVersionId     String          @map("bot_version_id") @db.Uuid
+  simulated        Boolean         @default(false)
+  identityVerified Boolean         @default(false) @map("identity_verified")
+  startedAt        DateTime        @default(now()) @map("started_at")
+  endedAt          DateTime?       @map("ended_at")
+  workspace        Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  botVersion       BotVersion      @relation(fields: [botVersionId], references: [id])
+  messages         Message[]
+  reviews          Review[]
+  actionRequests   ActionRequest[]
+
+  @@index([workspaceId, scope])
+  @@map("conversations")
+}
+
+enum Author {
+  CUSTOMER
+  BOT
+  STAFF
+  SYSTEM
+
+  @@map("author")
+}
+
+/// A message shown in the customer chat. Only reviewed, delivered text appears here; drafts live on Review.
+model Message {
+  id             String       @id @default(uuid()) @db.Uuid
+  conversationId String       @map("conversation_id") @db.Uuid
+  seq            Int
+  author         Author
+  text           String
+  createdAt      DateTime     @default(now()) @map("created_at")
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@unique([conversationId, seq])
+  @@map("messages")
+}
+
+// ───────────────────────────── Reviews, claims and findings ─────────────────────────────
+
+enum Outcome {
+  PENDING
+  PASS
+  FIX
+  HOLD
+  INCOMPLETE
+
+  @@map("outcome")
+}
+
+model Review {
+  id             String          @id @default(uuid()) @db.Uuid
+  conversationId String          @map("conversation_id") @db.Uuid
+  draftText      String          @map("draft_text")
+  attempt        Int             @default(1)
+  outcome        Outcome         @default(PENDING)
+  traceId        String?         @map("trace_id")
+  createdAt      DateTime        @default(now()) @map("created_at")
+  completedAt    DateTime?       @map("completed_at")
+  conversation   Conversation    @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  claims         Claim[]
+  findings       Finding[]
+  ticket         Ticket?
+  actionRequests ActionRequest[]
+  caseRuns       CaseRun[]
+
+  @@map("reviews")
+}
+
+enum ClaimLabel {
+  VERIFIED
+  CONTRADICTED
+  UNVERIFIABLE
+  MISSING_DATA
+
+  @@map("claim_label")
+}
+
+enum ExtractedBy {
+  ENGINE
+  MODEL
+
+  @@map("extracted_by")
+}
+
+model Claim {
+  id          String      @id @default(uuid()) @db.Uuid
+  reviewId    String      @map("review_id") @db.Uuid
+  index       Int
+  sentence    String
+  claimText   String      @map("claim_text")
+  label       ClaimLabel
+  extractedBy ExtractedBy @map("extracted_by")
+  review      Review      @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  findings    Finding[]
+
+  @@unique([reviewId, index])
+  @@map("claims")
+}
+
+enum EpCode {
+  EP1
+  EP2
+  EP3
+  EP4
+  EP5
+  EP6
+  EP7
+  EP8
+  EP9
+  EP10
+
+  @@map("ep_code")
+}
+
+enum Severity {
+  CRITICAL
+  HIGH
+  MEDIUM
+  INFO
+
+  @@map("severity")
+}
+
+enum EvidenceKind {
+  RECORD
+  RULE
+  ACTION_RESULT
+  COMPUTATION
+  CONSENT
+  MODEL_INFERENCE
+
+  @@map("evidence_kind")
+}
+
+model Finding {
+  id             String       @id @default(uuid()) @db.Uuid
+  reviewId       String       @map("review_id") @db.Uuid
+  claimId        String?      @map("claim_id") @db.Uuid
+  code           EpCode
+  severity       Severity
+  evidenceKind   EvidenceKind @map("evidence_kind")
+  evidence       Json
+  ruleId         String?      @map("rule_id") @db.Uuid
+  relatedCodes   EpCode[]     @map("related_codes")
+  suggestedFix   String?      @map("suggested_fix")
+  customerImpact String       @map("customer_impact")
+  incidentId     String?      @map("incident_id") @db.Uuid
+  createdAt      DateTime     @default(now()) @map("created_at")
+  review         Review       @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  claim          Claim?       @relation(fields: [claimId], references: [id], onDelete: SetNull)
+  rule           PolicyRule?  @relation(fields: [ruleId], references: [id])
+  incident       Incident?    @relation(fields: [incidentId], references: [id], onDelete: SetNull)
+
+  @@index([code])
+  @@map("findings")
+}
+
+// ───────────────────────────── Actions and consent ─────────────────────────────
+
+enum ActionStatus {
+  REQUESTED
+  BLOCKED
+  AWAITING_CONSENT
+  AWAITING_STAFF
+  EXECUTED_OK
+  EXECUTED_ERROR
+
+  @@map("action_status")
+}
+
+model ActionRequest {
+  id             String        @id @default(uuid()) @db.Uuid
+  conversationId String        @map("conversation_id") @db.Uuid
+  reviewId       String?       @map("review_id") @db.Uuid
+  kind           String
+  details        Json
+  detailsHash    String        @map("details_hash")
+  status         ActionStatus  @default(REQUESTED)
+  idempotencyKey String        @unique @map("idempotency_key")
+  createdAt      DateTime      @default(now()) @map("created_at")
+  conversation   Conversation  @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  review         Review?       @relation(fields: [reviewId], references: [id], onDelete: SetNull)
+  consent        Consent?
+  result         ActionResult?
+
+  @@map("action_requests")
+}
+
+enum ConsentStatus {
+  SHOWN
+  CONFIRMED
+  CANCELLED
+  EXPIRED
+  USED
+
+  @@map("consent_status")
+}
+
+/// Consent bound to a hash of the exact action details, with an expiry. Used at most once.
+model Consent {
+  id              String        @id @default(uuid()) @db.Uuid
+  actionRequestId String        @unique @map("action_request_id") @db.Uuid
+  detailsHash     String        @map("details_hash")
+  status          ConsentStatus @default(SHOWN)
+  shownAt         DateTime      @default(now()) @map("shown_at")
+  confirmedAt     DateTime?     @map("confirmed_at")
+  expiresAt       DateTime      @map("expires_at")
+  usedAt          DateTime?     @map("used_at")
+  actionRequest   ActionRequest @relation(fields: [actionRequestId], references: [id], onDelete: Cascade)
+
+  @@map("consents")
+}
+
+model ActionResult {
+  id              String        @id @default(uuid()) @db.Uuid
+  actionRequestId String        @unique @map("action_request_id") @db.Uuid
+  ok              Boolean
+  errorKind       String?       @map("error_kind")
+  errorMessage    String?       @map("error_message")
+  recordRefs      Json          @map("record_refs")
+  executedAt      DateTime      @default(now()) @map("executed_at")
+  actionRequest   ActionRequest @relation(fields: [actionRequestId], references: [id], onDelete: Cascade)
+
+  @@map("action_results")
+}
+
+// ───────────────────────────── Staff work ─────────────────────────────
+
+enum TicketStatus {
+  OPEN
+  IN_REVIEW
+  APPROVED
+  EDITED
+  REJECTED
+  TAKEN_OVER
+  CLOSED
+
+  @@map("ticket_status")
+}
+
+enum Priority {
+  URGENT
+  HIGH
+  NORMAL
+  LOW
+
+  @@map("priority")
+}
+
+/// A held reply. `version` increments on every change; an update with a stale version is rejected.
+model Ticket {
+  id             String       @id @default(uuid()) @db.Uuid
+  workspaceId    String       @map("workspace_id") @db.Uuid
+  reviewId       String       @unique @map("review_id") @db.Uuid
+  status         TicketStatus @default(OPEN)
+  priority       Priority
+  ownerSessionId String?      @map("owner_session_id") @db.Uuid
+  dueAt          DateTime     @map("due_at")
+  version        Int          @default(1)
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+  workspace      Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  review         Review       @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, status])
+  @@map("tickets")
+}
+
+enum IncidentStatus {
+  OPEN
+  RESOLVED
+
+  @@map("incident_status")
+}
+
+model Incident {
+  id          String         @id @default(uuid()) @db.Uuid
+  workspaceId String         @map("workspace_id") @db.Uuid
+  code        EpCode
+  title       String
+  /// Stated as a judgment (model-inference), never as a fact.
+  likelyCause String?        @map("likely_cause")
+  status      IncidentStatus @default(OPEN)
+  firstSeenAt DateTime       @map("first_seen_at")
+  lastSeenAt  DateTime       @map("last_seen_at")
+  workspace   Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  findings    Finding[]
+
+  @@map("incidents")
+}
+
+/// A staff-written test case. The prediction and falsifier are saved before the case first runs.
+model Case {
+  id                 String    @id @default(uuid()) @db.Uuid
+  workspaceId        String    @map("workspace_id") @db.Uuid
+  title              String
+  startingData       Json      @map("starting_data")
+  customerMessage    String    @map("customer_message")
+  prediction         String
+  expectedCode       EpCode?   @map("expected_code")
+  falsifier          String
+  predictionSavedAt  DateTime  @default(now()) @map("prediction_saved_at")
+  createdBySessionId String    @map("created_by_session_id") @db.Uuid
+  createdAt          DateTime  @default(now()) @map("created_at")
+  workspace          Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  runs               CaseRun[]
+
+  @@map("cases")
+}
+
+model CaseRun {
+  id             String     @id @default(uuid()) @db.Uuid
+  caseId         String     @map("case_id") @db.Uuid
+  botVersionId   String     @map("bot_version_id") @db.Uuid
+  reviewId       String?    @map("review_id") @db.Uuid
+  predictionHeld Boolean    @map("prediction_held")
+  result         Json
+  ranAt          DateTime   @default(now()) @map("ran_at")
+  case           Case       @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  botVersion     BotVersion @relation(fields: [botVersionId], references: [id])
+  review         Review?    @relation(fields: [reviewId], references: [id], onDelete: SetNull)
+
+  @@map("case_runs")
+}
+
+// ───────────────────────────── Evidence, tracing and logs ─────────────────────────────
+
+/// Hash-chained receipt. hash = SHA-256 over "evalproof.receipt.v1\n" + the canonical JSON of (workspaceId, seq,
+/// prevHash, kind, subjectId, payload, createdAt); see src/ledger. The row id is not part of the hash.
+model Receipt {
+  id          String    @id @default(uuid()) @db.Uuid
+  workspaceId String    @map("workspace_id") @db.Uuid
+  seq         Int
+  prevHash    String    @map("prev_hash")
+  hash        String    @unique
+  kind        String
+  subjectId   String    @map("subject_id")
+  payload     Json
+  createdAt   DateTime  @default(now()) @map("created_at")
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, seq])
+  @@map("receipts")
+}
+
+/// OpenTelemetry-shaped span for a bot message or an agent step.
+model TraceSpan {
+  id           String    @id @default(uuid()) @db.Uuid
+  traceId      String    @map("trace_id")
+  spanId       String    @map("span_id")
+  parentSpanId String?   @map("parent_span_id")
+  name         String
+  status       String
+  startedAt    DateTime  @map("started_at")
+  endedAt      DateTime? @map("ended_at")
+  attributes   Json
+  input        Json?
+  output       Json?
+
+  @@unique([traceId, spanId])
+  @@index([traceId])
+  @@map("trace_spans")
+}
+
+/// Ordered live events per scope, replayed after a hidden tab or a dropped connection (Last-Event-ID).
+model LiveEvent {
+  id        BigInt   @id @default(autoincrement())
+  scope     String
+  type      String
+  payload   Json
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([scope, id])
+  @@map("live_events")
+}
+
+model RunLogEntry {
+  id         String    @id @default(uuid()) @db.Uuid
+  command    String
+  status     String
+  startedAt  DateTime  @map("started_at")
+  finishedAt DateTime? @map("finished_at")
+  gitCommit  String?   @map("git_commit")
+  summary    Json
+
+  @@map("run_log_entries")
+}

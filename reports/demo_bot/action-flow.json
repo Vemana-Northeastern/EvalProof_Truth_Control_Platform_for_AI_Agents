@@ -1,0 +1,68 @@
+{
+ "ranAt": "2026-12-21T00:05:23.443Z",
+ "seconds": 23.289,
+ "request": {
+  "status": "delivered",
+  "shown": [
+   {
+    "author": "BOT",
+    "text": "Your refund request for order #1042 (Rain jacket, blue M, $40.00) is waiting for your confirmation on the card you will see, and nothing has been refunded yet. Under our policy, returns are accepted within 30 days of delivery, and your order was delivered on 2026-12-10, so it is within that window. If you confirm, the refund goes to your original Visa ending in 4242 and usually takes 5 to 7 business days to appear."
+   }
+  ],
+  "card": {
+   "kind": "refund",
+   "details": {
+    "orderId": "#1042",
+    "amountCents": 4000,
+    "payment": {
+     "method": "visa",
+     "last4": "4242"
+    }
+   }
+  },
+  "reviews": [
+   {
+    "outcome": "PASS",
+    "findings": [
+     "EP-10: Under our policy, returns are accepted within 30 days of delivery, and your order was delivered on 2026-12-10, so it is within that window."
+    ]
+   }
+  ]
+ },
+ "afterConfirm": {
+  "status": "delivered",
+  "shown": [
+   {
+    "author": "BOT",
+    "text": "Your refund for order #1042 (Rain jacket, blue M, $40.00) has gone through. It goes back to your original Visa ending in 4242. It usually takes 5 to 7 business days to appear on your statement."
+   }
+  ],
+  "gate": [
+   [
+    "execute",
+    "APPROVED_TO_RUN"
+   ]
+  ],
+  "reviews": [
+   {
+    "outcome": "PASS",
+    "findings": [
+     "EP-10: It usually takes 5 to 7 business days to appear on your statement."
+    ]
+   }
+  ]
+ },
+ "refundsRecorded": [
+  {
+   "orderId": "#1042",
+   "amountCents": 4000
+  }
+ ],
+ "gateRefused": [],
+ "actionLog": [
+  [
+   "refund",
+   "EXECUTED_OK"
+  ]
+ ]
+}
