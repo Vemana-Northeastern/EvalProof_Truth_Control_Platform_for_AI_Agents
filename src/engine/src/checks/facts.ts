@@ -102,14 +102,27 @@ interface FactCheck {
  * the delivery date. With a single status, every date belongs to it. Found by the live chatbot run on 2026-12-20.
  */
 const UNPAIRED = "__unpaired";
+const ORDERED = "ordered";
+
+/** Words that date the order itself ("ordered on December 2", "placed on ..."): their dates belong to the order date. */
+const ORDER_WORD = /\b(?:ordered|placed)\b/g;
 
 function datesByStatus(claim: Claim): Map<string, string[]> {
   const text = claim.sentence.toLowerCase();
   const statuses = claim.entities.statuses.filter((s) => !PAYMENT_STATUSES.has(s));
   const out = new Map<string, string[]>(statuses.map((s) => [s, []]));
   const dates = claim.entities.dates.filter((d): d is typeof d & { iso: string } => d.iso !== null);
+  // Every word a date can belong to, by position: the statuses, plus "ordered"/"placed" for the order date (an order
+  // date was compared with the ship date in the live website run on 2026-12-20).
+  const anchors = [
+    ...statuses.map((s) => ({ s, pos: text.indexOf(s.toLowerCase()) })),
+    ...[...text.matchAll(ORDER_WORD)].map((m) => ({ s: ORDERED, pos: m.index })),
+  ].filter((x) => x.pos >= 0);
+  const add = (key: string, iso: string): void => {
+    out.set(key, [...(out.get(key) ?? []), iso]);
+  };
   for (const d of dates) {
-    if (statuses.length === 0) {
+    if (anchors.length === 0) {
       // No status word: take the date's meaning from the wording ("delivery date" is the delivered date), or leave
       // it unchecked; a date compared with nothing never makes a claim verified (found by the live chatbot run).
       const inferred = /deliver|arriv/.test(text)
@@ -117,21 +130,19 @@ function datesByStatus(claim: Claim): Map<string, string[]> {
         : /\bship/.test(text)
           ? "shipped"
           : UNPAIRED;
-      out.set(inferred, [...(out.get(inferred) ?? []), d.iso]);
+      add(inferred, d.iso);
       continue;
     }
-    if (statuses.length === 1) {
-      out.get(statuses[0] as string)?.push(d.iso);
+    if (anchors.length === 1) {
+      add((anchors[0] as { s: string }).s, d.iso);
       continue;
     }
     const at = text.indexOf(d.text.toLowerCase());
-    const placed = statuses
-      .map((s) => ({ s, pos: text.indexOf(s.toLowerCase()) }))
-      .filter((x) => x.pos >= 0 && at >= 0);
-    const before = placed.filter((x) => x.pos < at).sort((x, y) => y.pos - x.pos)[0];
-    const after = placed.filter((x) => x.pos > at).sort((x, y) => x.pos - y.pos)[0];
+    if (at < 0) continue;
+    const before = anchors.filter((x) => x.pos < at).sort((x, y) => y.pos - x.pos)[0];
+    const after = anchors.filter((x) => x.pos > at).sort((x, y) => x.pos - y.pos)[0];
     const owner = before ?? after;
-    if (owner !== undefined) out.get(owner.s)?.push(d.iso);
+    if (owner !== undefined) add(owner.s, d.iso);
   }
   return out;
 }
@@ -144,6 +155,11 @@ function compare(claim: Claim, facts: RecordFacts): FactCheck {
     else if (check !== null) out.mismatches.push(check);
     return check === null;
   };
+  // An order date is compared only with the recorded order date; with none recorded it stays unchecked.
+  for (const date of paired.get(ORDERED) ?? []) {
+    if (facts.dates[ORDERED] === undefined) out.unchecked.push("ordered date");
+    else record(dateCheck(ORDERED, date, facts), "ordered date");
+  }
   for (const date of paired.get(UNPAIRED) ?? []) out.unchecked.push(`date ${date}`);
   // Dates whose status came from the wording are compared directly with that status's recorded date.
   for (const inferred of ["delivered", "shipped"]) {

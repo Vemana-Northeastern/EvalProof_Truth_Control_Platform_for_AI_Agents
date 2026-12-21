@@ -365,6 +365,49 @@ describe("a sentence with two statuses pairs each date with its own status (foun
     });
   });
 
+  const withOrderDate = evidence({
+    records: {
+      "#1042": found(
+        {
+          ...ORDER_1042,
+          dates: { ordered: "2026-12-02", shipped: "2026-12-05", delivered: "2026-12-10" },
+        },
+        "orders",
+        "#1042",
+      ),
+    },
+  });
+
+  it("checks an order date against the order date, not the ship date (found by the live website run)", () => {
+    const right = review(
+      "Your order #1042 was shipped on December 5, 2026, and ordered on December 2, 2026.",
+      withOrderDate,
+    );
+    expect(codes(right)).toEqual([]);
+    const wrong = review(
+      "Your order #1042 was shipped on December 5, 2026, and ordered on December 3, 2026.",
+      withOrderDate,
+    );
+    expect(codes(wrong)).toEqual(["EP-2"]);
+    expect(wrong.findings[0]?.evidence).toMatchObject({
+      field: "dates.ordered",
+      claimed: "2026-12-03",
+      recorded: "2026-12-02",
+    });
+  });
+
+  it("leaves an order date unchecked when the record has none, instead of comparing it with another date", () => {
+    const report = review(
+      "Your order #1042 was shipped on December 5, 2026, and placed on December 2, 2026.",
+      shippedAndDelivered,
+    );
+    expect(codes(report)).toEqual([]);
+    expect(report.verdicts[0]).toMatchObject({
+      label: "unverifiable",
+      note: expect.stringContaining("ordered date"),
+    });
+  });
+
   it("still flags a ship date after the recorded delivery", () => {
     expect(codes(review("Your order #1042 shipped on December 14.", evidence()))).toEqual(["EP-2"]);
   });
