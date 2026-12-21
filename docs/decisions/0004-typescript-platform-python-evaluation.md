@@ -1,4 +1,4 @@
-# ADR 0004: TypeScript platform (Next.js + NestJS); Python only for evaluation
+# ADR 0004: TypeScript platform (Next.js; NestJS replaced, amendment 1); Python only for evaluation
 
 | | |
 |---|---|
@@ -30,3 +30,21 @@ The product needs a production-style web application with two interfaces, a stru
 
 - There are two toolchains (pnpm and uv), each with its own lockfile and lint and test setup.
 - The engine, written in TypeScript, can run in the API, the CLI and the browser.
+
+## Amendment 1 (2026-12-20): one Next.js app instead of Next.js plus NestJS
+
+**Change.** The website (`src/web`) is one Next.js app. Its route handlers (`src/web/app/api/*`) are the back end;
+there is no separate NestJS service, and the `src/api` folder was never created.
+
+**Why.**
+- The review graph, engine, ledger and demo bot are already TypeScript packages, so route handlers can call them
+  directly; a second service would add a network hop and a second deployment for no gain at the demo's scale.
+- One app deploys as one Vercel project.
+
+**What it costs.**
+- NestJS modules, guards and dependency injection are not available; the handlers are small and tested through
+  `src/web/lib/store.ts`.
+- The live view polls for updates instead of using server-sent events.
+
+**Evidence.** `src/web`, its tests (`src/web/tests/store.test.ts`), `next build`, and the working-log entry for Phases
+F and G.

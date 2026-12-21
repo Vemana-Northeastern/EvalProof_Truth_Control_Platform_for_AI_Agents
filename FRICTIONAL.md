@@ -1539,3 +1539,43 @@ bot can say anything, but it cannot run anything. Phase E is complete.
 
 **Evidence, commit, and next step:** `src/agents/src/executor.ts`, `reports/demo_bot/action-flow.json`, and this entry.
 Next: Phase F, the back end.
+
+## 2026-12-20: The website (Phases F and G)
+
+**Date:** 2026-12-20
+
+**What I tried and expected:** A real website where a visitor chats as a customer and then looks at the same
+conversation as staff: tickets, findings, traces, records, bot settings, and a page that checks the receipt chain. I
+expected to build the NestJS API from the design first and the web app on top.
+
+**What happened / what I found difficult or checked:**
+- The back end became the web app's own route handlers: every package it needs is already TypeScript, so a separate
+  NestJS service only added a hop. Sessions live in server memory with one copy of the sample company each. Both are
+  changes to earlier decisions, recorded as amendments to ADR 0004 and ADR 0007, with the cost stated: sessions do
+  not survive a restart, and the live site must keep requests on one server instance.
+- The first real message through the site ("when will my order arrive?") was held. Haiku asked for the order number
+  "for example, #1042", and the engine treated the example as an unchecked figure. I fixed it test-first: example
+  figures are ignored only in a sentence that asks the customer for details, and a figure stated as fact next to an
+  example phrase is still checked. Re-running the benchmark after the fix gave the same result on every case, so the
+  first run's numbers stand.
+- Staff could only see a held reply's text inside the trace. The ticket now shows it, marked as not shown to the
+  customer, and a test checks that the customer never sees it.
+- The secret scanner flagged Next's build folder (`.next/`, git-ignored, random preview keys per build).
+  `.gitleaks.toml` skips only that folder; source and history are still scanned in full.
+- Two type-only edits outside `src/web` (`claude-cli.ts`, `chat.ts`) were needed because two versions of Node's type
+  definitions are installed. They do not change behaviour; I kept them.
+
+**What I did next:** `src/web` (6 tests, `next build`), the engine-coverage fix in `src/agents` (128 tests), the
+ticket's held text, `.gitleaks.toml`, `reports/eval/results-run2.json`, and the architecture and deployment pages
+brought in line with what was built.
+
+**What Claude or another person contributed:** I asked for the website, hosting and video with nothing left out, and
+told Claude to take the best decisions on the problems found. Claude built the site (through a helper agent), found the
+false hold in the live run, fixed it with tests, and drafted the amendments for my review.
+
+**What I understand now / still do not understand:** A real visitor's first message found a problem that 414
+constructed cases did not, because none of them asked the customer a question. I do not yet know whether Vercel keeps
+one visitor's requests on one instance; that is checked at deployment.
+
+**Evidence, commit, and next step:** `src/web`, `docs/decisions/0004-*.md` and `0007-*.md` (amendments),
+`reports/eval/results-run2.json`, and this entry. Next: the attestation, the README and the case study, then deployment.

@@ -219,3 +219,37 @@ stored.
 - **Summary:** 1,000 random examples per property: every single-detail change after consent blocked as EP-5; every request at or after expiry blocked; reordered or re-cased same details allowed
 - **Full output:** `src/engine/tests/consent.test.ts`
 
+## 2026-12-21 00:14:23 UTC: ethics gate
+
+- **Status:** PASS
+- **Commit:** 3742d9e+dirty
+- **Started / finished (UTC):** 2026-12-21T00:14:23Z / 2026-12-21T00:14:24Z
+- **Summary:** 9 passed, 0 failed, 1 not run
+
+## 2026-12-21 00:17:24 UTC: ethics gate
+
+- **Status:** FAIL
+- **Commit:** 0a2a2c3+dirty
+- **Started / finished (UTC):** 2026-12-21T00:17:24Z / 2026-12-21T00:18:50Z
+- **Summary:** 7 passed, 2 failed, 1 not run
+
+## 2026-12-21 00:18:53 UTC: ethics gate
+
+- **Status:** FAIL
+- **Commit:** 0a2a2c3+dirty
+- **Started / finished (UTC):** 2026-12-21T00:18:53Z / 2026-12-21T00:20:18Z
+- **Summary:** 7 passed, 2 failed, 1 not run
+
+## 2026-12-21 00:25 UTC: benchmark, run 2 (after the example-figure fix)
+
+- **Status:** PASS (same result as run 1 on every measure; only `ranAt` differs)
+- **Command:** `EVALPROOF_BENCH=1 npx vitest run` in `src/agents`, then `uv run python -m scripts.evaluate_benchmark`
+- **Output:** `reports/eval/results-run2.json` (sha256 9c6c1044d909…); run 1 stays in `reports/eval/results.json`
+- **Summary:** EvalProof stopped 200/210 planted mistakes, 20/150 false alarms, misses c12, c13, f08, f09, f11, f16
+## 2026-12-21 00:26:35 UTC: ethics gate
+
+- **Status:** PASS
+- **Commit:** 0a2a2c3+dirty
+- **Started / finished (UTC):** 2026-12-21T00:26:35Z / 2026-12-21T00:26:36Z
+- **Summary:** 9 passed, 0 failed, 1 not run
+

@@ -1,8 +1,20 @@
 # EvalProof architecture
 
-**Status:** design, version 0.2 (2026-12-20). Built so far: the decision engine (`src/engine`), the receipt ledger
-(`src/ledger`) and the review graph with its conversation runner (`src/agents`). Each component is marked with the folder
-it lives in, and the build step that creates it is recorded in the working log.
+**Status:** design, version 0.3 (2026-12-20). The diagrams below show the full design. What is built today:
+
+| Part | State on 2026-12-20 |
+|---|---|
+| Decision engine `src/engine`, ledger `src/ledger`, shared schemas `src/shared` | Built and tested |
+| Review graph and conversation runner `src/agents` (tracing lives here, in `tracing.ts`) | Built and tested |
+| Demo bot `src/demo_bot` | Built and tested |
+| Web app `src/web` | Built: customer chat, staff view, trace tree, `/verify`. Its route handlers are the back end ([ADR 0004, amendment 1](../decisions/0004-typescript-platform-python-evaluation.md)) |
+| API `src/api` (NestJS) | Replaced by the web app's route handlers; not built |
+| PostgreSQL `src/db` | Schema, migrations and scoped queries built and tested; the website keeps sessions in memory for now ([ADR 0007, amendment 1](../decisions/0007-postgres-per-session-data.md)) |
+| Redis live channel | Not built; the web app polls |
+| SDK, CLI, MCP add-on, release-gate Action | Not built yet |
+
+Each component is marked with the folder it lives in, and the build step that creates it is recorded in the working
+log.
 
 Related documents:
 - [FLOWS.md](FLOWS.md): what happens, step by step, for a reply, an action and a held case.

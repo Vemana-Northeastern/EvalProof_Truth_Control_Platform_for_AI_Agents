@@ -7,7 +7,7 @@ Each record states one significant decision: its context, the decision, the alte
 | [0001](0001-separate-chatbot-service.md) | The chatbot is a separate service, never part of EvalProof | Accepted |
 | [0002](0002-records-decide-not-models.md) | Records and approved rules decide verdicts; models only assist with language | Accepted |
 | [0003](0003-consent-bound-to-exact-action.md) | Consent is bound to the exact action details and expires | Accepted |
-| [0004](0004-typescript-platform-python-evaluation.md) | TypeScript platform (Next.js + NestJS); Python only for evaluation | Accepted |
+| [0004](0004-typescript-platform-python-evaluation.md) | TypeScript platform (Next.js; NestJS replaced, amendment 1); Python only for evaluation | Accepted |
 | [0005](0005-langgraph-review-graph.md) | The review is orchestrated as a LangGraph.js graph | Accepted |
 | [0006](0006-no-api-keys-model-access.md) | Model access: `claude -p` locally; a disclosed API key for the live app only | Accepted, amended |
 | [0007](0007-postgres-per-session-data.md) | PostgreSQL with Prisma; each demo session gets its own data copy; Neon and Upstash for hosting | Accepted |
