@@ -314,3 +314,16 @@ stored.
 - **Started / finished (UTC):** 2026-12-21T01:44:08Z / 2026-12-21T01:44:09Z
 - **Summary:** 9 passed, 0 failed, 1 not run
 
+
+## 2026-12-21 02:40 UTC: full website check through the UI, and benchmark run 5
+
+- **Status:** PASS (22 of 22 steps, real models, customer and staff tabs on one session)
+- **Output:** `reports/demo_bot/website-ui-e2e.json`; benchmark run 5 in `reports/eval/results-run5.json` (sha256 f5b331ec7a03…), identical to runs 1 to 4 apart from `ranAt`
+- **Fixed on the way:** action results kept in the conversation history; the bot's order tool reads the live records and action log; statements about the bot's own limits are not read as denials or promises, while doubting the action itself still is; staff approval limit setting; trace viewer opens on the latest message
+## 2026-12-21 02:39:26 UTC: ethics gate
+
+- **Status:** PASS
+- **Commit:** 01685d2+dirty
+- **Started / finished (UTC):** 2026-12-21T02:39:26Z / 2026-12-21T02:39:27Z
+- **Summary:** 9 passed, 0 failed, 1 not run
+

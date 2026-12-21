@@ -1647,3 +1647,37 @@ live host.
 
 **Evidence, commit, and next step:** `reports/demo_bot/website-flows.json`, `reports/eval/results-run4.json`,
 `src/web/components/StartForm.tsx`, and this entry. Next: deployment, the video and submission.
+
+## 2026-12-20: The whole product checked through its own website (Phases G and H)
+
+**Date:** 2026-12-20
+
+**What I tried and expected:** Before deploying, I asked for proof that the customer side, the staff side and EvalProof
+itself all work as intended, used the way a visitor would: two browser tabs on one session, real clicks, real models.
+
+**What happened / what I found difficult or checked:**
+- The first full run passed 13 of 19 steps. Some failures were the test's own mistakes (it never pressed Save on the
+  bot settings), but five were real:
+  - after a confirmed refund the bot later told the customer the refund had not happened. The result was never written
+    into the conversation history, and the bot's order tool read a fixed copy of the sample data, not the live records.
+    EvalProof caught every one of these false denials (EP-2), so the customer never saw them, but the reply ended up held;
+  - "I can't confirm when the funds will appear" was read as "the refund has not happened" and as a promise;
+  - fixing that briefly let "I can't confirm the refund has been processed" through, which a live run caught at once;
+  - the staff approval step could not be shown, because the sample order is below the approval limit;
+  - the trace viewer opened empty.
+- Each was fixed with a failing test first; the benchmark re-run was unchanged; the final run passed 22 of 22
+  (`reports/demo_bot/website-ui-e2e.json`).
+
+**What I did next:** fixes in `src/agents/src/runner.ts`, `src/demo_bot/src/bot.ts`, `src/engine/src/claims/extract.ts`,
+`src/web/lib/store.ts` and the staff panel, with tests in each package.
+
+**What Claude or another person contributed:** I asked for the check and pushed for speed. Claude wrote the UI test,
+read every failure from screenshots and records, fixed the real bugs test-first, and kept the test's own mistakes
+separate from the product's.
+
+**What I understand now / still do not understand:** A guard that catches a false statement is not enough if the bot
+keeps making it; the bot also needs the truth in front of it. Model wording varies run to run, so a single passing run
+is evidence, not proof.
+
+**Evidence, commit, and next step:** `reports/demo_bot/website-ui-e2e.json`, `reports/eval/results-run5.json`, and this
+entry. Next: deployment.
