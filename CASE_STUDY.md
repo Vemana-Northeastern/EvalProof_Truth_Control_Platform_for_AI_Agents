@@ -43,8 +43,9 @@ flowchart LR
 - **Everything is on the record.** Each decision is a receipt holding the hash of the one before; the verifier runs in
   the browser. Every agent step and model call is traced.
 - **A real website.** Visitors choose a role. Customers chat with a sample shop's bot and see ✓ checked badges with
-  their proof; staff see held-reply tickets, findings with claimed-versus-recorded evidence, traces, and switches that
-  make the bot misbehave on purpose.
+  their proof; staff see held-reply tickets, findings with claimed-versus-recorded evidence, traces, a staff approval
+  limit, and switches that make the bot misbehave on purpose. A visitor can also run it as their own made-up company:
+  the policy they enter becomes the rules EvalProof checks.
 
 ## 3. How well it works
 
@@ -61,6 +62,8 @@ On a benchmark of replies with one planted mistake each, beside correct replies 
 - The consent gateway blocked 48/48[^gw] changed, expired, reused or missing consents, and wrongly blocked 0/6[^gwok]
   exact matches.
 - Results were identical across 3[^rep] repeats, with 0[^calls] model calls inside any decision.
+- Driven through its own website like a visitor, with real models and both roles on one session, it passed 22 of
+  22[^ui] steps, after earlier runs of the same check exposed five real bugs that were fixed test-first.
 
 ## 4. Verified versus inferred
 
@@ -110,6 +113,9 @@ the customer sees anything, with code as the only judge.
 
 ## 9. Try it
 
+Live demo and video: linked from the repository README once published.
+
+
 ```bash
 npx pnpm@9.15.9 install --frozen-lockfile && uv sync --locked
 npx pnpm@9.15.9 verify
@@ -136,3 +142,4 @@ PostgreSQL package already built; ship the SDK and CLI so any chatbot can route 
 [^gwok]: source: reports/eval/results.json#/ep5_gateway/wrongly_blocked_exact_match
 [^rep]: source: reports/eval/results.json#/p11_identical_across_repeats/repeats
 [^calls]: source: reports/eval/results.json#/p12_model_calls_in_decision
+[^ui]: source: reports/demo_bot/website-ui-e2e.json#/passed

@@ -10,7 +10,9 @@ EvalProof checks what a customer-support chatbot says and does before it reaches
 agents split it into claims, read the company's records and approved rules, and the deterministic engine decides PASS
 (send), FIX (send a correction back to the bot) or HOLD (a person checks). Actions (refund, cancel, address change)
 run only after the customer confirms the exact details and the gateway approves them. Every decision is a
-hash-chained receipt. Your job with this recipe is to install, run the checks, run the validation benchmark, and
+hash-chained receipt. The website (`src/web`) runs the same pieces for visitors: they choose the Customer or Staff
+role, can use the invented sample company or enter their own invented company data (personal-looking data is
+refused), and staff can set a refund amount above which actions wait for their approval. Your job with this recipe is to install, run the checks, run the validation benchmark, and
 report results from the records it writes.
 
 ## 2. Required reads (in this order)
@@ -39,7 +41,9 @@ report results from the records it writes.
 | `src/engine` (`runChecks`, `decideAction`, `auditActionLog`) | Deterministic claim checks, the action gateway and the action-log audit |
 | `src/agents` (`reviewDraft`, `reviewAction`, `ConversationRunner`) | The LangGraph review graph, the action graph and a customer conversation |
 | `src/ledger` (`verifyChain`) | Verifies the receipt chain and names the first broken link |
-| `src/demo_bot` (`DemoBot`) | The chatbot under review (Claude Haiku), with variants and fault switches |
+| `src/demo_bot` (`DemoBot`) | The chatbot under review (Claude Haiku), with variants and fault switches; its order tool reads the session's live records and action log |
+| `src/web` (`next dev`, `next build`) | The website: role choice, customer chat, staff console (tickets, findings, traces, settings, approvals, company data), `/verify` |
+| `scripts/compare_checkers.py` | Where EvalProof and the keyword checker disagree, from the benchmark's raw output |
 | `scripts/evaluate_benchmark.py` | Turns the benchmark's raw output into rates with Wilson intervals |
 | `scripts/gates/ethics_gate.py` | Privacy and honesty gate |
 | `scripts/harness/tau2_policy_mismatch.py` | P1 harness against the τ²-bench retail tools (needs the pinned clone) |
@@ -51,7 +55,10 @@ report results from the records it writes.
 3. Read `reports/eval/results.json`. Report each rate with its count (`successes`/`n`) and its 95% interval.
 4. Optional, needs `claude -p` signed in and uses its usage limit: `EVALPROOF_LIVE=1 npx pnpm@9.15.9 --filter
    @evalproof/demo-bot exec vitest run tests/action-flow.live.test.ts`, then read `reports/demo_bot/action-flow.json`.
-5. Log every run: `uv run python -m scripts.run_log --command "<what>" --status <PASS|FAIL> --summary "<numbers from the
+5. Optional, website: `npx pnpm@9.15.9 --filter @evalproof/web dev`, then use it in two tabs (Customer and Staff).
+   The recorded full check through the website is `reports/demo_bot/website-ui-e2e.json` (each step, pass or fail).
+   Report only what that record or your own run shows.
+6. Log every run: `uv run python -m scripts.run_log --command "<what>" --status <PASS|FAIL> --summary "<numbers from the
    output>" --output-path <record>`.
 
 ## 6. Output contract
@@ -62,7 +69,8 @@ Report, for each run:
   `p3_false_alarms_on_clean`, `per_code`, `ep5_gateway`, `p11_identical_across_repeats`, `p12_model_calls_in_decision`;
 - each figure as `successes/n (rate, interval)`, copied from the record, never rounded beyond the record or estimated;
 - the `misses` list, unedited;
-- the label "constructed cases" next to benchmark figures.
+- the label "constructed cases" next to benchmark figures;
+- for a website check: the steps that passed and failed, copied from the record, with any failure left in.
 
 ## 7. Verification checks
 
@@ -88,4 +96,5 @@ Stop and report, without continuing, when:
 - a command would read or print an API key, or `ANTHROPIC_API_KEY` is set while running `claude -p` (unset it first);
 - a number you are about to report is not in a record;
 - the receipt chain does not verify;
+- someone asks you to enter real customer data into the website's company editor (it is for invented data only);
 - `claude -p` usage limits are reached (do not retry in a loop).

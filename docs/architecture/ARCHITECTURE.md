@@ -7,7 +7,7 @@
 | Decision engine `src/engine`, ledger `src/ledger`, shared schemas `src/shared` | Built and tested |
 | Review graph and conversation runner `src/agents` (tracing lives here, in `tracing.ts`) | Built and tested |
 | Demo bot `src/demo_bot` | Built and tested |
-| Web app `src/web` | Built: customer chat, staff view, trace tree, `/verify`. Its route handlers are the back end ([ADR 0004, amendment 1](../decisions/0004-typescript-platform-python-evaluation.md)) |
+| Web app `src/web` | Built: choose Customer or Staff; customer chat with checked badges and confirmation cards; staff console with tickets, findings, traces, records, a staff approval limit and fault switches; your own made-up company data; guided tour, guide, `/verify`, changelog. Its route handlers are the back end ([ADR 0004, amendment 1](../decisions/0004-typescript-platform-python-evaluation.md)) |
 | API `src/api` (NestJS) | Replaced by the web app's route handlers; not built |
 | PostgreSQL `src/db` | Schema, migrations and scoped queries built and tested; the website keeps sessions in memory for now ([ADR 0007, amendment 1](../decisions/0007-postgres-per-session-data.md)) |
 | Redis live channel | Not built; the web app polls |

@@ -7,6 +7,52 @@ attempts is checked against the company's records and approved rules before the 
 LangGraph agents finds the claims and the evidence, plain code decides (send, fix or hold), actions run only after the
 customer confirms the exact details, and every decision is written to a hash-chained receipt.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    customer(["Customer"]) <--> runner["Conversation runner<br/>(EvalProof's front door)"]
+    runner <-- "asks for a draft · gets a draft or an action request" --> bot["Chatbot<br/>separate service · Claude Haiku"]
+    runner -- "every draft" --> graph
+    subgraph graph["Review graph (LangGraph.js)"]
+        direction TB
+        par["Coordinator · Claim Extractor · Privacy Scan<br/>(in parallel, join at a gate)"] --> ev["Evidence Finder<br/>(read-only lookups)"]
+        ev --> spec["Only the specialists needed:<br/>Fact · Calculator · Policy · Action · Privacy"]
+        spec --> judge["Judge: plain code, EP-1 … EP-10"]
+        judge -- "FIX" --> corr["Corrector"]
+        judge --> rw["Receipt Writer"]
+        corr --> rw
+        rw --> hand["Hand-off (on HOLD)"]
+    end
+    data[("Company data<br/>records · action log · approved rules")] -. "read only" .-> ev
+    corr -- "note: redraft, checked again" --> bot
+    judge -- "PASS: shown with ✓ checked" --> runner
+    hand -- "ticket" --> console["Staff console<br/>tickets · findings · traces · settings"]
+    staff(["Staff"]) <--> console
+    rw --> ledger[("Hash-chained receipts")]
+    runner -- "confirmed card" --> gate["Action gateway<br/>consent hash · runs once · EP-5 on change"]
+    gate -- "writes once, after consent" --> data
+```
+
+The customer only ever talks to EvalProof's runner, which asks the separate chatbot for a draft and shows only what
+passed. Staff never talk to the chatbot: they see EvalProof's tickets, findings, traces and settings. The same diagram,
+animated, is on the website's home page.
+
+## The website
+
+`src/web` is one Next.js app (its route handlers are the back end). Each visitor gets an isolated session with a
+made-up display name only, and chooses a role:
+
+- **Customer:** chat with a sample shop's support bot (Claude Haiku). Every reply arrives with ✓ checked or ◐ partly
+  checked and its proof; refunds and cancellations come as cards with the exact details to confirm; held replies say a
+  person is checking.
+- **Staff:** tickets for held replies with the text the customer never saw, findings with claimed-versus-recorded
+  evidence, a trace of every agent step and model call, the action log, a staff approval limit, and fault switches that
+  make the bot misbehave on purpose.
+- **Your own company:** instead of the sample shop, a visitor can enter a made-up company's orders and policy; the
+  policy fields become EvalProof's approved rules and the chatbot's policy text. Personal-looking data is refused.
+- Also: a scripted guided tour, a user and technical guide, a browser receipt verifier, and a changelog from git.
+
 ## How to run it
 
 From a fresh clone (requirements and every command are listed under [Install](#install) and [Usage](#usage-what-can-be-run-today)):
@@ -33,6 +79,11 @@ npx pnpm@9.15.9 --filter @evalproof/web dev                     # the website on
   (templates f04, f05, f06, f19, f20), the keyword checker alone caught 10[^onlykw] (template f11, a phrasing EvalProof
   missed), and no planted mistake got past both (0[^neither]). On correct replies, EvalProof alone raised 20[^onlyepfa]
   false alarms (c12, c13) and the keyword checker alone 10[^onlykwfa] (c03). Script: `scripts/compare_checkers.py`.
+- **The whole product through its own website.** A browser driven like a visitor, with a customer tab and a staff tab
+  on one session and real models, passed 22 of 22[^ui] steps: a checked answer and its proof, a refund card confirmed,
+  held for staff approval and run once, a declined cancellation, two fault switches caught (EP-2, EP-9), tickets, and
+  receipts verified and tampered (`reports/demo_bot/website-ui-e2e.json`). Earlier runs of the same check found five
+  real bugs, each fixed test-first.
 - **Consent gateway:** changed, expired, reused or missing consents were blocked 48/48[^gw]; exact matches were wrongly
   blocked 0/6[^gwok].
 - **Labels checked, not just flags.** Reading the misses found one label error of mine (f09 expects EP-4, but the
@@ -61,9 +112,10 @@ npx pnpm@9.15.9 --filter @evalproof/web dev                     # the website on
 
 The dated record of each decision and what it cost is in [FRICTIONAL.md](FRICTIONAL.md).
 
-**Status (2026-12-20):** the engine, review graph, demo chatbot, receipt ledger, website and evaluation are built and
-tested. Not built yet: the SDK, CLI, live staff channel and saved workspaces (see the website's "planned" section).
-Main limitation: false alarms on correct replies are above target.
+**Status (2026-12-20):** the engine, review graph, demo chatbot, receipt ledger, website (both roles, staff approval,
+your own company data) and evaluation are built and tested. Not built yet: the SDK, CLI, live staff channel, saved
+workspaces and policy-document upload (see the website's "planned" section). Main limitation: false alarms on correct
+replies are above target.
 
 Working log: [FRICTIONAL.md](FRICTIONAL.md) · Predictions: [PREDICTIONS.md](PREDICTIONS.md) · Run log:
 [RUN_LOG.md](RUN_LOG.md) · Honest run: [HONEST_RUN.md](HONEST_RUN.md) · Case study: [CASE_STUDY.md](CASE_STUDY.md) ·
@@ -85,6 +137,7 @@ Design documents: [docs/](docs/) · Agent recipe and card: [recipes/](recipes/)
 [^gwok]: source: reports/eval/results.json#/ep5_gateway/wrongly_blocked_exact_match
 [^rep]: source: reports/eval/results.json#/p11_identical_across_repeats/repeats
 [^calls]: source: reports/eval/results.json#/p12_model_calls_in_decision
+[^ui]: source: reports/demo_bot/website-ui-e2e.json#/passed
 
 ## Install
 

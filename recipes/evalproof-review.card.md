@@ -5,7 +5,8 @@ Human-facing summary of `recipes/evalproof-review.recipe.md`. The two files are 
 ## Purpose
 
 Stop a customer-support chatbot's false statements and unauthorised actions before a customer sees them, and keep a
-tamper-evident record of every decision.
+tamper-evident record of every decision. The website lets a visitor try it as a customer or as staff, with the
+invented sample company or their own invented company data; staff can require their approval above a refund amount.
 
 ## What it can verify
 
@@ -37,11 +38,15 @@ npx pnpm@9.15.9 verify                           # format, lint, types, every pa
 uv run python -m scripts.gates.ethics_gate       # privacy and honesty gate; must end in PASS
 EVALPROOF_BENCH=1 npx pnpm@9.15.9 --filter @evalproof/agents exec vitest run   # benchmark, 3 repeats
 uv run python -m scripts.evaluate_benchmark      # rates and Wilson intervals into reports/eval/results.json
+uv run python -m scripts.compare_checkers        # where EvalProof and the keyword checker disagree
+npx pnpm@9.15.9 --filter @evalproof/web dev      # the website; the chat needs `claude` signed in
 ```
 
 ## What it produces
 
 - `reports/eval/benchmark-raw.json` and `reports/eval/results.json`: the validation record.
+- `reports/eval/disagreements.json`: the checker comparison; `reports/demo_bot/website-ui-e2e.json`: the recorded
+  full check through the website.
 - `RUN_LOG.md` entries for each run; receipts verifiable with `verifyChain`; traces per agent step and bot call.
 
 ## Failure modes
@@ -60,3 +65,10 @@ uv run python -m scripts.evaluate_benchmark      # rates and Wilson intervals in
    passed, which is safe but adds staff work.
 6. **Same-family blind spots.** The chatbot and the agents are both Claude models; a mistake both tend to make could
    go unnoticed by the model steps. The deterministic checks do not share this weakness.
+7. **The bot denies an action that ran.** If the chatbot cannot see what really happened (the result missing from the
+   conversation, or its tools reading stale data), it may tell the customer a completed refund did not happen. Found by
+   the full website check. EvalProof catches the false denial (EP-2), but the reply ends up held. Guard: action results
+   are written into the conversation history, and the bot's order tool reads the live records and action log.
+8. **Personal data entered as company data.** A visitor could try to type real customer details into the company
+   editor. Guard: emails, phone-like and card-like numbers are refused, the page asks for invented data only, and the
+   data stays in the session's memory.
