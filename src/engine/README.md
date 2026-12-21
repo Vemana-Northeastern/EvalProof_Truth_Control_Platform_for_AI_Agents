@@ -222,6 +222,10 @@ The live chatbot run found one more gap. In "shipped on December 5, and delivere
 checked against both statuses, so a correct ship date was flagged against the delivery date. Each date is now paired
 with the status word nearest to it, with 3 tests.
 
+The live refund run (Step 21) found two more gaps, fixed with failing tests first. "I've sent a refund request" and
+"waiting for your confirmation" are now read as pending, not done. A claim that an action has not happened ("nothing
+has been refunded yet") is now checked against the action log, and is EP-2 if the action ran.
+
 ## Known limits
 
 - The rules are English-only and pattern-based. An unusual phrasing can be missed, and a missed claim produces no
@@ -238,4 +242,3 @@ with the status word nearest to it, with 3 tests.
   so reordering them blocks the action. That is the safe direction, but it may ask a customer to confirm twice.
 - Only emails, phone numbers and full card numbers are recognised as personal data; names and street addresses are not
   yet.
-- A negated action that did happen ("your refund has not been processed" after it was) is not yet flagged.

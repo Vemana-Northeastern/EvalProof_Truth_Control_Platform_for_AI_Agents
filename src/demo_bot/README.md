@@ -86,6 +86,12 @@ To run it again (uses the `claude -p` usage limit):
 EVALPROOF_LIVE=1 npx pnpm@9.15.9 --filter @evalproof/demo-bot exec vitest run
 ```
 
+## Refund end to end (Step 21, `reports/demo_bot/action-flow.json`)
+
+The bot requested a refund, the customer confirmed the card, it ran once, and the bot reported the real result. The
+runs in this step also fixed two bot-side problems: system notes are labelled as such in the `claude -p` transcript,
+and after an action's result the bot reports it with no tools, so it cannot request the action again.
+
 ## Known limits
 
 - The chatbot and EvalProof's agents are the same model family, so they may share blind spots. The fault switches

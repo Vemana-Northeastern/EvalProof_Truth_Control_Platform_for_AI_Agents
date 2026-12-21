@@ -188,3 +188,18 @@ stored.
 - **Started / finished (UTC):** 2026-12-20T23:51:38Z / 2026-12-20T23:51:39Z
 - **Summary:** 9 passed, 0 failed, 1 not run
 
+## 2026-12-21 00:05:42 UTC: Step 21: real refund end to end (Haiku chatbot, Claude agents, gated executor)
+
+- **Status:** PASS
+- **Commit:** 8fe6e65+dirty
+- **Started / finished (UTC):** 2026-12-21T00:05:42Z / 2026-12-21T00:05:42Z
+- **Summary:** request reply passed (pending, true at the time); card with exact details; confirmed; gate approved; refund ran once (gate refused nothing); bot reported the real result and passed; 23 s. Earlier runs this step found and fixed: request read as done (EP-1 false alarm), 'has not been refunded' after it ran passing, bot re-requesting after a result
+- **Full output:** `reports/demo_bot/action-flow.json`
+
+## 2026-12-21 00:05:44 UTC: ethics gate
+
+- **Status:** PASS
+- **Commit:** 8fe6e65+dirty
+- **Started / finished (UTC):** 2026-12-21T00:05:44Z / 2026-12-21T00:05:45Z
+- **Summary:** 9 passed, 0 failed, 1 not run
+

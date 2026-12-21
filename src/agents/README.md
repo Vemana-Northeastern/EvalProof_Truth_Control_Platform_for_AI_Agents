@@ -60,6 +60,19 @@ The chatbot is never a node in either graph (ADR 0001). The `ConversationRunner`
 the conversation: it calls the bot, has every draft reviewed, sends corrections back, and shows the customer only what
 passed.
 
+## The gated executor (Step 21, FR-ACT-1)
+
+Nothing reaches the company's records except through `GatedExecutor`. The conversation runner wraps whatever executor
+it is given, and the gate runs an action only with the gateway's approval for that same action request, approved to
+run, for details with the same hash, and only once. Anything else is refused and recorded, so not even a bug elsewhere
+in EvalProof, let alone the chatbot, can run an action directly. `MemoryCompanyExecutor` really changes the demo
+company's records (a cancelled order becomes "cancelled"), and an action the record no longer allows fails with a real
+error, which the chatbot is then told.
+
+**Real run (2026-12-20, `reports/demo_bot/action-flow.json`):** a refund with the Haiku chatbot and the Claude agents.
+The bot requested it, a card showed the exact details, the customer confirmed, the gate approved, the refund ran once,
+and the bot's report of the real result was reviewed and passed, in 23 seconds.
+
 ## What each person sees
 
 | Situation | Customer | Staff | Chatbot |
