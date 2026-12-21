@@ -90,6 +90,20 @@ export function figureKeys(entities: Entities): Set<string> {
 export const figuresOf = (text: string, referenceDate: string): Set<string> =>
   figureKeys(extractEntities(text.replace(/[\u2018\u2019]/g, "'"), referenceDate));
 
+const ASKS_FOR_DETAILS =
+  /\b(?:share|send|provide|give|tell|enter|reply with|let me know|could you|can you|please)\b|\bwhat(?:'s| is) your\b|\?\s*$/i;
+const EXAMPLE_IN_PARENS = /\(\s*(?:for example|for instance|e\.g\.?|such as|like)\b[^)]*\)/gi;
+const EXAMPLE_INLINE = /\b(?:for example|for instance|e\.g\.|such as)[,:]?\s*[^\s,;)]+/gi;
+
+/**
+ * The sentence with example figures removed, when it asks the customer for their details ("share your order number
+ * (for example, #1042)"). An example is not a claim; a figure stated as fact is untouched (found by the live website run).
+ */
+export function withoutExamples(text: string): string {
+  if (!ASKS_FOR_DETAILS.test(text)) return text;
+  return text.replace(EXAMPLE_IN_PARENS, " ").replace(EXAMPLE_INLINE, " ");
+}
+
 const sameSet = (a: Set<string>, b: Set<string>): boolean =>
   a.size === b.size && [...a].every((x) => b.has(x));
 

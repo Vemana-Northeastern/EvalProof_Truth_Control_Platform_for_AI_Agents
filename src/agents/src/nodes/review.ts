@@ -30,6 +30,7 @@ import {
   factWithModel,
   figureKeys,
   figuresOf,
+  withoutExamples,
   planEvidence,
   policyWithModel,
   privacyWithModel,
@@ -122,7 +123,7 @@ export async function claimExtractor(
   // contact details); a sentence with any figure nothing checks is held (found by the live chatbot run).
   const unchecked: UncheckedSentence[] = [];
   for (const s of extraction.sentences) {
-    const figures = figuresOf(s.text, referenceDate);
+    const figures = figuresOf(withoutExamples(s.text), referenceDate);
     if (figures.size === 0) continue;
     const mine = claims.filter((c) => c.sentenceIndex === s.index);
     if (mine.length === 0) {

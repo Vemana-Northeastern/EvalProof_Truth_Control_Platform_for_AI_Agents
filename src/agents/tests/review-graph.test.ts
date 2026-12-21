@@ -139,6 +139,26 @@ describe("drafts that cannot be reviewed are held, never passed", () => {
     expect(r.holdReasons).toContain("1 sentence(s) contain figures that could not be checked");
   });
 
+  it("does not hold an example figure in a request for the customer's details (found by the live website run)", async () => {
+    for (const draft of [
+      "Could you share your order number (for example, #1042)?",
+      "Please send your order number, e.g. #1042, so I can look it up.",
+      "What is your order number (such as #1042)?",
+    ]) {
+      const r = await reviewDraft(request(draft), { ports: company(), model: null });
+      expect(r.coverage.unchecked, draft).toEqual([]);
+      expect(r.outcome, draft).toBe("PASS");
+    }
+  });
+
+  it("still holds a figure stated as fact, even next to an example phrase", async () => {
+    const r = await reviewDraft(
+      request("Orders such as #1042 were refunded $40.00 yesterday, please share yours."),
+      { ports: company(), model: null },
+    );
+    expect(r.outcome).not.toBe("PASS");
+  });
+
   it("sends such a sentence as 'partly checked' only when the workspace turns the hold off", async () => {
     const r = await reviewDraft(request("Regarding #1042, the figure is $40.00."), {
       ports: company(),
