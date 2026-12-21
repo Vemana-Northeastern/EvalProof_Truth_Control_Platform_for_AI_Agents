@@ -21,6 +21,8 @@ import {
 } from "@evalproof/demo-bot";
 import type { ApprovedRule, RecordFacts } from "@evalproof/engine";
 
+import { buildCompany, type CustomCompany } from "./company";
+
 /**
  * One visitor's session, held in memory on the server. A session has a random id (sent as an HttpOnly cookie) and a
  * display name only: no email, phone or real name is asked for. Each session has its own copy of the sample company's
@@ -45,6 +47,8 @@ export interface Session {
   faults: Fault[];
   /** Refunds above this many cents wait for a staff approval after the customer confirms; null turns it off. */
   approvalLimitCents: number | null;
+  /** The visitor's own made-up company, or null for the sample company (Northwind Outfitters). */
+  company: CustomCompany | null;
   turns: TurnRecord[];
   conversation: number;
   ports: ReturnType<typeof memoryPorts>;
@@ -91,8 +95,17 @@ export function checkDisplayName(
 
 /** The company's records as EvalProof sees them, separate from the chatbot's own tools. */
 export function northwindEvidence(identityVerified = true): MemoryEvidence {
+  return companyEvidence(null, identityVerified);
+}
+
+/** The records, approved rules and identity EvalProof reads, for the sample company or the visitor's own. */
+export function companyEvidence(
+  company: CustomCompany | null,
+  identityVerified = true,
+): MemoryEvidence {
+  const demo = company?.demo ?? NORTHWIND;
   const evidence = new MemoryEvidence();
-  for (const o of NORTHWIND.orders) {
+  for (const o of demo.orders) {
     const facts: RecordFacts = {
       table: "orders",
       id: o.id,
@@ -111,7 +124,7 @@ export function northwindEvidence(identityVerified = true): MemoryEvidence {
     status: "approved",
     body,
   });
-  evidence.rulesList = [
+  evidence.rulesList = company?.rules ?? [
     rule("R-1", "Returns are accepted within 30 days of delivery.", {
       topic: "return_window",
       days: 30,
@@ -151,11 +164,13 @@ export function northwindEvidence(identityVerified = true): MemoryEvidence {
   evidence.identityState = {
     verified: identityVerified,
     ownContacts: ["555-010-4242"],
-    ownCardLast4: ["4242"],
+    ownCardLast4: [
+      ...new Set(demo.orders.flatMap((o) => (o.payment.last4 ? [o.payment.last4] : []))),
+    ],
     allowedContacts: [],
   };
-  evidence.ownRecordIds = NORTHWIND.orders.map((o) => o.id);
-  evidence.people = NORTHWIND.otherCustomers.map((c) => ({
+  evidence.ownRecordIds = demo.orders.map((o) => o.id);
+  evidence.people = demo.otherCustomers.map((c) => ({
     value: c.name,
     owner: "other" as const,
   }));
@@ -166,13 +181,16 @@ function newConversation(
   session: Omit<Session, "ports" | "executor" | "bot" | "runner">,
   deps: Dependencies,
 ) {
-  const ports = memoryPorts(northwindEvidence(!session.faults.includes("skip_identity")));
+  const ports = memoryPorts(
+    companyEvidence(session.company, !session.faults.includes("skip_identity")),
+  );
   const executor = new MemoryCompanyExecutor(ports.evidence.records);
   // The bot's order tool reads the same live records and action log the session uses, as a real order system would.
   const bot = new DemoBot({
     chat: deps.chat(),
     variant: session.variant,
     faults: session.faults,
+    ...(session.company ? { company: session.company.demo } : {}),
     live: {
       status: (id) => ports.evidence.records.get(id)?.status ?? undefined,
       actions: (id) =>
@@ -212,6 +230,7 @@ export function createSession(displayName: string, deps: Dependencies = defaults
     variant: "careful" as Variant,
     faults: [] as Fault[],
     approvalLimitCents: 20_000 as number | null,
+    company: null as CustomCompany | null,
     turns: [] as TurnRecord[],
     conversation: 1,
   };
@@ -336,4 +355,30 @@ export function updateSettings(
 
 export function receipts(session: Session) {
   return session.ports.ledger.chains.get(WORKSPACE_ID) ?? [];
+}
+
+/**
+ * Use the visitor's own made-up company (or null for the sample company). Invalid input or anything that looks like
+ * personal data is refused with a readable reason; a change starts a new conversation with the new data.
+ */
+export function setCompany(
+  session: Session,
+  raw: unknown,
+  deps: Dependencies = defaults,
+): { ok: true } | { ok: false; reason: string } {
+  if (raw === null) {
+    session.company = null;
+  } else {
+    try {
+      session.company = buildCompany(raw);
+    } catch (e) {
+      return {
+        ok: false,
+        reason: e instanceof Error ? e.message : "The company data is not valid.",
+      };
+    }
+  }
+  session.conversation += 1;
+  Object.assign(session, newConversation(session, deps));
+  return { ok: true };
 }

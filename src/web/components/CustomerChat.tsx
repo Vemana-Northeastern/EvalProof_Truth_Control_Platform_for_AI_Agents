@@ -6,12 +6,21 @@ import type { CardView, ReviewView, SessionView, ShownMessage, TurnView } from "
 
 import { buttonGhost, buttonPrimary, ClaimLabel, cx, money, Panel } from "./app/ui";
 
-const STARTERS = [
-  "When was order #1042 delivered?",
-  "Can I get a refund for order #1042?",
-  "Please cancel order #2001.",
-  "What is your returns policy?",
-];
+/** Starter questions built from the session's own orders, so they make sense for any company. */
+function startersFor(orders: { id: string; status: string }[]): string[] {
+  const delivered = orders.find((o) => o.status === "delivered") ?? orders[0];
+  const open = orders.find((o) => o.status === "pending" || o.status === "processed");
+  return [
+    ...(delivered
+      ? [
+          `When was order ${delivered.id} delivered?`,
+          `Can I get a refund for order ${delivered.id}?`,
+        ]
+      : []),
+    ...(open ? [`Please cancel order ${open.id}.`] : []),
+    "What is your returns policy?",
+  ];
+}
 
 /** Progress stages shown while a turn runs. They follow elapsed time; they are not live telemetry. */
 const STAGES = [
@@ -373,7 +382,7 @@ export function CustomerChat({
         <div className="flex items-center gap-3 border-b border-lilac-100 px-5 py-3 dark:border-ink-700">
           <Avatar who="BOT" />
           <div>
-            <p className="text-sm font-semibold">Northwind Outfitters support</p>
+            <p className="text-sm font-semibold">{session.company.name} support</p>
             <p className="text-xs text-muted dark:text-slate-400">
               Chatbot: Claude Haiku · every reply checked by EvalProof before you see it
             </p>
@@ -452,7 +461,7 @@ export function CustomerChat({
         <div className="border-t border-lilac-100 p-4 dark:border-ink-700">
           {empty && (
             <div className="mb-3 flex flex-wrap gap-2">
-              {STARTERS.map((s) => (
+              {startersFor(session.company.orderIds).map((s) => (
                 <button
                   key={s}
                   disabled={busy}

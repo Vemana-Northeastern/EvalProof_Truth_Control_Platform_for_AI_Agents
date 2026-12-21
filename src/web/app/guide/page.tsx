@@ -19,6 +19,7 @@ const GROUPS = [
     title: "User manual",
     items: [
       { id: "start", label: "Start and choose a role" },
+      { id: "own-company", label: "Your own company data" },
       { id: "customer", label: "Customer: asking" },
       { id: "badges", label: "Badges and proof" },
       { id: "cards", label: "Confirmation cards" },
@@ -112,6 +113,20 @@ export default function GuidePage() {
               session, so you can open the other role in a second tab and watch them meet. Use
               &quot;Change role&quot; at the top to switch without losing anything, and &quot;End
               session&quot; to start fresh.
+            </P>
+
+            <H id="own-company">Your own company data</H>
+            <P>
+              On the start page, choose <b>Use my own company data</b> to run the demo as your own
+              made-up shop: a company name, up to ten orders (id, item, price, status, dates, the
+              last four digits of a card) and a policy built from fields: the return window, how
+              long refunds take, whether refunds go to the original payment method, whether shipping
+              is refundable, and which order statuses can still be cancelled. The same fields become
+              EvalProof&apos;s approved rules and the policy text the chatbot reads, so the two
+              always agree. Staff can change it later in <b>Bot settings → Company data</b>; saving
+              starts a new conversation. Use invented data only: anything that looks like an email,
+              a phone number or a card number is refused, and the data lives only in this
+              session&apos;s server memory.
             </P>
 
             <H id="customer">Customer: asking</H>

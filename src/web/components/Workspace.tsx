@@ -91,7 +91,8 @@ export function Workspace() {
           </span>
           <span className="hidden items-center gap-2 rounded-full border border-white bg-white/80 px-3 py-1 text-xs text-muted shadow-soft lg:inline-flex dark:border-ink-700 dark:bg-ink-850 dark:text-slate-300">
             <span aria-hidden="true" className="h-2 w-2 animate-pulse rounded-full bg-mint-500" />
-            Northwind Outfitters · sample data
+            {session?.company.name ?? "Northwind Outfitters"} ·{" "}
+            {session?.company.custom ? "your data" : "sample data"}
           </span>
           <SimulatedBadge />
           {session && (

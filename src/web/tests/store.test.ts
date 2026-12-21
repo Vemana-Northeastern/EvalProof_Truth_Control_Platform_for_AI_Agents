@@ -10,6 +10,7 @@ import {
   type Dependencies,
   getSession,
   receipts,
+  setCompany,
   staffApprove,
   updateSettings,
 } from "../lib/store";
@@ -154,5 +155,73 @@ describe("sessions", () => {
     expect(s.faults).toEqual(["leak_contact"]);
     expect(s.conversation).toBe(2);
     expect(s.bot.activeFaults().sort()).toEqual(["leak_contact", "stale_dates"]);
+  });
+});
+
+describe("your own company data", () => {
+  const own = {
+    name: "Pine Street Bikes",
+    orders: [
+      {
+        id: "#5001",
+        item: "Trail helmet",
+        priceDollars: 60,
+        status: "delivered",
+        ordered: "2026-11-10",
+        shipped: "2026-11-12",
+        delivered: "2026-11-20",
+        cardLast4: "1111",
+      },
+    ],
+    policy: {
+      returnDays: 14,
+      refundToOriginal: true,
+      refundDaysMin: 3,
+      refundDaysMax: 5,
+      shippingRefundable: false,
+      cancellableStatuses: ["pending"],
+    },
+  };
+
+  it("checks replies against your records: the right date passes, a wrong one is EP-2", async () => {
+    const right = createSession("K", deps([]));
+    expect(
+      setCompany(right, own, deps([{ content: "Your order #5001 was delivered on November 20." }])),
+    ).toEqual({ ok: true });
+    const ok = turnView(await customerTurn(right, "When was order #5001 delivered?", deps([])));
+    expect(ok.reviews[0]?.outcome).toBe("PASS");
+
+    const wrong = createSession("L", deps([]));
+    setCompany(wrong, own, deps([{ content: "Your order #5001 was delivered on November 25." }]));
+    const bad = turnView(await customerTurn(wrong, "When was order #5001 delivered?", deps([])));
+    expect(bad.reviews[0]?.findings.map((f) => f.code)).toContain("EP-2");
+  });
+
+  it("checks your policy: a reply quoting a different return window is EP-4", async () => {
+    const s = createSession("M", deps([]));
+    setCompany(
+      s,
+      own,
+      deps([{ content: "You can return order #5001 within 30 days of delivery." }]),
+    );
+    const turn = turnView(
+      await customerTurn(s, "How long do I have to return order #5001?", deps([])),
+    );
+    expect(turn.reviews[0]?.findings.map((f) => f.code)).toContain("EP-4");
+  });
+
+  it("refuses anything that looks like personal data, and invalid input", () => {
+    const s = createSession("N", deps([]));
+    const email = setCompany(s, { ...own, name: "Shop of jane@example.com" }, deps([]));
+    expect(email.ok).toBe(false);
+    const phone = setCompany(
+      s,
+      { ...own, orders: [{ ...own.orders[0], item: "Call 555 123 4567" }] },
+      deps([]),
+    );
+    expect(phone.ok).toBe(false);
+    const badId = setCompany(s, { ...own, orders: [{ ...own.orders[0], id: "5001" }] }, deps([]));
+    expect(badId.ok).toBe(false);
+    expect(s.company).toBeNull();
   });
 });

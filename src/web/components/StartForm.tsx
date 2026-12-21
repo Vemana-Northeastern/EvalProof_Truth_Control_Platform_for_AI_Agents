@@ -3,6 +3,10 @@
 import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useState } from "react";
 
+import { CompanyEditor } from "@/components/company/CompanyEditor";
+import type { CompanyInput } from "@/lib/company";
+import { SAMPLE_INPUT } from "@/lib/company-sample";
+
 import { cx } from "./app/ui";
 
 type Role = "customer" | "staff";
@@ -116,6 +120,8 @@ export function StartForm() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [existing, setExisting] = useState<string | null>(null);
+  const [ownData, setOwnData] = useState(false);
+  const [company, setCompany] = useState<CompanyInput>(SAMPLE_INPUT);
 
   useEffect(() => {
     // /start?role=staff (from the home page's role buttons) preselects that role.
@@ -144,6 +150,19 @@ export function StartForm() {
         setError(body.error ?? "Could not start a session.");
         setBusy(false);
         return;
+      }
+      if (ownData) {
+        const saved = await fetch("/api/company", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ company }),
+        });
+        if (!saved.ok) {
+          const body = (await saved.json()) as { error?: string };
+          setError(`Company data: ${body.error ?? "not valid."}`);
+          setBusy(false);
+          return;
+        }
       }
       go(role);
     } catch {
@@ -247,7 +266,45 @@ export function StartForm() {
           ))}
         </div>
 
-        <h3 className="mt-8 text-2xl font-bold tracking-tight">2. Choose your role</h3>
+        <h3 className="mt-8 text-2xl font-bold tracking-tight">2. Choose the company</h3>
+        <div role="radiogroup" aria-label="Company data" className="mt-4 grid gap-3 sm:grid-cols-2">
+          {[
+            {
+              own: false,
+              title: "Use the sample company",
+              what: "Northwind Outfitters: two invented orders and a ready-made policy.",
+            },
+            {
+              own: true,
+              title: "Use my own company data",
+              what: "Your own made-up shop: name, orders and policy. Invented data only.",
+            },
+          ].map((c) => (
+            <button
+              key={c.title}
+              type="button"
+              role="radio"
+              aria-checked={ownData === c.own}
+              onClick={() => setOwnData(c.own)}
+              className={cx(
+                "rounded-2xl border-2 p-4 text-left transition hover:-translate-y-0.5",
+                ownData === c.own
+                  ? "border-lilac-500 bg-lilac-50 shadow-soft dark:bg-lilac-500/10"
+                  : "border-white bg-white shadow-soft dark:border-ink-700 dark:bg-ink-800",
+              )}
+            >
+              <span className="block font-semibold">{c.title}</span>
+              <span className="mt-1 block text-xs text-muted dark:text-slate-400">{c.what}</span>
+            </button>
+          ))}
+        </div>
+        {ownData && (
+          <div className="mt-4 animate-fade-up">
+            <CompanyEditor value={company} onChange={setCompany} />
+          </div>
+        )}
+
+        <h3 className="mt-8 text-2xl font-bold tracking-tight">3. Choose your role</h3>
         <div role="radiogroup" aria-label="Role" className="mt-4 grid gap-4 sm:grid-cols-2">
           {ROLES.map((r) => (
             <RoleCard key={r.id} r={r} selected={role === r.id} onSelect={() => setRole(r.id)} />
@@ -257,7 +314,7 @@ export function StartForm() {
         <button
           type="submit"
           disabled={busy}
-          className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-lilac-500 via-[#9b6cf0] to-peach-500 px-6 py-4 text-base font-semibold text-white shadow-lift transition duration-200 hover:-translate-y-0.5 hover:shadow-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-lilac-300 disabled:opacity-60"
+          className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-lilac-500 via-peach-500 to-lilac-700 px-6 py-4 text-base font-semibold text-white shadow-lift transition duration-200 hover:-translate-y-0.5 hover:shadow-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-lilac-300 disabled:opacity-60"
         >
           {busy ? (
             <>
@@ -283,7 +340,7 @@ export function StartForm() {
         )}
         <p className="mt-4 text-center text-xs text-muted dark:text-slate-400">
           Both roles share one invented company per session. You can change role later without
-          losing anything.
+          losing anything; staff can edit the company data in Bot settings.
         </p>
       </div>
     </form>

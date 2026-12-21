@@ -1,5 +1,5 @@
 import type { ReviewResult } from "@evalproof/agents";
-import { FAULTS } from "@evalproof/demo-bot";
+import { FAULTS, NORTHWIND } from "@evalproof/demo-bot";
 
 import type { Session, TurnRecord } from "./store";
 import type { ReviewView, SessionView, SpanView, TurnView } from "./types";
@@ -82,6 +82,12 @@ export function sessionView(s: Session): SessionView {
     variant: s.variant,
     faults: s.faults,
     approvalLimitCents: s.approvalLimitCents,
+    company: {
+      name: s.company?.demo.name ?? NORTHWIND.name,
+      custom: s.company !== null,
+      input: s.company?.input ?? null,
+      orderIds: (s.company?.demo ?? NORTHWIND).orders.map((o) => ({ id: o.id, status: o.status })),
+    },
     faultCatalogue: Object.entries(FAULTS).map(([name, f]) => ({
       name,
       expected: f.expected,

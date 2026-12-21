@@ -1162,7 +1162,7 @@ export default function Home() {
                 "🚦",
               ],
               [
-                "Policy studio",
+                "Policy documents",
                 "Upload a policy document; agents propose rules; a person approves each clause.",
                 "📜",
               ],
@@ -1219,7 +1219,7 @@ export default function Home() {
                 ],
                 [
                   "What data does the demo use?",
-                  "An invented shop with invented customers and orders. You pick a display name; no email, phone or password is asked for. Sessions live in server memory and disappear on restart.",
+                  "An invented shop with invented customers and orders, or your own made-up company: a name, a few orders and a policy you set on the start page. Use invented data only; anything that looks like an email, phone or card number is refused. You pick a display name; no email, phone or password is asked for. Sessions live in server memory and disappear on restart.",
                 ],
                 [
                   "Does the live site use an API key?",

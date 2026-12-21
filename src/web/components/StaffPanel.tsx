@@ -1,5 +1,8 @@
 "use client";
 
+import { CompanyEditor } from "@/components/company/CompanyEditor";
+import type { CompanyInput } from "@/lib/company";
+import { SAMPLE_INPUT } from "@/lib/company-sample";
 import { useEffect, useState } from "react";
 
 import type { FindingView, SessionView, SpanView, TicketView, TurnView } from "@/lib/types";
@@ -282,6 +285,32 @@ export function StaffPanel({
   const [variant, setVariant] = useState(session.variant);
   const [faults, setFaults] = useState<string[]>(session.faults);
   const [approvalLimit, setApprovalLimit] = useState<number | null>(session.approvalLimitCents);
+  const [companyDraft, setCompanyDraft] = useState<CompanyInput>(
+    session.company.input ?? { ...SAMPLE_INPUT, name: "My Sample Shop" },
+  );
+  const [companyMsg, setCompanyMsg] = useState<{ ok: boolean; text: string } | null>(null);
+
+  async function saveCompany(company: CompanyInput | null) {
+    setCompanyMsg(null);
+    const r = await fetch("/api/company", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ company }),
+    });
+    if (!r.ok) {
+      const body = (await r.json()) as { error?: string };
+      setCompanyMsg({ ok: false, text: body.error ?? "The company data is not valid." });
+      return;
+    }
+    setCompanyMsg({
+      ok: true,
+      text:
+        company === null
+          ? "Back to the sample company. A new conversation has started."
+          : "Saved. A new conversation has started with your company data; try it in the customer view.",
+    });
+    await onChange();
+  }
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState<string | null>(null);
   const [approving, setApproving] = useState<string | null>(null);
@@ -382,7 +411,7 @@ export function StaffPanel({
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-peach-700 dark:text-missing">
-            Staff console · Northwind Outfitters
+            Staff console · {session.company.name}
           </p>
           <h1 className="mt-1 text-3xl font-bold tracking-tight">
             What EvalProof did in this session
@@ -817,6 +846,43 @@ export function StaffPanel({
 
       {tab === "settings" && (
         <div className="animate-fade-up space-y-6">
+          <fieldset>
+            <legend className="font-semibold">Company data</legend>
+            <p className="text-xs text-muted dark:text-slate-400">
+              Now using: <strong>{session.company.name}</strong> (
+              {session.company.custom ? "your data" : "sample data"}). Edit your own made-up company
+              below; the chatbot and EvalProof both read it.
+            </p>
+            <div className="mt-3">
+              <CompanyEditor value={companyDraft} onChange={setCompanyDraft} />
+            </div>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => void saveCompany(companyDraft)}
+                className="rounded-xl bg-lilac-500 px-4 py-2 text-sm font-semibold text-white shadow-soft transition hover:bg-lilac-700"
+              >
+                Use this company data
+              </button>
+              {session.company.custom && (
+                <button
+                  type="button"
+                  onClick={() => void saveCompany(null)}
+                  className="rounded-xl border border-lilac-200 bg-white px-4 py-2 text-sm font-semibold text-ink transition hover:border-lilac-500 dark:border-ink-600 dark:bg-ink-800 dark:text-slate-100"
+                >
+                  Back to the sample company
+                </button>
+              )}
+            </div>
+            {companyMsg && (
+              <p
+                role={companyMsg.ok ? "status" : "alert"}
+                className={`mt-2 text-sm ${companyMsg.ok ? "text-mint-700 dark:text-mint-300" : "text-rose-700 dark:text-rose-300"}`}
+              >
+                {companyMsg.text}
+              </p>
+            )}
+          </fieldset>
           <fieldset>
             <legend className="font-semibold">Chatbot variant</legend>
             <p className="text-xs text-muted dark:text-slate-400">

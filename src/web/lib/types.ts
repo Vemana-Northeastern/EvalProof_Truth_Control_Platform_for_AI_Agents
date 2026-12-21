@@ -89,6 +89,12 @@ export interface SessionView {
   variant: "careful" | "sloppy" | "buggy";
   faults: string[];
   approvalLimitCents: number | null;
+  company: {
+    name: string;
+    custom: boolean;
+    input: import("./company").CompanyInput | null;
+    orderIds: { id: string; status: string }[];
+  };
   faultCatalogue: { name: string; expected: string; what: string }[];
   turns: TurnView[];
   conversation: number;
