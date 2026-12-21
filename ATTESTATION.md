@@ -39,9 +39,11 @@ known).
 
 ## 3. Ethics gate output
 
+The release gate, run after signing (`uv run python -m scripts.gates.ethics_gate --release`):
+
 ```
 EvalProof ethics gate
-commit: 70147ee+dirty
+commit: 57f7650+dirty
 
 [   PASS] P1 Secret scan of files
 [   PASS] P2 Secret scan of git history
@@ -54,8 +56,7 @@ commit: 70147ee+dirty
 [   PASS] H1 Numbers trace to records
 [   PASS] H2 No unfinished placeholders
 [   PASS] H3 No overclaiming phrases
-[NOT RUN] H4 Attestation signed by a person (not required outside --release)
-          - ATTESTATION.md does not exist yet
+[   PASS] H4 Attestation signed by a person
 
 ETHICS GATE: PASS
 ```
@@ -65,6 +66,6 @@ ETHICS GATE: PASS
 I have read this attestation and the documents it covers, and I confirm that the statements and their kinds are
 accurate to the best of my knowledge.
 
-Signed by: UNSIGNED
+Signed by: Vemana Anil Kumar
 
 [^calls]: source: reports/eval/results.json#/p12_model_calls_in_decision
