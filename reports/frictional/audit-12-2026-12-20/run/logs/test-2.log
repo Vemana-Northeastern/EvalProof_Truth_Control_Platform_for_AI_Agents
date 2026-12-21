@@ -1,0 +1,6 @@
+# frictional run log
+# phase: test  command: 2  source: README.md: How to run it (Python tests)
+$ python3 -m pytest -q
+................ss...................................................... [ 83%]
+..............                                                           [100%]
+# exit code: 0  seconds: 2.816  timed out: no

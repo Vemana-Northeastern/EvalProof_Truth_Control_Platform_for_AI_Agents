@@ -1,0 +1,171 @@
+{
+  "runner": "frictional",
+  "receipt_version": 1,
+  "runtime": {
+    "name": "docker",
+    "version": "27.4.0"
+  },
+  "image": "node:24-bookworm",
+  "image_digest": "node@sha256:94e2ee3f505eff24c7ce2b866a6df9285f9652c42c9beefd1070ec3effc13e1f",
+  "image_id": "sha256:94e2ee3f505eff24c7ce2b866a6df9285f9652c42c9beefd1070ec3effc13e1f",
+  "image_platform": "linux/arm64",
+  "image_pulled": false,
+  "revision": "26146fa972fa5437b0bb2c9d78ed3f642c1d6813",
+  "source_tree": "working-tree copy at a supplied revision",
+  "started_at": "2026-12-21T03:18:34Z",
+  "finished_at": "2026-12-21T03:19:39Z",
+  "network": "all",
+  "network_during_setup": "on",
+  "network_during_run": "on",
+  "network_check": "not-needed",
+  "isolated": true,
+  "environment": "posix-container",
+  "timing": "streamed",
+  "container": {
+    "name": "frictional-bb0f5e1c077b",
+    "label": "frictional=1",
+    "removed": true
+  },
+  "limits": {
+    "memory": "2g",
+    "cpus": 2,
+    "pids": 512,
+    "timeout_seconds": 1500,
+    "log_bytes": 262144,
+    "transcript_lines": 5000,
+    "serve_wait_seconds": 60
+  },
+  "security": {
+    "bind_mounts": false,
+    "runtime_socket": false,
+    "no_new_privileges": true,
+    "cap_drop": "ALL",
+    "cap_add": [
+      "CHOWN",
+      "DAC_OVERRIDE",
+      "FOWNER",
+      "SETGID",
+      "SETUID"
+    ],
+    "user": "image default",
+    "published_port": "127.0.0.1 random host port"
+  },
+  "env": {
+    "CI": "true",
+    "PYTHONUNBUFFERED": "1",
+    "PIP_NO_INPUT": "1",
+    "PIP_DISABLE_PIP_VERSION_CHECK": "1",
+    "NPM_CONFIG_UPDATE_NOTIFIER": "false"
+  },
+  "copy": {
+    "files": 384,
+    "bytes": 5457955,
+    "symlinks_skipped": 0,
+    "cache_dirs_skipped": 22,
+    "credential_like_skipped": 0,
+    "other_skipped": 0
+  },
+  "planned": {
+    "setup": 2,
+    "run": 0,
+    "test": 2,
+    "serve": 1,
+    "history": 0
+  },
+  "commands": [
+    {
+      "phase": "setup",
+      "index": 1,
+      "source": "README.md: How to run it",
+      "cmd": "npx --yes pnpm@9.15.9 install --frozen-lockfile",
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 14.574,
+      "t_start": 0.555,
+      "t_end": 15.129,
+      "log": "run/logs/setup-1.log",
+      "log_sha256": "e7beadb202ce59062d10c72414e8ed9b24aa0005b956d16fb4ac42c432052bf0",
+      "output_truncated": false
+    },
+    {
+      "phase": "setup",
+      "index": 2,
+      "source": "requirements.txt (pip is not in the base image)",
+      "cmd": "apt-get update -qq && apt-get install -y -qq python3-pip > /dev/null && python3 -m pip install --break-system-packages --no-cache-dir -q -r requirements.txt",
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 13.073,
+      "t_start": 15.133,
+      "t_end": 28.206,
+      "log": "run/logs/setup-2.log",
+      "log_sha256": "05bacbf1c9305c9255a0d2bee65f092540ae55eff649f5e2293d69d78a3653af",
+      "output_truncated": false
+    },
+    {
+      "phase": "test",
+      "index": 1,
+      "source": "README.md: How to run it (TypeScript tests; no model, no network)",
+      "cmd": "npx --yes pnpm@9.15.9 -r test",
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 9.841,
+      "t_start": 28.269,
+      "t_end": 38.11,
+      "log": "run/logs/test-1.log",
+      "log_sha256": "e941d0c2d0122bbc0d0d6815e5d0aef046bbf30b56086bcae41a3a20377e2fc3",
+      "output_truncated": false
+    },
+    {
+      "phase": "test",
+      "index": 2,
+      "source": "README.md: How to run it (Python tests)",
+      "cmd": "python3 -m pytest -q",
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 2.816,
+      "t_start": 38.111,
+      "t_end": 40.927,
+      "log": "run/logs/test-2.log",
+      "log_sha256": "6aa0970ac16c27310bca09d920c4c488a04b0c8936270c34b65755391de0fecd",
+      "output_truncated": false
+    }
+  ],
+  "phases": {
+    "setup": "passed",
+    "run": "not_run",
+    "test": "passed"
+  },
+  "history": [],
+  "serve": {
+    "attempted": true,
+    "source": "README.md: How to run it (the website)",
+    "port": 3000,
+    "path": "/",
+    "host_port": 63519,
+    "answered": true,
+    "http_status": 200,
+    "seconds_to_answer": 20.947,
+    "held_seconds": 0,
+    "hold_interrupted": false,
+    "state": "running",
+    "exit_code": null,
+    "log": "run/logs/serve-1.log",
+    "log_sha256": "d8701fe8a55ba5858bdcc37d3580663146285460a27953fe0ab6cfb9cbe3ebb8"
+  },
+  "overall": {
+    "setup": "passed",
+    "run": "not_run",
+    "test": "passed",
+    "serve": "passed",
+    "history": "not_run"
+  },
+  "transcript": {
+    "path": "run/transcript.jsonl",
+    "lines": 169,
+    "dropped": 0,
+    "sha256": "8ab83824ebaba350d8faa470fed8e5be594807fdc56e9e13e79a460588fe80ce"
+  },
+  "error": null,
+  "stopped": null,
+  "notes": []
+}

@@ -1,0 +1,6 @@
+# frictional run log
+# phase: setup  command: 2  source: requirements.txt (pip is not in the base image)
+$ apt-get update -qq && apt-get install -y -qq python3-pip > /dev/null && python3 -m pip install --break-system-packages --no-cache-dir -q -r requirements.txt
+debconf: delaying package configuration, since apt-utils is not installed
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+# exit code: 0  seconds: 13.073  timed out: no

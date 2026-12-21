@@ -6,8 +6,8 @@
       "source": "README.md: How to run it"
     },
     {
-      "cmd": "python3 -m pip install --break-system-packages --no-cache-dir -r requirements.txt",
-      "source": "requirements.txt"
+      "cmd": "apt-get update -qq && apt-get install -y -qq python3-pip > /dev/null && python3 -m pip install --break-system-packages --no-cache-dir -q -r requirements.txt",
+      "source": "requirements.txt (pip is not in the base image)"
     }
   ],
   "test": [
@@ -15,7 +15,10 @@
       "cmd": "npx --yes pnpm@9.15.9 -r test",
       "source": "README.md: How to run it (TypeScript tests; no model, no network)"
     },
-    { "cmd": "python3 -m pytest -q", "source": "README.md: How to run it (Python tests)" }
+    {
+      "cmd": "python3 -m pytest -q",
+      "source": "README.md: How to run it (Python tests)"
+    }
   ],
   "serve": {
     "cmd": "npx --yes pnpm@9.15.9 --filter @evalproof/web build && npx --yes pnpm@9.15.9 --filter @evalproof/web exec next start -p 3000",
