@@ -6,6 +6,16 @@ import { Architecture } from "@/components/home/Architecture";
 import { ConsentDemo } from "@/components/home/ConsentDemo";
 import { CountUp } from "@/components/home/CountUp";
 import { HeroDemo } from "@/components/home/HeroDemo";
+import {
+  AddTestCase,
+  InTheBox,
+  NumbersStrip,
+  PlainWords,
+  Suspicion,
+  WhatBroke,
+  WhoCatches,
+  WhoFor,
+} from "@/components/home/MoreSections";
 import { Terminal, type TerminalLine } from "@/components/home/Terminal";
 import { Bar, Blobs, Card, Eyebrow, Section, SectionHead } from "@/components/home/ui";
 import { SiteFooter } from "@/components/site/Footer";
@@ -32,7 +42,7 @@ const PASTELS = [
 ];
 
 const btnPrimary =
-  "inline-flex items-center gap-2 rounded-full bg-ink px-7 py-3.5 font-semibold text-white shadow-xl shadow-lilac-500/25 transition hover:-translate-y-0.5 hover:bg-lilac-700 dark:bg-lilac-300 dark:text-ink dark:hover:bg-white";
+  "inline-flex items-center gap-2 rounded-full bg-lilac-500 px-7 py-3.5 font-semibold text-white shadow-xl shadow-lilac-500/25 transition hover:-translate-y-0.5 hover:bg-lilac-700 dark:bg-lilac-500 dark:text-white dark:hover:bg-lilac-700";
 const btnGhost =
   "inline-flex items-center gap-2 rounded-full border border-lilac-200 bg-white/80 px-7 py-3.5 font-semibold text-ink backdrop-blur transition hover:-translate-y-0.5 hover:border-lilac-500 dark:border-ink-600 dark:bg-transparent dark:text-white";
 
@@ -197,6 +207,9 @@ export default function Home() {
           </div>
         </div>
 
+        <PlainWords />
+        <NumbersStrip results={r} agents={agents.length} />
+
         {/* ───────────── Video ───────────── */}
         <Section id="video">
           <SectionHead
@@ -231,7 +244,7 @@ export default function Home() {
                   <div className="relative flex h-full flex-col items-center justify-center gap-5 text-center">
                     <div className="pastel-mesh absolute inset-0 opacity-80" aria-hidden="true" />
                     <div className="dot-bg absolute inset-0" aria-hidden="true" />
-                    <span className="relative grid h-24 w-24 animate-pulse-ring place-items-center rounded-full bg-ink text-white shadow-2xl dark:bg-lilac-300 dark:text-ink">
+                    <span className="relative grid h-24 w-24 animate-pulse-ring place-items-center rounded-full bg-lilac-500 text-white shadow-2xl">
                       <svg
                         viewBox="0 0 24 24"
                         className="ml-1 h-9 w-9"
@@ -288,7 +301,7 @@ export default function Home() {
               </div>
             </Reveal>
             <Reveal delay={150}>
-              <div className="mx-auto grid h-14 w-14 animate-pulse-ring place-items-center rounded-full bg-ink text-white dark:bg-lilac-300 dark:text-ink">
+              <div className="mx-auto grid h-14 w-14 animate-pulse-ring place-items-center rounded-full bg-lilac-500 text-white">
                 <svg
                   viewBox="0 0 24 24"
                   className="h-6 w-6 rotate-90 lg:rotate-0"
@@ -358,7 +371,7 @@ export default function Home() {
               <span
                 className="flow-line block h-[3px] rounded-full"
                 style={{
-                  backgroundImage: "linear-gradient(90deg,#7a6cf5 0 40%,transparent 40% 100%)",
+                  backgroundImage: "linear-gradient(90deg,#a24c1d 0 40%,transparent 40% 100%)",
                   backgroundSize: "14px 3px",
                   animationName: "flow-x",
                   opacity: 0.5,
@@ -441,6 +454,8 @@ export default function Home() {
           </div>
         </Section>
 
+        <InTheBox />
+
         {/* ───────────── Architecture ───────────── */}
         <Section id="architecture" tone="lilac">
           <SectionHead
@@ -520,7 +535,7 @@ export default function Home() {
                   </ul>
                   <Link
                     href={`/start?role=${x.role}`}
-                    className="mt-8 inline-flex items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white transition hover:bg-lilac-700 dark:bg-white dark:text-ink"
+                    className="mt-8 inline-flex items-center gap-2 rounded-full bg-lilac-500 px-5 py-3 text-sm font-semibold text-white transition hover:bg-lilac-700"
                   >
                     Enter as {x.title}{" "}
                     <span aria-hidden="true" className="transition group-hover:translate-x-1">
@@ -937,6 +952,10 @@ export default function Home() {
           </div>
         </Section>
 
+        <WhoCatches />
+        <Suspicion results={r} />
+        <WhatBroke />
+
         {/* ───────────── Terminal ───────────── */}
         <Section id="run">
           <div className="grid items-center gap-14 lg:grid-cols-[1fr_1.25fr]">
@@ -952,6 +971,8 @@ export default function Home() {
             </Reveal>
           </div>
         </Section>
+
+        <AddTestCase />
 
         {/* ───────────── Receipts ───────────── */}
         <Section id="receipts" tone="lilac">
@@ -1106,6 +1127,8 @@ export default function Home() {
             ))}
           </ul>
         </Section>
+
+        <WhoFor />
 
         {/* ───────────── Roadmap ───────────── */}
         <Section id="next">

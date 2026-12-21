@@ -9,12 +9,12 @@ import { ThemeToggle } from "./ThemeToggle";
 export function SiteHeader() {
   return (
     <>
-      <div className="relative z-30 bg-gradient-to-r from-lilac-200 via-peach-100 to-mint-100 px-4 py-2 text-center text-xs text-ink sm:text-sm dark:from-lilac-700 dark:via-ink-800 dark:to-mint-700 dark:text-white">
+      <div className="relative z-30 bg-lilac-500 px-4 py-2 text-center text-xs text-white sm:text-sm dark:bg-lilac-700">
         <span className="font-semibold">Open source (MIT).</span> Every result on this site is read
         from a committed record; illustrations are labelled.{" "}
         <Link
           href="/#evidence"
-          className="font-semibold underline decoration-ink/30 underline-offset-2 hover:decoration-ink dark:decoration-white/50"
+          className="font-semibold underline decoration-white/50 underline-offset-2 hover:decoration-white"
         >
           See the evidence →
         </Link>
@@ -25,12 +25,12 @@ export function SiteHeader() {
             <Logo />
             <span className="text-lg">{SITE.name}</span>
           </Link>
-          <nav aria-label="Main" className="hidden flex-1 items-center gap-1 lg:flex">
+          <nav aria-label="Main" className="hidden flex-1 items-center gap-0.5 xl:flex">
             {NAV.map((n) => (
               <Link
                 key={n.href}
                 href={n.href}
-                className="rounded-full px-3.5 py-2 text-sm text-muted transition hover:bg-lilac-100 hover:text-ink dark:text-slate-300 dark:hover:bg-ink-800 dark:hover:text-white"
+                className="whitespace-nowrap rounded-full px-3 py-2 text-sm text-muted transition hover:bg-lilac-100 hover:text-ink dark:text-slate-300 dark:hover:bg-ink-800 dark:hover:text-white"
               >
                 {n.label}
               </Link>

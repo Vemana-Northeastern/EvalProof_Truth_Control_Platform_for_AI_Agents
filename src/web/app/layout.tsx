@@ -4,6 +4,7 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 
 import { JsReady } from "@/components/site/JsReady";
+import { Mascot } from "@/components/site/Mascot";
 import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -26,8 +27,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f8f7fd" },
-    { media: "(prefers-color-scheme: dark)", color: "#12111f" },
+    { media: "(prefers-color-scheme: light)", color: "#f5efe6" },
+    { media: "(prefers-color-scheme: dark)", color: "#161511" },
   ],
 };
 
@@ -65,6 +66,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         </a>
         <JsReady />
         {children}
+        <Mascot />
       </body>
     </html>
   );

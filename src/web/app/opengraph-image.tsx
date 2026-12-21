@@ -14,8 +14,8 @@ export default function OgImage() {
         flexDirection: "column",
         justifyContent: "center",
         padding: 80,
-        background: "linear-gradient(135deg, #0b1020 0%, #121933 60%, #0f2a22 100%)",
-        color: "white",
+        background: "#f5efe6",
+        color: "#201d19",
         fontFamily: "sans-serif",
       }}
     >
@@ -27,7 +27,7 @@ export default function OgImage() {
             width: 56,
             height: 56,
             borderRadius: 14,
-            background: "linear-gradient(135deg,#7c8cff,#4ed39a)",
+            background: "#a24c1d",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -38,7 +38,7 @@ export default function OgImage() {
             <path
               d="M5 12.5l4.5 4.5L19 7"
               fill="none"
-              stroke="#0b1020"
+              stroke="#fffcf6"
               strokeWidth="3.2"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -58,9 +58,9 @@ export default function OgImage() {
         }}
       >
         <span>Your chatbot says it&apos;s done.</span>
-        <span style={{ color: "#4ed39a" }}>EvalProof checks first.</span>
+        <span style={{ color: "#a24c1d" }}>EvalProof checks first.</span>
       </div>
-      <div style={{ marginTop: 36, fontSize: 28, color: "#9aa3bf" }}>
+      <div style={{ marginTop: 36, fontSize: 28, color: "#62584e" }}>
         Every reply and action checked against the records before a customer sees it.
       </div>
     </div>,

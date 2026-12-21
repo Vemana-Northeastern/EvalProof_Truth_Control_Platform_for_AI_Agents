@@ -11,11 +11,11 @@ function Flow({
   tone?: "lilac" | "mint" | "peach" | "rose" | "butter";
 }) {
   const c = {
-    lilac: "#7a6cf5",
-    mint: "#2fb380",
-    peach: "#f08a5d",
-    rose: "#e2475f",
-    butter: "#b7791f",
+    lilac: "#a24c1d",
+    mint: "#24623c",
+    peach: "#c2410c",
+    rose: "#b42335",
+    butter: "#8a5a12",
   }[tone];
   return (
     <span
