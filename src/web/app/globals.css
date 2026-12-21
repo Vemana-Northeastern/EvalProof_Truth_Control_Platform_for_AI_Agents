@@ -426,3 +426,11 @@ body {
 .arch-node:hover rect {
   filter: drop-shadow(0 8px 14px rgb(162 76 29 / 0.22));
 }
+/* Perched: the pointer is reaching for Pip, so it holds still, wakes up and can be clicked. */
+.pip-perched .pip-wing-l,
+.pip-perched .pip-wing-r {
+  animation-duration: 1.2s;
+}
+.pip-perched .pip-float {
+  animation-duration: 6s;
+}

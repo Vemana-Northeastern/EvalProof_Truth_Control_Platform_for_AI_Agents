@@ -4,6 +4,7 @@ import { NAV, SITE } from "@/lib/site";
 
 import { Logo } from "./Logo";
 import { MobileNav } from "./MobileNav";
+import { PipToggle } from "./PipToggle";
 import { ThemeToggle } from "./ThemeToggle";
 
 export function SiteHeader() {
@@ -43,6 +44,7 @@ export function SiteHeader() {
             >
               GitHub
             </a>
+            <PipToggle />
             <ThemeToggle />
             <Link
               href="/#try"

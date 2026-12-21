@@ -16,6 +16,19 @@ const TIPS = [
   "On the verify page, edit a receipt and watch the chain break.",
 ];
 const IDLE_MS = 20_000;
+/** Pip stops and perches when the pointer comes this close, so it can be clicked. */
+const PERCH_PX = 150;
+export const PIP_EVENT = "ep-pip-change";
+
+/** Shows or hides Pip everywhere on the site; the choice is remembered on this device. */
+export function setPip(on: boolean): void {
+  try {
+    localStorage.setItem("ep-pip", on ? "on" : "off");
+  } catch {
+    /* storage may be blocked; the change still applies to this page */
+  }
+  window.dispatchEvent(new Event(PIP_EVENT));
+}
 const SIZE = 112;
 
 /** Where Pip should be for a scroll position: resting at the right or left margin, gliding across between them. */
@@ -43,11 +56,15 @@ export function Mascot() {
   const [onLeft, setOnLeft] = useState(false);
 
   useEffect(() => {
-    try {
-      setHidden(sessionStorage.getItem("ep-pip") === "off");
-    } catch {
-      setHidden(false);
-    }
+    const read = () => {
+      try {
+        setHidden(localStorage.getItem("ep-pip") === "off");
+      } catch {
+        setHidden(false);
+      }
+    };
+    read();
+    window.addEventListener(PIP_EVENT, read);
     const wake = () => {
       setAsleep(false);
       window.clearTimeout(timer.current);
@@ -59,6 +76,7 @@ export function Mascot() {
     return () => {
       window.clearTimeout(timer.current);
       events.forEach((e) => window.removeEventListener(e, wake));
+      window.removeEventListener(PIP_EVENT, read);
     };
   }, []);
 
@@ -89,6 +107,18 @@ export function Mascot() {
     const step = () => {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
+      // When the pointer reaches for Pip (or its tip bubble is open and hovered), Pip perches and holds still.
+      const near =
+        mouse !== null &&
+        Math.hypot(mouse.x - (pos.x + SIZE / 2), mouse.y - (pos.y + SIZE / 2)) < PERCH_PX;
+      const overBubble = el.matches(":hover");
+      if (near || overBubble) {
+        el.classList.remove("pip-chasing", "pip-flying");
+        el.classList.add("pip-perched");
+        frame = window.requestAnimationFrame(step);
+        return;
+      }
+      el.classList.remove("pip-perched");
       const chasing = !still && mouse !== null && performance.now() - lastMove < 2500;
       let target = targetFor(window.scrollY, vw, vh);
       if (chasing && mouse !== null) {
@@ -127,12 +157,8 @@ export function Mascot() {
   // The working app (chat and staff console) is full of content; Pip stays on the public pages.
   if (hidden || pathname.startsWith("/workspace")) return null;
   const dismiss = () => {
-    try {
-      sessionStorage.setItem("ep-pip", "off");
-    } catch {
-      /* ignore */
-    }
-    setHidden(true);
+    setPip(false);
+    setTip(null);
   };
   const next = () => setTip((t) => (t === null ? 0 : (t + 1) % TIPS.length));
 
