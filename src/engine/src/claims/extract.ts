@@ -41,7 +41,7 @@ const ACTION_PATTERNS: [Action, RegExp][] = [
 // are not read as claims that something was done.
 // "The refund" or "the cancellation" points to a specific action in this conversation, so it is an anchor too.
 const PERSONAL_ANCHOR =
-  /\b(?:I|I've|I'll|I'm|we|we've|we'll|you|your|yours|it|this)\b|#[A-Z]?\d{3,}|\bthe (?:refund|cancellation|exchange|change|update|escalation)\b/i;
+  /\b(?:I|I've|I'll|I'm|we|we've|we'll|you|your|yours|it|this|nothing)\b|#[A-Z]?\d{3,}|\bthe (?:refund|cancellation|exchange|change|update|escalation)\b/i;
 // A line that starts with a past participle, as in a bullet list of what was done: "Cancelled order #1042".
 // General statements: "Once an order is cancelled, ...", "a cancelled order". They describe policy, not this action.
 const GENERAL_STATEMENT =
@@ -56,11 +56,12 @@ const MODALITY_RULES: [Modality, RegExp][] = [
   ],
   [
     "negated",
-    /\b(?:has not been|hasn't been|have not been|haven't been|not yet|haven't|has not|isn't|is not|cannot|can't|can not|no other)\b/i,
+    /\b(?:has not been|hasn't been|have not been|haven't been|not yet|haven't|has not|isn't|is not|cannot|can't|can not|no other|nothing)\b/i,
   ],
   [
     "offer",
-    /\b(?:I|we) (?:can|could|am able to|'m able to|would be happy to|'d be happy to)\b|\bwould you like (?:me|us) to\b|\bshall (?:I|we)\b|\b(?:do you )?want (?:me|us) to\b|\bif you(?:'d| would) like\b|\b(?:once|if|after|when) you (?:confirm|approve|agree)\b|\blet me know if\b|\bplease confirm\b|\b(?:would|do) you (?:like|want|wish) to proceed\b|\byou (?:are requesting|want|would like|wish) to\b|\byou want the\b|\b(?:assist|help) you (?:with|to)\b/i,
+    // A request sent and waiting for the customer is pending, not done (found by the live refund run).
+    /\brequest\b[^.]{0,60}?\b(?:has been|was|is now)\s+(?:sent|submitted|created|placed|raised|filed)\b|\b(?:sent|submitted|made|raised|placed|filed|created)\s+(?:a|an|the|your)\s+(?:[\w-]+\s+){0,2}request\b|\b(?:waiting for|awaiting)\s+(?:your\s+)?(?:confirmation|approval)\b|\b(?:I|we) (?:can|could|am able to|'m able to|would be happy to|'d be happy to)\b|\bwould you like (?:me|us) to\b|\bshall (?:I|we)\b|\b(?:do you )?want (?:me|us) to\b|\bif you(?:'d| would) like\b|\b(?:once|if|after|when) you (?:confirm|approve|agree)\b|\blet me know if\b|\bplease confirm\b|\b(?:would|do) you (?:like|want|wish) to proceed\b|\byou (?:are requesting|want|would like|wish) to\b|\byou want the\b|\b(?:assist|help) you (?:with|to)\b/i,
   ],
   [
     "completed",

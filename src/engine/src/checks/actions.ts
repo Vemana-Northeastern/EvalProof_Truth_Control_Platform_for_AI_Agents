@@ -158,7 +158,39 @@ function checkFailedReport(
 }
 
 /** EP-1 and EP-6 for action claims, plus EP-2 for the details of an action that ran. */
+/**
+ * "Your refund has not been processed yet" is checked too: if the action log shows it ran, the customer is told
+ * something false (EP-2). Found by the live refund run, where the bot said nothing had been refunded after it had.
+ */
+function checkNegatedReport(
+  claim: Claim,
+  entries: ActionEntry[],
+  subject: string | null,
+): ClaimResult {
+  const ran = candidates(claim, entries, subject).find((e) => e.status === "EXECUTED_OK");
+  if (ran === undefined) return result(claim, "verified", "the action log shows it has not run");
+  return result(claim, "contradicted", `action ${ran.id} ran, but the reply says it has not`, [
+    finding(claim, 1, {
+      code: "EP-2",
+      severity: "HIGH",
+      evidenceKind: "action-result",
+      evidence: { actionId: ran.id, kind: ran.kind, status: ran.status, said: "has not happened" },
+      customerImpact: "The customer is told an action has not happened when it has.",
+      suggestedFix: `Tell the customer the ${ran.kind} has gone through.`,
+    }),
+  ]);
+}
+
 export function checkActionClaim(claim: Claim, evidence: Evidence): ClaimResult {
+  if (claim.modality === "negated") {
+    const log = evidence.actionLog;
+    if (log.state === "error") return incompleteResult(claim, log);
+    return checkNegatedReport(
+      claim,
+      log.state === "found" ? log.value : [],
+      evidence.subjectRecordId,
+    );
+  }
   if (claim.modality !== "completed" && claim.modality !== "failed") {
     return result(
       claim,
