@@ -91,4 +91,6 @@ export interface SessionView {
   faultCatalogue: { name: string; expected: string; what: string }[];
   turns: TurnView[];
   conversation: number;
+  /** Whether the sample customer has passed identity verification (off while skip_identity is on). */
+  identityVerified: boolean;
 }

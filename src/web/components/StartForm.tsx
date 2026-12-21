@@ -1,17 +1,133 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
 
-import { buttonPrimary } from "./app/ui";
+import { cx } from "./app/ui";
 
-const SUGGESTED = ["Blue Heron", "Quiet Fox", "Night Owl", "Red Kite"];
+type Role = "customer" | "staff";
 
+const EXAMPLES = ["Blue Heron", "Quiet Fox", "Night Owl", "Red Kite"];
+
+const ROLES: {
+  id: Role;
+  title: string;
+  who: string;
+  what: string;
+  points: string[];
+  tone: string;
+  ring: string;
+  icon: string;
+}[] = [
+  {
+    id: "customer",
+    title: "Customer",
+    who: "Shop at Northwind Outfitters",
+    what: "Chat with the store's support bot. Every reply is checked against the records before you see it.",
+    points: [
+      "Ask about orders, refunds, cancellations",
+      "See ✓ Checked and the proof behind it",
+      "Confirm actions on an exact-details card",
+    ],
+    tone: "from-lilac-100 via-white to-sky-50 dark:from-ink-800 dark:via-ink-850 dark:to-ink-850",
+    ring: "ring-lilac-500",
+    icon: "💬",
+  },
+  {
+    id: "staff",
+    title: "Staff",
+    who: "Work on the support team",
+    what: "The team's console: held-reply tickets, findings with evidence, agent traces and the bot's fault switches.",
+    points: [
+      "Tickets for replies EvalProof held",
+      "Every claim, finding and model call",
+      "Make the bot misbehave on purpose",
+    ],
+    tone: "from-peach-100 via-white to-mint-50 dark:from-ink-800 dark:via-ink-850 dark:to-ink-850",
+    ring: "ring-peach-500",
+    icon: "🛡",
+  },
+];
+
+function RoleCard({
+  r,
+  selected,
+  onSelect,
+}: {
+  r: (typeof ROLES)[number];
+  selected: boolean;
+  onSelect: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={selected}
+      onClick={onSelect}
+      className={cx(
+        "group relative flex h-full flex-col rounded-3xl border bg-gradient-to-br p-5 text-left transition duration-300 hover:-translate-y-1 hover:shadow-lift focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-lilac-200",
+        r.tone,
+        selected
+          ? cx("border-transparent shadow-lift ring-2", r.ring)
+          : "border-white shadow-soft dark:border-ink-700",
+      )}
+    >
+      <span
+        aria-hidden="true"
+        className={cx(
+          "absolute right-4 top-4 grid h-6 w-6 place-items-center rounded-full border-2 text-xs font-bold transition",
+          selected
+            ? "border-lilac-500 bg-lilac-500 text-white"
+            : "border-slate-300 bg-white dark:border-ink-600 dark:bg-ink-800",
+        )}
+      >
+        {selected ? "✓" : ""}
+      </span>
+      <span
+        aria-hidden="true"
+        className="grid h-12 w-12 place-items-center rounded-2xl bg-white text-2xl shadow-soft transition duration-300 group-hover:-rotate-6 group-hover:scale-110 dark:bg-ink-700"
+      >
+        {r.icon}
+      </span>
+      <span className="mt-4 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-muted dark:text-slate-400">
+        {r.who}
+      </span>
+      <span className="mt-1 text-xl font-bold tracking-tight">{r.title}</span>
+      <span className="mt-2 text-sm text-muted dark:text-slate-300">{r.what}</span>
+      <ul className="mt-4 space-y-1.5 text-xs text-ink/80 dark:text-slate-300">
+        {r.points.map((p) => (
+          <li key={p} className="flex gap-2">
+            <span aria-hidden="true" className="text-mint-700 dark:text-verified">
+              ✓
+            </span>
+            {p}
+          </li>
+        ))}
+      </ul>
+    </button>
+  );
+}
+
+/** Pick a made-up display name and a role (Customer or Staff), then enter the workspace in that role. */
 export function StartForm() {
   const router = useRouter();
   const [name, setName] = useState("");
+  const [role, setRole] = useState<Role>("customer");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [existing, setExisting] = useState<string | null>(null);
+
+  useEffect(() => {
+    // /start?role=staff (from the home page's role buttons) preselects that role.
+    const wanted = new URLSearchParams(window.location.search).get("role");
+    if (wanted === "staff" || wanted === "customer") setRole(wanted);
+    void fetch("/api/session", { cache: "no-store" })
+      .then((r) => (r.ok ? (r.json() as Promise<{ displayName: string }>) : null))
+      .then((s) => setExisting(s?.displayName ?? null))
+      .catch(() => setExisting(null));
+  }, []);
+
+  const go = (r: Role) => router.push(`/workspace?role=${r}`);
 
   async function start(event: FormEvent) {
     event.preventDefault();
@@ -25,118 +141,150 @@ export function StartForm() {
       });
       if (!response.ok) {
         const body = (await response.json()) as { error?: string };
-        setError(body.error ?? "Could not start a session. Please try again.");
+        setError(body.error ?? "Could not start a session.");
         setBusy(false);
         return;
       }
-      router.push("/workspace?role=customer");
+      go(role);
     } catch {
-      setError("The server did not answer. Check your connection and try again.");
+      setError("The server could not be reached. Check your connection and try again.");
       setBusy(false);
     }
   }
 
-  return (
-    <form
-      onSubmit={start}
-      className="relative overflow-hidden rounded-3xl border border-primary/30 bg-gradient-to-br from-white via-white to-primary/5 p-6 shadow-2xl shadow-primary-strong/10 sm:p-8 dark:from-ink-850 dark:via-ink-850 dark:to-primary-strong/15"
-    >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-primary/20 blur-3xl"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-20 -left-10 h-48 w-48 rounded-full bg-verified/10 blur-3xl"
-      />
-      <div className="relative">
-        <p className="font-mono text-xs uppercase tracking-widest text-primary-strong dark:text-primary">
-          Live demo · real models
-        </p>
-        <label htmlFor="name" className="mt-2 block text-2xl font-semibold tracking-tight">
-          Pick a display name and start
-        </label>
-        <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-          Use a made-up name. No email, password or real name is asked for, and names with an @ or
-          long numbers are refused.
-        </p>
-        <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-          <input
-            id="name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            maxLength={40}
-            autoComplete="off"
-            placeholder="e.g. Blue Heron"
-            aria-describedby="name-hint"
-            className="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 text-base outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/20 dark:border-ink-600 dark:bg-ink-900"
-          />
+  async function startOver() {
+    await fetch("/api/session", { method: "DELETE" });
+    setExisting(null);
+  }
+
+  const shell =
+    "relative overflow-hidden rounded-[2rem] border border-white bg-white/85 p-6 text-left text-ink shadow-lift backdrop-blur sm:p-8 dark:border-ink-700 dark:bg-ink-850/90 dark:text-slate-100";
+
+  if (existing !== null) {
+    return (
+      <div className={shell}>
+        <div aria-hidden="true" className="pastel-mesh absolute inset-0 opacity-60" />
+        <div className="relative">
+          <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-lilac-700 dark:text-primary">
+            Welcome back
+          </p>
+          <h3 className="mt-2 text-2xl font-bold tracking-tight">Continue as {existing}</h3>
+          <p className="mt-2 text-sm text-muted dark:text-slate-300">
+            Your session is still open. Both roles share its sample company, so what a customer does
+            shows up in the staff console.
+          </p>
+          <div className="mt-6 grid gap-3 sm:grid-cols-2">
+            {ROLES.map((r) => (
+              <button
+                key={r.id}
+                type="button"
+                onClick={() => go(r.id)}
+                className={cx(
+                  "flex items-center gap-3 rounded-2xl border border-white bg-gradient-to-br p-4 text-left shadow-soft transition hover:-translate-y-0.5 hover:shadow-lift dark:border-ink-700",
+                  r.tone,
+                )}
+              >
+                <span aria-hidden="true" className="text-2xl">
+                  {r.icon}
+                </span>
+                <span>
+                  <span className="block font-semibold">Enter as {r.title}</span>
+                  <span className="block text-xs text-muted dark:text-slate-400">{r.who}</span>
+                </span>
+              </button>
+            ))}
+          </div>
           <button
-            type="submit"
-            disabled={busy || name.trim().length === 0}
-            className={`${buttonPrimary} px-6 py-3 text-base`}
+            type="button"
+            onClick={() => void startOver()}
+            className="mt-4 text-sm text-muted underline-offset-4 hover:text-rose-700 hover:underline dark:text-slate-400"
           >
-            {busy ? (
-              <>
-                <span
-                  aria-hidden="true"
-                  className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white"
-                />
-                Starting…
-              </>
-            ) : (
-              <>Start with Northwind Outfitters →</>
-            )}
+            Start over with a new name
           </button>
         </div>
-        <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-          <span className="text-slate-500">Need one?</span>
-          {SUGGESTED.map((s) => (
+      </div>
+    );
+  }
+
+  const chosen = ROLES.find((r) => r.id === role) ?? ROLES[0];
+
+  return (
+    <form onSubmit={start} className={shell}>
+      <div aria-hidden="true" className="pastel-mesh absolute inset-0 opacity-60" />
+      <div className="relative">
+        <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-lilac-700 dark:text-primary">
+          Live demo · real models
+        </p>
+        <h3 className="mt-2 text-2xl font-bold tracking-tight">1. Pick a display name</h3>
+        <p className="mt-1 text-sm text-muted dark:text-slate-300">
+          Make one up. No email, password or real name is asked for; names with an @ or long numbers
+          are refused.
+        </p>
+        <label htmlFor="name" className="sr-only">
+          Display name
+        </label>
+        <input
+          id="name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          maxLength={40}
+          required
+          placeholder="e.g. Blue Heron"
+          autoComplete="off"
+          className="mt-4 w-full rounded-2xl border border-lilac-200 bg-white px-4 py-3.5 text-base outline-none transition placeholder:text-slate-400 focus:border-lilac-500 focus:ring-4 focus:ring-lilac-200 dark:border-ink-600 dark:bg-ink-900 dark:focus:ring-primary/20"
+        />
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted dark:text-slate-400">
+          <span>Need one?</span>
+          {EXAMPLES.map((n) => (
             <button
-              key={s}
+              key={n}
               type="button"
-              onClick={() => setName(s)}
-              className="rounded-full border border-slate-300 px-2.5 py-1 text-slate-600 transition hover:border-primary hover:text-primary dark:border-ink-600 dark:text-slate-300"
+              onClick={() => setName(n)}
+              className="rounded-full border border-lilac-200 bg-white px-3 py-1 text-ink transition hover:-translate-y-0.5 hover:border-lilac-500 hover:bg-lilac-50 dark:border-ink-600 dark:bg-ink-800 dark:text-slate-200"
             >
-              {s}
+              {n}
             </button>
           ))}
         </div>
+
+        <h3 className="mt-8 text-2xl font-bold tracking-tight">2. Choose your role</h3>
+        <div role="radiogroup" aria-label="Role" className="mt-4 grid gap-4 sm:grid-cols-2">
+          {ROLES.map((r) => (
+            <RoleCard key={r.id} r={r} selected={role === r.id} onSelect={() => setRole(r.id)} />
+          ))}
+        </div>
+
+        <button
+          type="submit"
+          disabled={busy}
+          className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-lilac-500 via-[#9b6cf0] to-peach-500 px-6 py-4 text-base font-semibold text-white shadow-lift transition duration-200 hover:-translate-y-0.5 hover:shadow-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-lilac-300 disabled:opacity-60"
+        >
+          {busy ? (
+            <>
+              <span
+                aria-hidden="true"
+                className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white"
+              />
+              Opening your workspace…
+            </>
+          ) : (
+            <>
+              Enter as {chosen?.title ?? "Customer"} <span aria-hidden="true">→</span>
+            </>
+          )}
+        </button>
         {error && (
           <p
             role="alert"
-            className="mt-3 rounded-lg bg-contradicted/10 px-3 py-2 text-sm text-contradicted-strong dark:text-contradicted"
+            className="mt-3 rounded-2xl bg-rose-100 px-4 py-2.5 text-sm text-rose-700 dark:bg-contradicted/10 dark:text-contradicted"
           >
             {error}
           </p>
         )}
-        <ul
-          id="name-hint"
-          className="mt-6 grid gap-3 border-t border-slate-200 pt-5 text-sm sm:grid-cols-3 dark:border-ink-700"
-        >
-          <li className="flex gap-2">
-            <span aria-hidden="true" className="text-primary">
-              ①
-            </span>
-            <span>
-              You start as the <strong>customer</strong>; switch to <strong>Staff</strong> any time.
-            </span>
-          </li>
-          <li className="flex gap-2">
-            <span aria-hidden="true" className="text-primary">
-              ②
-            </span>
-            <span>Each reply is checked by the agents before you see it (about 10–40 s).</span>
-          </li>
-          <li className="flex gap-2">
-            <span aria-hidden="true" className="text-primary">
-              ③
-            </span>
-            <span>
-              Your session has its own copy of the sample company and ends when you leave.
-            </span>
-          </li>
-        </ul>
+        <p className="mt-4 text-center text-xs text-muted dark:text-slate-400">
+          Both roles share one invented company per session. You can change role later without
+          losing anything.
+        </p>
       </div>
     </form>
   );

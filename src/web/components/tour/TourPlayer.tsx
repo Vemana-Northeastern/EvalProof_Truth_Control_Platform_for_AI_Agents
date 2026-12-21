@@ -34,8 +34,8 @@ export function TourPlayer() {
               className={cx(
                 "flex w-full items-start gap-3 rounded-xl px-3 py-2 text-left text-sm transition",
                 k === i
-                  ? "bg-primary/10 text-slate-900 dark:text-white"
-                  : "text-slate-500 hover:bg-slate-100 dark:hover:bg-ink-800",
+                  ? "bg-primary/10 text-ink dark:text-white"
+                  : "text-muted dark:text-slate-400 hover:bg-lilac-50 dark:hover:bg-ink-800",
               )}
             >
               <span
@@ -44,7 +44,7 @@ export function TourPlayer() {
                   "mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full font-mono text-[10px]",
                   k < i && "bg-verified text-ink-900",
                   k === i && "bg-primary-strong text-white",
-                  k > i && "border border-slate-300 dark:border-ink-600",
+                  k > i && "border border-lilac-200 dark:border-ink-600",
                 )}
               >
                 {k < i ? "✓" : k + 1}
@@ -60,7 +60,7 @@ export function TourPlayer() {
             Step {i + 1} of {n}
           </p>
           <div
-            className="h-1.5 w-40 overflow-hidden rounded-full bg-slate-200 dark:bg-ink-700"
+            className="h-1.5 w-40 overflow-hidden rounded-full bg-lilac-100 dark:bg-ink-700"
             aria-hidden="true"
           >
             <div
@@ -70,7 +70,7 @@ export function TourPlayer() {
           </div>
         </div>
         <h2 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">{step.title}</h2>
-        <p className="mt-3 max-w-2xl text-slate-600 dark:text-slate-300">{step.body}</p>
+        <p className="mt-3 max-w-2xl text-muted dark:text-slate-300">{step.body}</p>
         <div key={i} className="mt-6 animate-fade-up">
           {step.screen}
         </div>
@@ -87,7 +87,7 @@ export function TourPlayer() {
               Try the real thing →
             </Link>
           )}
-          <span className="text-xs text-slate-500">Tip: use the ← and → keys.</span>
+          <span className="text-xs text-muted dark:text-slate-400">Tip: use the ← and → keys.</span>
         </div>
       </section>
     </div>

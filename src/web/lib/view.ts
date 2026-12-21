@@ -88,5 +88,6 @@ export function sessionView(s: Session): SessionView {
     })),
     turns: s.turns.map(turnView),
     conversation: s.conversation,
+    identityVerified: s.ports.evidence.identityState?.verified ?? false,
   };
 }

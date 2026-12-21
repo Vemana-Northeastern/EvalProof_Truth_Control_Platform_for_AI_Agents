@@ -9,7 +9,7 @@ const COLUMNS = [
     title: "Product",
     links: [
       { href: "/#how", label: "How it works" },
-      { href: "/#try", label: "Live demo" },
+      { href: "/start", label: "Live demo" },
       { href: "/tour", label: "Guided tour" },
       { href: "/verify", label: "Verify receipts" },
     ],
@@ -35,7 +35,7 @@ const COLUMNS = [
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-slate-200 bg-slate-50 dark:border-ink-700 dark:bg-ink-950">
+    <footer className="border-t border-lilac-100 bg-white dark:border-ink-700 dark:bg-ink-950">
       <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
           <Link href="/" className="flex items-center gap-2.5 font-semibold">
@@ -57,7 +57,7 @@ export function SiteFooter() {
                 <li key={l.label}>
                   <Link
                     href={l.href}
-                    className="text-slate-700 transition hover:text-primary dark:text-slate-300"
+                    className="text-muted transition hover:text-lilac-700 dark:text-slate-300 dark:hover:text-lilac-300"
                   >
                     {l.label}
                   </Link>

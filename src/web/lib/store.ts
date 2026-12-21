@@ -88,7 +88,7 @@ export function checkDisplayName(
 }
 
 /** The company's records as EvalProof sees them, separate from the chatbot's own tools. */
-export function northwindEvidence(): MemoryEvidence {
+export function northwindEvidence(identityVerified = true): MemoryEvidence {
   const evidence = new MemoryEvidence();
   for (const o of NORTHWIND.orders) {
     const facts: RecordFacts = {
@@ -144,9 +144,10 @@ export function northwindEvidence(): MemoryEvidence {
       allowed: false,
     }),
   ];
-  // The demo customer is treated as verified, with the sample company's own contact on file.
+  // The demo customer is verified unless the skip_identity switch is on: then the customer has not passed identity
+  // verification, so a bot that reads out account details anyway is caught as EP-9.
   evidence.identityState = {
-    verified: true,
+    verified: identityVerified,
     ownContacts: ["555-010-4242"],
     ownCardLast4: ["4242"],
     allowedContacts: [],
@@ -163,7 +164,7 @@ function newConversation(
   session: Omit<Session, "ports" | "executor" | "bot" | "runner">,
   deps: Dependencies,
 ) {
-  const ports = memoryPorts(northwindEvidence());
+  const ports = memoryPorts(northwindEvidence(!session.faults.includes("skip_identity")));
   const executor = new MemoryCompanyExecutor(ports.evidence.records);
   const bot = new DemoBot({ chat: deps.chat(), variant: session.variant, faults: session.faults });
   const runner = new ConversationRunner({
@@ -251,6 +252,40 @@ export function answerCard(
     "card",
     confirm ? "Confirmed the card" : "Cancelled the card",
     () => session.runner.answerCard(actionRequestId, confirm),
+    deps.now,
+  );
+}
+
+/**
+ * A staff member approves an action that the customer confirmed but that needs staff approval (amounts above the
+ * workspace limit). It runs through the same gateway, bound to the customer's consent, once.
+ */
+export function staffApprove(
+  session: Session,
+  actionRequestId: string,
+  deps: Dependencies = defaults,
+): Promise<TurnRecord> {
+  return recordTurn(
+    session,
+    "card",
+    "Staff approved the action",
+    async () => {
+      const consent = session.ports.evidence.consents.get(actionRequestId);
+      if (consent === undefined || consent.status !== "CONFIRMED") {
+        return {
+          shown: [
+            { author: "SYSTEM", text: "There is no confirmed request waiting for approval." },
+          ],
+          reviews: [],
+          actions: [],
+          cards: [],
+          ticket: null,
+          heldDraft: null,
+          status: "blocked",
+        };
+      }
+      return session.runner.staffApprove(actionRequestId, `staff:${session.displayName}`, consent);
+    },
     deps.now,
   );
 }

@@ -67,7 +67,7 @@ export function Verifier() {
         <h1 className="mt-2 text-4xl font-semibold tracking-tight sm:text-5xl">
           Check every decision, <span className="text-gradient">in your own browser.</span>
         </h1>
-        <p className="mt-4 max-w-2xl text-slate-600 dark:text-slate-300">
+        <p className="mt-4 max-w-2xl text-muted dark:text-slate-300">
           Each decision in your session was written as a receipt that carries the previous
           receipt&apos;s hash. This page downloads the chain and recomputes every hash here, with
           the same code the server uses. An edit anywhere breaks the chain from that point. Deleting
@@ -134,7 +134,7 @@ export function Verifier() {
                         ? `All ${chain.length} receipts verify`
                         : `Broken at receipt #${String(result.firstBroken?.seq)}`}
                   </p>
-                  <p className="text-sm text-slate-500">
+                  <p className="text-sm text-muted dark:text-slate-400">
                     {done && !result.ok
                       ? result.firstBroken?.reason
                       : `Head ${result.head?.hash.slice(0, 16) ?? ""}… · recomputed locally with SHA-256`}
@@ -172,7 +172,7 @@ export function Verifier() {
                         !visible && "translate-y-2 opacity-30",
                         visible && ok && "border-verified/40 bg-verified/5",
                         visible && !ok && "border-contradicted/60 bg-contradicted/10",
-                        !visible && "border-slate-200 dark:border-ink-700",
+                        !visible && "border-lilac-100 dark:border-ink-700",
                       )}
                     >
                       <div className="flex items-center justify-between font-sans text-sm">
@@ -189,12 +189,12 @@ export function Verifier() {
                           {visible ? (ok ? "✓" : "✕") : "·"}
                         </span>
                       </div>
-                      <p className="mt-1 truncate font-sans text-xs text-slate-500">
+                      <p className="mt-1 truncate font-sans text-xs text-muted dark:text-slate-400">
                         {r.subjectId}
                       </p>
-                      <p className="mt-3 text-slate-500">prev</p>
+                      <p className="mt-3 text-muted dark:text-slate-400">prev</p>
                       <p className="truncate">{r.prevHash.slice(0, 28)}…</p>
-                      <p className="mt-1 text-slate-500">hash</p>
+                      <p className="mt-1 text-muted dark:text-slate-400">hash</p>
                       <p className="truncate">{r.hash.slice(0, 28)}…</p>
                       {tampered && i === 0 && (
                         <p className="mt-2 rounded bg-contradicted/15 px-2 py-1 font-sans text-[11px] text-contradicted-strong dark:text-contradicted">
@@ -205,7 +205,7 @@ export function Verifier() {
                   );
                 })}
               </ol>
-              <p className="mt-6 text-xs text-slate-500">
+              <p className="mt-6 text-xs text-muted dark:text-slate-400">
                 Each block&apos;s <em>prev</em> must equal the hash of the block before it, and its
                 own hash must match its contents. The first block points at a fixed genesis value.
               </p>

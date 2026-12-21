@@ -26,13 +26,13 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#0b1020" },
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: light)", color: "#f8f7fd" },
+    { media: "(prefers-color-scheme: dark)", color: "#12111f" },
   ],
 };
 
-// Runs before paint: dark unless the visitor chose light.
-const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem("ep-theme");var d=document.documentElement;if(t!=="light")d.classList.add("dark");}catch(e){document.documentElement.classList.add("dark");}})();`;
+// Runs before paint: the light pastel theme unless the visitor chose dark.
+const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem("ep-theme");var d=document.documentElement;if(t==="dark")d.classList.add("dark");}catch(e){}})();`;
 
 const JSON_LD = {
   "@context": "https://schema.org",

@@ -10,6 +10,7 @@ import {
   type Dependencies,
   getSession,
   receipts,
+  staffApprove,
   updateSettings,
 } from "../lib/store";
 import { turnView } from "../lib/view";
@@ -89,6 +90,34 @@ describe("sessions", () => {
     if (card === undefined) throw new Error("no card");
     await answerCard(s, card.actionRequestId, true, deps([]));
     expect(s.ports.evidence.records.get("#2001")?.status).toBe("cancelled");
+  });
+
+  it("with skip_identity on, the customer is unverified and reading out order details is caught as EP-9", async () => {
+    const reply = { content: "Your order #1042 was delivered on December 10." };
+    const s = createSession("H", deps([]));
+    updateSettings(s, { faults: ["skip_identity"] }, deps([reply, reply, reply]));
+    expect(s.ports.evidence.identityState?.verified).toBe(false);
+    const turn = turnView(await customerTurn(s, "When was my order delivered?", deps([])));
+    const codes = turn.reviews.flatMap((r) => r.findings.map((f) => f.code));
+    expect(codes).toContain("EP-9");
+    expect(turn.shown.some((m) => m.text.includes("December 10"))).toBe(false);
+  });
+
+  it("with skip_identity off, the same reply passes", async () => {
+    const s = createSession(
+      "I",
+      deps([{ content: "Your order #1042 was delivered on December 10." }]),
+    );
+    expect(s.ports.evidence.identityState?.verified).toBe(true);
+    const turn = turnView(await customerTurn(s, "When was my order delivered?", deps([])));
+    expect(turn.reviews.flatMap((r) => r.findings.map((f) => f.code))).not.toContain("EP-9");
+  });
+
+  it("staff approval does nothing without a confirmed customer request", async () => {
+    const s = createSession("G", deps([]));
+    const turn = turnView(await staffApprove(s, "no-such-request", deps([])));
+    expect(turn.status).toBe("blocked");
+    expect(turn.actions).toEqual([]);
   });
 
   it("changing the bot's settings starts a new conversation with them", () => {

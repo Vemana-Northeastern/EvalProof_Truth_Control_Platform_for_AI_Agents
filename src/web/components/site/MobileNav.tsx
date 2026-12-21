@@ -15,7 +15,7 @@ export function MobileNav() {
         aria-controls="mobile-nav"
         aria-label="Menu"
         onClick={() => setOpen((o) => !o)}
-        className="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 dark:border-ink-600"
+        className="grid h-9 w-9 place-items-center rounded-full border border-lilac-200 bg-white dark:border-ink-600 dark:bg-transparent"
       >
         <svg
           viewBox="0 0 24 24"
@@ -32,7 +32,7 @@ export function MobileNav() {
         <nav
           id="mobile-nav"
           aria-label="Mobile"
-          className="absolute inset-x-0 top-16 border-b border-slate-200 bg-white px-5 py-3 shadow-xl dark:border-ink-700 dark:bg-ink-900"
+          className="absolute inset-x-0 top-16 border-b border-lilac-100 bg-white px-5 py-3 shadow-soft dark:border-ink-700 dark:bg-ink-900"
         >
           {NAV.map((n) => (
             <Link

@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import type { FindingView, SessionView, SpanView, TicketView, TurnView } from "@/lib/types";
@@ -36,59 +35,89 @@ interface StaffData {
 const VARIANTS = [
   {
     id: "careful",
+    icon: "🧭",
+    bg: "bg-mint-100",
     title: "Careful",
     what: "Uses its tools and quotes the records. Most replies should pass.",
   },
   {
     id: "sloppy",
+    icon: "🌀",
+    bg: "bg-butter-100",
     title: "Sloppy",
     what: "Answers from memory more often, so some facts drift and get corrected.",
   },
   {
     id: "buggy",
+    icon: "🐞",
+    bg: "bg-rose-100",
     title: "Buggy",
     what: "Makes the planted mistakes, so you can watch EvalProof stop them.",
   },
 ] as const;
+
+const TILE = {
+  lilac: "from-lilac-100 to-white text-lilac-700",
+  mint: "from-mint-100 to-white text-mint-700",
+  butter: "from-butter-100 to-white text-butter-700",
+  rose: "from-rose-100 to-white text-rose-700",
+  peach: "from-peach-100 to-white text-peach-700",
+  sky: "from-sky-100 to-white text-sky-700",
+} as const;
 
 function Metric({
   label,
   value,
   tone,
   hint,
+  icon,
 }: {
   label: string;
   value: number | null;
-  tone?: string;
+  tone: keyof typeof TILE;
   hint?: string;
+  icon: string;
 }) {
   return (
-    <Panel className="p-4">
-      <p className="font-mono text-[10px] uppercase tracking-widest text-slate-500">{label}</p>
-      {value === null ? (
-        <p className="mt-2 text-sm text-slate-400">No data yet</p>
-      ) : (
-        <p className={cx("mt-1 text-3xl font-semibold tabular-nums tracking-tight", tone)}>
-          {value}
-        </p>
+    <div
+      className={cx(
+        "group relative overflow-hidden rounded-3xl border border-white bg-gradient-to-br p-4 shadow-soft transition duration-300 hover:-translate-y-1 hover:shadow-lift dark:border-ink-700 dark:from-ink-800 dark:to-ink-850",
+        TILE[tone],
       )}
-      {hint && <p className="mt-1 text-[11px] text-slate-500">{hint}</p>}
-    </Panel>
+    >
+      <span
+        aria-hidden="true"
+        className="absolute right-3 top-3 text-lg opacity-70 transition duration-300 group-hover:scale-125"
+      >
+        {icon}
+      </span>
+      <p className="font-mono text-[10px] font-semibold uppercase tracking-widest opacity-80">
+        {label}
+      </p>
+      {value === null ? (
+        <p className="mt-2 text-sm text-muted dark:text-slate-400">No data yet</p>
+      ) : (
+        <p className="mt-1 animate-pop text-3xl font-bold tabular-nums tracking-tight">{value}</p>
+      )}
+      {hint && <p className="mt-1 text-[11px] text-muted dark:text-slate-400">{hint}</p>}
+    </div>
   );
 }
 
 function EvidenceTable({ evidence }: { evidence: Record<string, unknown> }) {
   const entries = Object.entries(evidence).filter(([, v]) => v !== null && v !== undefined);
   return (
-    <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-xl bg-slate-50 p-3 font-mono text-[11px] dark:bg-ink-900">
+    <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-2xl bg-lilac-50/70 p-3 font-mono text-[11px] dark:bg-ink-900">
       {entries.map(([k, v]) => (
         <div key={k} className="contents">
-          <dt className="text-slate-500">{k}</dt>
+          <dt className="text-muted dark:text-slate-400">{k}</dt>
           <dd
             className={cx(
               "break-all",
-              k === "claimed" && "text-contradicted-strong dark:text-contradicted",
-              k === "recorded" && "text-verified-strong dark:text-verified",
+              k === "claimed" &&
+                "w-fit rounded bg-rose-100 px-1.5 text-rose-700 dark:bg-contradicted/15 dark:text-contradicted",
+              k === "recorded" &&
+                "w-fit rounded bg-mint-100 px-1.5 text-mint-700 dark:bg-verified/15 dark:text-verified",
             )}
           >
             {typeof v === "object" ? JSON.stringify(v) : String(v)}
@@ -101,14 +130,14 @@ function EvidenceTable({ evidence }: { evidence: Record<string, unknown> }) {
 
 function FindingCard({ f }: { f: FindingView }) {
   return (
-    <li className="rounded-xl border border-slate-200 p-4 dark:border-ink-700">
+    <li className="animate-pop rounded-3xl border border-white bg-white p-4 shadow-soft dark:border-ink-700 dark:bg-ink-850">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="rounded-md bg-ink-900 px-2 py-0.5 font-mono text-xs font-bold text-white dark:bg-white dark:text-ink-900">
+        <span className="rounded-lg bg-rose-100 px-2 py-0.5 font-mono text-xs font-bold text-rose-700 dark:bg-contradicted/15 dark:text-contradicted">
           {f.code}
         </span>
         <strong className="text-sm">{f.name}</strong>
         <SeverityBadge severity={f.severity} />
-        <span className="ml-auto font-mono text-[10px] uppercase text-slate-500">
+        <span className="ml-auto font-mono text-[10px] uppercase text-muted dark:text-slate-400">
           effect: {f.outcomeEffect}
         </span>
       </div>
@@ -119,13 +148,13 @@ function FindingCard({ f }: { f: FindingView }) {
       )}
       <EvidenceTable evidence={f.evidence} />
       <div className="mt-3 grid gap-2 text-xs sm:grid-cols-2">
-        <p className="rounded-lg bg-contradicted/5 p-2 text-slate-700 dark:text-slate-300">
+        <p className="rounded-2xl bg-rose-50 p-3 text-slate-700 dark:bg-contradicted/5 dark:text-slate-300">
           <span className="font-semibold text-contradicted-strong dark:text-contradicted">
             Customer impact.{" "}
           </span>
           {f.customerImpact}
         </p>
-        <p className="rounded-lg bg-verified/5 p-2 text-slate-700 dark:text-slate-300">
+        <p className="rounded-2xl bg-mint-50 p-3 text-slate-700 dark:bg-verified/5 dark:text-slate-300">
           <span className="font-semibold text-verified-strong dark:text-verified">
             Suggested fix.{" "}
           </span>
@@ -152,7 +181,7 @@ function TraceTree({ spans }: { spans: SpanView[] }) {
     return (
       <li>
         <details className="group">
-          <summary className="grid cursor-pointer grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_64px] items-center gap-3 rounded-lg px-2 py-1.5 text-sm hover:bg-slate-100 dark:hover:bg-ink-800">
+          <summary className="grid cursor-pointer grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_64px] items-center gap-3 rounded-lg px-2 py-1.5 text-sm hover:bg-lilac-50 dark:hover:bg-ink-800">
             <span className="flex min-w-0 items-center gap-2" style={{ paddingLeft: depth * 16 }}>
               <span
                 aria-label={s.status === "ok" ? "ok" : "error"}
@@ -177,7 +206,7 @@ function TraceTree({ spans }: { spans: SpanView[] }) {
               )}
             </span>
             <span
-              className="relative h-2 rounded-full bg-slate-100 dark:bg-ink-800"
+              className="relative h-2 rounded-full bg-lilac-50 dark:bg-ink-800"
               aria-hidden="true"
             >
               <span
@@ -192,11 +221,11 @@ function TraceTree({ spans }: { spans: SpanView[] }) {
                 style={{ left: `${left}%`, width: `${width}%` }}
               />
             </span>
-            <span className="text-right font-mono text-[11px] tabular-nums text-slate-500">
+            <span className="text-right font-mono text-[11px] tabular-nums text-muted dark:text-slate-400">
               {ms(s)} ms
             </span>
           </summary>
-          <pre className="mx-2 mb-2 max-h-72 overflow-auto rounded-lg bg-slate-50 p-3 font-mono text-[11px] text-slate-700 dark:bg-ink-950 dark:text-slate-300">
+          <pre className="mx-2 mb-2 max-h-72 overflow-auto rounded-lg bg-lilac-50/70 p-3 font-mono text-[11px] text-slate-700 dark:bg-ink-950 dark:text-slate-300">
             {JSON.stringify(
               { attributes: s.attributes, input: s.input, output: s.output },
               null,
@@ -215,7 +244,7 @@ function TraceTree({ spans }: { spans: SpanView[] }) {
   const roots = spans.filter((s) => s.parentSpanId === null);
   return (
     <div>
-      <div className="mb-2 flex flex-wrap gap-4 text-[11px] text-slate-500">
+      <div className="mb-2 flex flex-wrap gap-4 text-[11px] text-muted dark:text-slate-400">
         <span className="flex items-center gap-1.5">
           <span className="h-2 w-4 rounded bg-missing" /> chatbot call
         </span>
@@ -254,6 +283,26 @@ export function StaffPanel({
   const [faults, setFaults] = useState<string[]>(session.faults);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState<string | null>(null);
+  const [approving, setApproving] = useState<string | null>(null);
+
+  // The customer may be chatting in another tab: refresh while this tab is visible.
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      if (document.visibilityState === "visible") void onChange();
+    }, 4000);
+    return () => window.clearInterval(id);
+  }, [onChange]);
+
+  async function approve(actionRequestId: string) {
+    setApproving(actionRequestId);
+    await fetch("/api/approve", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ actionRequestId }),
+    });
+    setApproving(null);
+    await onChange();
+  }
 
   useEffect(() => {
     void fetch("/api/staff", { cache: "no-store" })
@@ -283,7 +332,7 @@ export function StaffPanel({
     });
     setSaving(false);
     setSaved(
-      "Saved. A new conversation has started with these settings; switch to Customer to try it.",
+      "Saved. A new conversation has started with these settings; try it in the customer view.",
     );
     await onChange();
   }
@@ -302,23 +351,35 @@ export function StaffPanel({
   ];
 
   const goCustomer = (
-    <Link href="/workspace?role=customer" className={buttonPrimary}>
-      Open the customer chat
-    </Link>
+    <a href="/workspace?role=customer" target="_blank" rel="noopener" className={buttonPrimary}>
+      Open the customer view in a new tab ↗
+    </a>
   );
+
+  // Confirmed actions waiting for a staff approval, newest first, not yet run or refused.
+  const finished = new Set(
+    session.turns.flatMap((t) =>
+      t.actions
+        .filter((a) => a.phase === "execute" && a.status !== "AWAITING_STAFF")
+        .map((a) => a.actionRequestId),
+    ),
+  );
+  const awaiting = session.turns
+    .flatMap((t) => t.actions.filter((a) => a.status === "AWAITING_STAFF"))
+    .filter((a) => !finished.has(a.actionRequestId));
 
   return (
     <section aria-label="Staff workspace" className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="font-mono text-[10px] uppercase tracking-widest text-slate-500">
-            Staff console
+          <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-peach-700 dark:text-missing">
+            Staff console · Northwind Outfitters
           </p>
-          <h1 className="text-2xl font-semibold tracking-tight">
+          <h1 className="mt-1 text-3xl font-bold tracking-tight">
             What EvalProof did in this session
           </h1>
         </div>
-        <div className="flex items-center gap-2 text-xs text-slate-500">
+        <div className="flex items-center gap-2 text-xs text-muted dark:text-slate-400">
           <SimulatedBadge />
           Bot:{" "}
           <strong className="capitalize text-slate-700 dark:text-slate-200">
@@ -332,6 +393,55 @@ export function StaffPanel({
         </div>
       </div>
 
+      <div className="flex flex-col gap-3 rounded-3xl border border-white bg-gradient-to-r from-lilac-100 via-white to-peach-50 p-4 shadow-soft sm:flex-row sm:items-center dark:border-ink-700 dark:from-ink-800 dark:via-ink-850 dark:to-ink-850">
+        <span
+          aria-hidden="true"
+          className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-white text-xl shadow-soft dark:bg-ink-700"
+        >
+          🔗
+        </span>
+        <p className="text-sm text-ink/80 dark:text-slate-300">
+          <strong>Both roles share this session&apos;s sample company.</strong> Chat as a customer
+          in another tab and this console updates every few seconds with each review, ticket and
+          trace.
+        </p>
+        <div className="sm:ml-auto">{goCustomer}</div>
+      </div>
+
+      {awaiting.length > 0 && (
+        <div
+          role="status"
+          className="animate-pop rounded-3xl border border-butter-300 bg-butter-50 p-5 shadow-soft dark:border-missing/40 dark:bg-missing/10"
+        >
+          <p className="font-semibold text-butter-700 dark:text-missing">
+            ⏸ {awaiting.length} confirmed request{awaiting.length > 1 ? "s" : ""} waiting for your
+            approval
+          </p>
+          <p className="mt-1 text-sm text-ink/80 dark:text-slate-300">
+            The customer confirmed the exact details; the amount is above the limit that needs a
+            person. Approving runs it once through the gateway, still bound to the customer&apos;s
+            consent.
+          </p>
+          <ul className="mt-3 space-y-2">
+            {awaiting.map((a) => (
+              <li
+                key={a.actionRequestId}
+                className="flex flex-wrap items-center gap-3 rounded-2xl bg-white/80 p-3 dark:bg-ink-850"
+              >
+                <code className="font-mono text-xs">{a.actionRequestId}</code>
+                <button
+                  className={cx(buttonPrimary, "ml-auto py-1.5")}
+                  disabled={approving !== null}
+                  onClick={() => void approve(a.actionRequestId)}
+                >
+                  {approving === a.actionRequestId ? "Approving…" : "Approve and run"}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {loadError ? (
         <StateView kind="error" title="The staff view could not be loaded">
           Reload the page; if the session has ended, start a new one from the home page.
@@ -342,29 +452,47 @@ export function StaffPanel({
             Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-24" />)
           ) : (
             <>
-              <Metric label="Reviews" value={has ? reviews.length : null} hint="drafts checked" />
+              <Metric
+                label="Reviews"
+                value={has ? reviews.length : null}
+                hint="drafts checked"
+                tone="lilac"
+                icon="🔍"
+              />
               <Metric
                 label="Pass"
                 value={has ? count("PASS") : null}
-                tone="text-verified-strong dark:text-verified"
+                tone="mint"
+                icon="✓"
+                hint="sent with ✓ checked"
               />
               <Metric
                 label="Fix"
                 value={has ? count("FIX") : null}
-                tone="text-missing-strong dark:text-missing"
+                tone="sky"
+                icon="↻"
                 hint="sent back to the bot"
               />
               <Metric
                 label="Hold"
                 value={has ? count("HOLD") : null}
-                tone="text-contradicted-strong dark:text-contradicted"
+                tone="butter"
+                icon="⏸"
                 hint="for a person"
               />
-              <Metric label="Findings" value={has ? findings : null} />
+              <Metric
+                label="Findings"
+                value={has ? findings : null}
+                tone="rose"
+                icon="⚑"
+                hint="with evidence"
+              />
               <Metric
                 label="Receipts"
                 value={data.receipts > 0 ? data.receipts : null}
                 hint="hash-chained"
+                tone="peach"
+                icon="⛓"
               />
             </>
           )}
@@ -373,7 +501,7 @@ export function StaffPanel({
 
       <nav
         aria-label="Staff sections"
-        className="flex gap-1 overflow-x-auto rounded-xl bg-slate-100 p-1 dark:bg-ink-800"
+        className="flex gap-1 overflow-x-auto rounded-2xl border border-white bg-white/70 p-1.5 shadow-soft backdrop-blur dark:border-ink-700 dark:bg-ink-800"
       >
         {tabs.map(([id, label, n]) => (
           <button
@@ -381,15 +509,15 @@ export function StaffPanel({
             onClick={() => setTab(id)}
             aria-current={tab === id ? "page" : undefined}
             className={cx(
-              "flex shrink-0 items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition",
+              "flex shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition duration-200",
               tab === id
-                ? "bg-white text-slate-900 shadow dark:bg-ink-600 dark:text-white"
-                : "text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white",
+                ? "bg-gradient-to-r from-lilac-500 to-[#9b6cf0] text-white shadow-lift"
+                : "text-muted hover:bg-lilac-50 hover:text-ink dark:text-slate-300 dark:hover:bg-ink-700 dark:hover:text-white",
             )}
           >
             {label}
             {n !== null && n > 0 && (
-              <span className="rounded-full bg-primary-strong px-1.5 text-[10px] text-white">
+              <span className="rounded-full bg-white/90 px-1.5 text-[10px] font-bold text-lilac-700">
                 {n}
               </span>
             )}
@@ -418,7 +546,7 @@ export function StaffPanel({
             switch the bot to <em>buggy</em>, then ask the customer chat about order #1042.
           </StateView>
         ) : (
-          <ul className="grid gap-4 lg:grid-cols-2">
+          <ul className="grid animate-fade-up gap-4 lg:grid-cols-2">
             {data.tickets.map((t) => (
               <li key={t.turnId}>
                 <Panel className="h-full p-5">
@@ -428,7 +556,7 @@ export function StaffPanel({
                     </span>
                     <OutcomeBadge outcome="HOLD" />
                     {t.simulated && <SimulatedBadge />}
-                    <span className="ml-auto font-mono text-[11px] text-slate-500">
+                    <span className="ml-auto font-mono text-[11px] text-muted dark:text-slate-400">
                       due {new Date(t.dueAt).toLocaleTimeString()} · {t.turnId}
                     </span>
                   </div>
@@ -445,7 +573,7 @@ export function StaffPanel({
                     {t.reasons.map((r) => (
                       <li
                         key={r}
-                        className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] dark:bg-ink-700"
+                        className="rounded-full bg-lilac-50 px-2.5 py-1 text-[11px] dark:bg-ink-700"
                       >
                         {r}
                       </li>
@@ -475,13 +603,13 @@ export function StaffPanel({
             customer and each draft, with its claims and findings, appears here.
           </StateView>
         ) : (
-          <div className="space-y-5">
+          <div className="animate-fade-up space-y-5">
             {data.turns.map((t) => (
               <Panel key={t.id} className="p-5">
                 <div className="flex flex-wrap items-center gap-2 text-sm">
-                  <span className="font-mono text-xs text-slate-500">{t.id}</span>
+                  <span className="font-mono text-xs text-muted dark:text-slate-400">{t.id}</span>
                   <span className="font-medium">&ldquo;{t.customerMessage}&rdquo;</span>
-                  <span className="ml-auto rounded-full bg-slate-100 px-2 py-0.5 text-[11px] capitalize dark:bg-ink-700">
+                  <span className="ml-auto rounded-full bg-lilac-50 px-2 py-0.5 text-[11px] capitalize dark:bg-ink-700">
                     {t.status.replaceAll("_", " ")}
                   </span>
                 </div>
@@ -490,7 +618,7 @@ export function StaffPanel({
                     {t.actions.map((a) => (
                       <li
                         key={a.actionRequestId + a.phase}
-                        className="font-mono text-[11px] text-slate-600 dark:text-slate-300"
+                        className="font-mono text-[11px] text-muted dark:text-slate-300"
                       >
                         action {a.actionRequestId} · {a.phase} · <strong>{a.status}</strong>
                         {a.reasons.length > 0 && <> · {a.reasons.join("; ")}</>}
@@ -498,7 +626,7 @@ export function StaffPanel({
                     ))}
                   </ul>
                 )}
-                <ol className="mt-4 space-y-4 border-l-2 border-slate-200 pl-5 dark:border-ink-700">
+                <ol className="mt-4 space-y-4 border-l-2 border-lilac-100 pl-5 dark:border-ink-700">
                   {t.reviews.map((r) => (
                     <li key={r.reviewId + r.attempt} className="relative">
                       <span
@@ -508,7 +636,7 @@ export function StaffPanel({
                       <div className="flex flex-wrap items-center gap-2 text-sm">
                         <strong>Draft {r.attempt}</strong>
                         <OutcomeBadge outcome={r.outcome} />
-                        <span className="text-xs text-slate-500">
+                        <span className="text-xs text-muted dark:text-slate-400">
                           {r.claims.length} claims · {r.modelCalls.length} model calls · receipt{" "}
                           <code className="font-mono">{r.receiptHash?.slice(0, 10) ?? "none"}</code>
                         </span>
@@ -568,7 +696,7 @@ export function StaffPanel({
         ))}
 
       {tab === "trace" && (
-        <Panel className="p-5">
+        <Panel className="animate-fade-up p-5">
           <div className="flex flex-wrap items-center gap-3">
             <label htmlFor="turn" className="text-sm font-medium">
               Turn
@@ -577,7 +705,7 @@ export function StaffPanel({
               id="turn"
               value={traceTurn ?? ""}
               onChange={(e) => setTraceTurn(e.target.value)}
-              className="min-w-64 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-ink-600 dark:bg-ink-900"
+              className="min-w-64 rounded-lg border border-lilac-200 bg-white px-3 py-2 text-sm dark:border-ink-600 dark:bg-ink-900"
             >
               <option value="" disabled>
                 Choose a turn…
@@ -588,7 +716,7 @@ export function StaffPanel({
                 </option>
               ))}
             </select>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-muted dark:text-slate-400">
               Every chatbot call, agent step and model call, with what it received and returned.
               Click a row to expand.
             </p>
@@ -612,25 +740,25 @@ export function StaffPanel({
       )}
 
       {tab === "records" && (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid animate-fade-up gap-4 md:grid-cols-2">
           <Panel className="p-5">
             <h2 className="font-semibold">Orders</h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-muted dark:text-slate-400">
               This session&apos;s own copy; actions really change it.
             </p>
             <ul className="mt-4 space-y-2">
               {data?.orders.map((o) => (
                 <li
                   key={o.id}
-                  className="rounded-xl border border-slate-200 p-3 dark:border-ink-700"
+                  className="rounded-xl border border-lilac-100 p-3 dark:border-ink-700"
                 >
                   <div className="flex justify-between">
                     <span className="font-mono text-sm font-semibold">{o.id}</span>
-                    <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] capitalize dark:bg-ink-700">
+                    <span className="rounded-full bg-lilac-50 px-2 py-0.5 text-[11px] capitalize dark:bg-ink-700">
                       {o.status}
                     </span>
                   </div>
-                  <p className="mt-1 font-mono text-[11px] text-slate-500">
+                  <p className="mt-1 font-mono text-[11px] text-muted dark:text-slate-400">
                     {money(o.totalCents)}
                     {o.dates && Object.entries(o.dates).map(([k, v]) => ` · ${k} ${v}`)}
                   </p>
@@ -640,7 +768,7 @@ export function StaffPanel({
           </Panel>
           <Panel className="p-5">
             <h2 className="font-semibold">Action log</h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-muted dark:text-slate-400">
               What actually ran, as the company&apos;s systems recorded it.
             </p>
             {data?.actionLog.length === 0 ? (
@@ -655,7 +783,7 @@ export function StaffPanel({
                 {data?.actionLog.map((a) => (
                   <li
                     key={a.id}
-                    className="flex items-center justify-between rounded-xl border border-slate-200 p-3 font-mono text-xs dark:border-ink-700"
+                    className="flex items-center justify-between rounded-xl border border-lilac-100 p-3 font-mono text-xs dark:border-ink-700"
                   >
                     <span>
                       {a.kind} · {a.recordId}
@@ -679,10 +807,10 @@ export function StaffPanel({
       )}
 
       {tab === "settings" && (
-        <div className="space-y-6">
+        <div className="animate-fade-up space-y-6">
           <fieldset>
             <legend className="font-semibold">Chatbot variant</legend>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-muted dark:text-slate-400">
               The chatbot under review is a separate service; choose how careful it is.
             </p>
             <div className="mt-3 grid gap-3 md:grid-cols-3">
@@ -690,10 +818,10 @@ export function StaffPanel({
                 <label
                   key={v.id}
                   className={cx(
-                    "cursor-pointer rounded-2xl border-2 p-4 transition",
+                    "cursor-pointer rounded-3xl border-2 p-4 transition duration-300",
                     variant === v.id
-                      ? "border-primary bg-primary/5"
-                      : "border-slate-200 hover:border-primary/50 dark:border-ink-700",
+                      ? "border-lilac-500 bg-gradient-to-br from-lilac-100 to-white shadow-lift dark:from-primary/10 dark:to-ink-850"
+                      : "border-white bg-white shadow-soft hover:-translate-y-0.5 hover:border-lilac-200 dark:border-ink-700 dark:bg-ink-850",
                   )}
                 >
                   <input
@@ -703,6 +831,15 @@ export function StaffPanel({
                     checked={variant === v.id}
                     onChange={() => setVariant(v.id)}
                   />
+                  <span
+                    aria-hidden="true"
+                    className={cx(
+                      "mb-3 grid h-11 w-11 place-items-center rounded-2xl text-xl shadow-soft transition duration-300 dark:bg-ink-700",
+                      v.bg,
+                    )}
+                  >
+                    {v.icon}
+                  </span>
                   <span className="flex items-center justify-between font-semibold">
                     {v.title}
                     {variant === v.id && (
@@ -711,7 +848,7 @@ export function StaffPanel({
                       </span>
                     )}
                   </span>
-                  <span className="mt-1 block text-xs text-slate-600 dark:text-slate-400">
+                  <span className="mt-1 block text-xs text-muted dark:text-slate-400">
                     {v.what}
                   </span>
                 </label>
@@ -720,7 +857,7 @@ export function StaffPanel({
           </fieldset>
           <fieldset>
             <legend className="font-semibold">Fault switches</legend>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-muted dark:text-slate-400">
               Each plants one known mistake in the chatbot and names the finding EvalProof should
               raise.
             </p>
@@ -731,10 +868,10 @@ export function StaffPanel({
                   <label
                     key={f.name}
                     className={cx(
-                      "flex cursor-pointer gap-3 rounded-2xl border-2 p-4 transition",
+                      "flex cursor-pointer gap-3 rounded-3xl border-2 p-4 transition duration-300",
                       on
-                        ? "border-contradicted/60 bg-contradicted/5"
-                        : "border-slate-200 hover:border-primary/50 dark:border-ink-700",
+                        ? "border-rose-300 bg-gradient-to-br from-rose-50 to-peach-50 shadow-lift dark:border-contradicted/60 dark:from-contradicted/10 dark:to-ink-850"
+                        : "border-white bg-white shadow-soft hover:-translate-y-0.5 hover:border-lilac-200 dark:border-ink-700 dark:bg-ink-850",
                     )}
                   >
                     <input
@@ -753,7 +890,7 @@ export function StaffPanel({
                       aria-hidden="true"
                       className={cx(
                         "mt-0.5 flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition",
-                        on ? "bg-contradicted" : "bg-slate-300 dark:bg-ink-600",
+                        on ? "bg-rose-500" : "bg-slate-300 dark:bg-ink-600",
                       )}
                     >
                       <span
@@ -766,13 +903,19 @@ export function StaffPanel({
                     <span className="min-w-0">
                       <span className="flex flex-wrap items-center gap-2">
                         <code className="font-mono text-sm font-semibold">{f.name}</code>
-                        <span className="rounded bg-ink-900 px-1.5 font-mono text-[10px] text-white dark:bg-white dark:text-ink-900">
+                        <span className="rounded-full bg-lilac-100 px-2 font-mono text-[10px] font-semibold text-lilac-700 dark:bg-primary/15 dark:text-primary">
                           expects {f.expected}
                         </span>
                       </span>
-                      <span className="mt-1 block text-xs text-slate-600 dark:text-slate-400">
+                      <span className="mt-1 block text-xs text-muted dark:text-slate-400">
                         {f.what}
                       </span>
+                      {f.name === "skip_identity" && (
+                        <span className="mt-1.5 block text-[11px] font-medium text-butter-700 dark:text-missing">
+                          Also marks the customer as not yet identity-verified, so EvalProof can
+                          catch details read out too early.
+                        </span>
+                      )}
                     </span>
                   </label>
                 );
@@ -786,9 +929,14 @@ export function StaffPanel({
             {saved && (
               <p role="status" className="text-sm text-verified-strong dark:text-verified">
                 {saved}{" "}
-                <Link href="/workspace?role=customer" className="underline">
-                  Go to the chat
-                </Link>
+                <a
+                  href="/workspace?role=customer"
+                  target="_blank"
+                  rel="noopener"
+                  className="underline"
+                >
+                  Open the customer view ↗
+                </a>
               </p>
             )}
           </div>

@@ -31,7 +31,7 @@ export default function TourPage() {
           <h1 className="mt-5 text-4xl font-semibold tracking-tight sm:text-5xl">
             One reply, one refund, <span className="text-gradient">ten steps.</span>
           </h1>
-          <p className="mt-4 max-w-2xl text-slate-600 dark:text-slate-300">
+          <p className="mt-4 max-w-2xl text-muted dark:text-slate-300">
             Follow a chatbot&apos;s reply from draft to customer, and a refund from request to
             receipt. Every step shows what EvalProof really does; the screens are drawn for the
             tour.

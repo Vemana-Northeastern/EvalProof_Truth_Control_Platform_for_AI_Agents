@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 /** Switches between the dark default and the light theme; the choice is kept in localStorage. */
 export function ThemeToggle() {
-  const [dark, setDark] = useState(true);
+  const [dark, setDark] = useState(false);
   useEffect(() => setDark(document.documentElement.classList.contains("dark")), []);
   const toggle = () => {
     const next = !dark;
@@ -21,7 +21,7 @@ export function ThemeToggle() {
       type="button"
       onClick={toggle}
       aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
-      className="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 text-slate-600 transition hover:border-primary hover:text-primary dark:border-ink-600 dark:text-slate-300"
+      className="grid h-9 w-9 place-items-center rounded-full border border-lilac-200 bg-white text-muted transition hover:border-lilac-500 hover:text-lilac-700 dark:border-ink-600 dark:bg-transparent dark:text-slate-300"
     >
       {dark ? (
         <svg

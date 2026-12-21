@@ -31,17 +31,17 @@ interface Order {
 
 function Avatar({ who }: { who: ShownMessage["author"] }) {
   const map = {
-    CUSTOMER: { t: "You", c: "bg-primary-strong text-white" },
-    BOT: { t: "NW", c: "bg-gradient-to-br from-primary to-verified text-ink-900" },
-    STAFF: { t: "ST", c: "bg-simulated text-ink-900" },
-    SYSTEM: { t: "!", c: "bg-missing text-ink-900" },
+    CUSTOMER: { t: "You", c: "bg-gradient-to-br from-lilac-500 to-[#9b6cf0] text-white" },
+    BOT: { t: "NW", c: "bg-gradient-to-br from-mint-300 to-sky-300 text-ink" },
+    STAFF: { t: "ST", c: "bg-peach-300 text-ink" },
+    SYSTEM: { t: "⏸", c: "bg-butter-300 text-butter-700" },
   } as const;
   const a = map[who];
   return (
     <span
       aria-hidden="true"
       className={cx(
-        "grid h-8 w-8 shrink-0 place-items-center rounded-full text-[11px] font-bold",
+        "grid h-9 w-9 shrink-0 place-items-center rounded-2xl text-[11px] font-bold shadow-soft",
         a.c,
       )}
     >
@@ -52,8 +52,8 @@ function Avatar({ who }: { who: ShownMessage["author"] }) {
 
 function Proof({ review }: { review: ReviewView }) {
   return (
-    <div className="mt-2 w-full max-w-lg animate-fade-up rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs dark:border-ink-700 dark:bg-ink-900">
-      <p className="font-mono text-[10px] uppercase tracking-widest text-slate-500">
+    <div className="mt-2 w-full max-w-lg animate-pop rounded-3xl border border-mint-100 bg-gradient-to-br from-mint-50 to-white p-4 text-xs shadow-soft dark:border-ink-700 dark:from-ink-900 dark:to-ink-900">
+      <p className="font-mono text-[10px] uppercase tracking-widest text-muted dark:text-slate-400">
         What EvalProof checked
       </p>
       <ul className="mt-2 space-y-2">
@@ -61,7 +61,7 @@ function Proof({ review }: { review: ReviewView }) {
           <li key={c.id} className="flex flex-col gap-0.5">
             <span className="flex items-center gap-2">
               <ClaimLabel label={c.label} />
-              <span className="rounded bg-slate-200 px-1.5 font-mono text-[10px] text-slate-600 dark:bg-ink-700 dark:text-slate-300">
+              <span className="rounded bg-lilac-100 px-1.5 font-mono text-[10px] text-muted dark:bg-ink-700 dark:text-slate-300">
                 {c.kind}
               </span>
             </span>
@@ -69,14 +69,18 @@ function Proof({ review }: { review: ReviewView }) {
           </li>
         ))}
         {review.claims.length === 0 && (
-          <li className="text-slate-500">No factual claims to check in this reply.</li>
+          <li className="text-muted dark:text-slate-400">
+            No factual claims to check in this reply.
+          </li>
         )}
       </ul>
       {review.notChecked.length > 0 && (
-        <p className="mt-2 text-slate-500">Not checked: {review.notChecked.join("; ")}</p>
+        <p className="mt-2 text-muted dark:text-slate-400">
+          Not checked: {review.notChecked.join("; ")}
+        </p>
       )}
       {review.receiptHash && (
-        <p className="mt-2 break-all font-mono text-[10px] text-slate-500">
+        <p className="mt-2 break-all font-mono text-[10px] text-muted dark:text-slate-400">
           Receipt {review.receiptHash.slice(0, 24)}… ·{" "}
           <a href="/verify" className="text-primary-strong underline dark:text-primary">
             verify
@@ -102,10 +106,10 @@ function Badge({
       onClick={onToggle}
       aria-expanded={open}
       className={cx(
-        "mt-1.5 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition",
+        "mt-2 inline-flex animate-pop items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold shadow-soft transition hover:-translate-y-0.5",
         full
-          ? "border-verified/40 bg-verified/10 text-verified-strong hover:bg-verified/20 dark:text-verified"
-          : "border-missing/40 bg-missing/10 text-missing-strong hover:bg-missing/20 dark:text-missing",
+          ? "border-mint-300 bg-mint-100 text-mint-700 hover:bg-mint-50 dark:border-verified/40 dark:bg-verified/10 dark:text-verified"
+          : "border-butter-300 bg-butter-100 text-butter-700 hover:bg-butter-50 dark:border-missing/40 dark:bg-missing/10 dark:text-missing",
       )}
     >
       <span aria-hidden="true">{full ? "✓" : "◐"}</span>
@@ -136,8 +140,8 @@ function Card({
     rows.push(["Paid back to", `${payment.method ?? "card"} ending ${payment.last4}`]);
   if (typeof d.address === "string") rows.push(["New address", d.address]);
   return (
-    <div className="ml-11 w-full max-w-md animate-fade-up overflow-hidden rounded-2xl border border-primary/40 bg-white shadow-xl shadow-primary-strong/10 dark:bg-ink-850">
-      <div className="flex items-center justify-between bg-gradient-to-r from-primary-strong to-primary px-4 py-2.5 text-white">
+    <div className="ml-12 w-full max-w-md animate-pop overflow-hidden rounded-3xl border border-white bg-white shadow-lift dark:border-ink-700 dark:bg-ink-850">
+      <div className="flex items-center justify-between bg-gradient-to-r from-peach-100 via-lilac-100 to-sky-100 px-5 py-3 text-ink dark:from-ink-700 dark:via-ink-700 dark:to-ink-700 dark:text-white">
         <p className="text-sm font-semibold capitalize">
           Confirm: {card.kind.replaceAll("_", " ")}
         </p>
@@ -145,15 +149,15 @@ function Card({
           Exact details
         </span>
       </div>
-      <dl className="divide-y divide-slate-100 px-4 text-sm dark:divide-ink-700">
+      <dl className="divide-y divide-lilac-100 px-5 py-1 text-sm dark:divide-ink-700">
         {rows.map(([k, v]) => (
           <div key={k} className="flex justify-between py-2">
-            <dt className="text-slate-500">{k}</dt>
+            <dt className="text-muted dark:text-slate-400">{k}</dt>
             <dd className="font-medium">{v}</dd>
           </div>
         ))}
       </dl>
-      <p className="px-4 pb-1 text-xs text-slate-500">
+      <p className="px-4 pb-1 text-xs text-muted dark:text-slate-400">
         Nothing runs until you confirm, and only these exact details can run. Expires at{" "}
         {new Date(card.expiresAt).toLocaleTimeString()}.
         {card.needsStaffApproval && " A team member will also approve it."}
@@ -182,18 +186,18 @@ function Bubble({ m, children }: { m: ShownMessage; children?: React.ReactNode }
   const mine = m.author === "CUSTOMER";
   const system = m.author === "SYSTEM";
   return (
-    <div className={cx("flex animate-fade-up gap-3", mine && "flex-row-reverse")}>
+    <div className={cx("flex animate-pop gap-3", mine && "flex-row-reverse")}>
       <Avatar who={m.author} />
       <div className={cx("flex max-w-[80%] flex-col", mine ? "items-end" : "items-start")}>
         <p
           className={cx(
-            "rounded-2xl px-4 py-2.5 text-sm leading-relaxed",
-            mine && "rounded-tr-sm bg-primary-strong text-white",
+            "rounded-3xl px-4 py-3 text-sm leading-relaxed shadow-soft",
+            mine && "rounded-tr-md bg-gradient-to-br from-lilac-500 to-[#9b6cf0] text-white",
             system &&
-              "rounded-tl-sm border border-missing/40 bg-missing/10 text-missing-strong dark:text-missing",
+              "rounded-tl-md border border-butter-300 bg-butter-100 text-butter-700 dark:border-missing/40 dark:bg-missing/10 dark:text-missing",
             !mine &&
               !system &&
-              "rounded-tl-sm border border-slate-200 bg-white shadow-sm dark:border-ink-700 dark:bg-ink-800",
+              "rounded-tl-md border border-white bg-white dark:border-ink-700 dark:bg-ink-800",
           )}
         >
           {system && <span aria-hidden="true">⏸ </span>}
@@ -251,18 +255,22 @@ function Working({ since, pending }: { since: number; pending: string | null }) 
       {pending && <Bubble m={{ author: "CUSTOMER", text: pending }} />}
       <div className="flex gap-3" aria-live="polite">
         <Avatar who="BOT" />
-        <div className="w-full max-w-md rounded-2xl rounded-tl-sm border border-primary/30 bg-white p-4 shadow-sm dark:bg-ink-800">
+        <div className="relative w-full max-w-md overflow-hidden rounded-3xl rounded-tl-md border border-white bg-white p-4 shadow-lift dark:border-ink-700 dark:bg-ink-800">
+          <div
+            aria-hidden="true"
+            className="absolute inset-x-0 top-0 h-1 animate-shimmer bg-[linear-gradient(90deg,#dcd4ff,#ffc3a4,#9fe3c4,#a9d4ff,#dcd4ff)] bg-[length:200%_100%]"
+          />
           <div className="flex items-center justify-between">
             <span className="flex gap-1" aria-hidden="true">
               {[0, 1, 2].map((i) => (
                 <span
                   key={i}
-                  className="h-2 w-2 animate-bounce rounded-full bg-primary"
+                  className="h-2 w-2 animate-bounce rounded-full bg-lilac-500"
                   style={{ animationDelay: `${i * 150}ms` }}
                 />
               ))}
             </span>
-            <span className="font-mono text-[11px] text-slate-500">{s}s</span>
+            <span className="font-mono text-[11px] text-muted dark:text-slate-400">{s}s</span>
           </div>
           <ol className="mt-3 space-y-1.5 text-xs">
             {STAGES.map((st, i) => (
@@ -274,9 +282,9 @@ function Working({ since, pending }: { since: number; pending: string | null }) 
                   aria-hidden="true"
                   className={cx(
                     "grid h-4 w-4 place-items-center rounded-full text-[9px]",
-                    i < current && "bg-verified text-ink-900",
-                    i === current && "animate-pulse-ring bg-primary text-ink-900",
-                    i > current && "border border-slate-300 dark:border-ink-600",
+                    i < current && "bg-mint-500 text-white",
+                    i === current && "animate-pulse-ring bg-lilac-500 text-white",
+                    i > current && "border border-lilac-200 dark:border-ink-600",
                   )}
                 >
                   {i < current ? "✓" : ""}
@@ -285,7 +293,7 @@ function Working({ since, pending }: { since: number; pending: string | null }) 
               </li>
             ))}
           </ol>
-          <p className="mt-3 text-[10px] text-slate-500">
+          <p className="mt-3 text-[10px] text-muted dark:text-slate-400">
             Typical stages, paced by time; see the staff trace for what actually ran.
           </p>
         </div>
@@ -362,15 +370,26 @@ export function CustomerChat({
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
       <Panel className="flex min-h-[70vh] flex-col">
-        <div className="flex items-center gap-3 border-b border-slate-200 px-5 py-3 dark:border-ink-700">
+        <div className="flex items-center gap-3 border-b border-lilac-100 px-5 py-3 dark:border-ink-700">
           <Avatar who="BOT" />
           <div>
             <p className="text-sm font-semibold">Northwind Outfitters support</p>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-muted dark:text-slate-400">
               Chatbot: Claude Haiku · every reply checked by EvalProof before you see it
             </p>
           </div>
-          <span className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-verified/10 px-2 py-0.5 text-[11px] font-semibold text-verified-strong dark:text-verified">
+          <span
+            className={cx(
+              "ml-auto inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold",
+              session.identityVerified
+                ? "bg-sky-100 text-sky-700 dark:bg-simulated/10 dark:text-simulated"
+                : "bg-butter-100 text-butter-700 dark:bg-missing/10 dark:text-missing",
+            )}
+          >
+            <span aria-hidden="true">{session.identityVerified ? "🪪" : "!"}</span>
+            Identity: {session.identityVerified ? "verified" : "not verified"}
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-mint-100 px-2.5 py-1 text-[11px] font-semibold text-mint-700 dark:bg-verified/10 dark:text-verified">
             <span
               aria-hidden="true"
               className="h-1.5 w-1.5 animate-pulse rounded-full bg-verified"
@@ -384,16 +403,27 @@ export function CustomerChat({
         >
           {empty && !busy && (
             <div className="m-auto max-w-md text-center">
-              <div
-                aria-hidden="true"
-                className="mx-auto grid h-14 w-14 animate-float place-items-center rounded-2xl bg-gradient-to-br from-primary to-verified text-2xl text-ink-900"
-              >
-                ✓
+              <div aria-hidden="true" className="relative mx-auto h-24 w-28">
+                <span className="absolute left-0 top-3 grid h-14 w-16 animate-float place-items-center rounded-3xl rounded-bl-md bg-lilac-100 text-xl shadow-soft dark:bg-ink-700">
+                  💬
+                </span>
+                <span className="absolute right-0 top-8 grid h-14 w-16 animate-float-slow place-items-center rounded-3xl rounded-br-md bg-mint-100 text-xl text-mint-700 shadow-soft dark:bg-ink-700">
+                  ✓
+                </span>
               </div>
-              <p className="mt-4 text-lg font-semibold">Ask the store anything about your orders</p>
-              <p className="mt-1 text-sm text-slate-500">
-                You are Jane, a customer of the sample store. Try one of these, or switch to{" "}
-                <strong>Staff</strong> afterwards to see every claim, finding and trace.
+              <p className="mt-4 text-xl font-bold">Ask the store anything about your orders</p>
+              <p className="mt-1 text-sm text-muted dark:text-slate-400">
+                You are Jane, a customer of the sample store. Try one of these. Want to see what
+                EvalProof checked? Open the{" "}
+                <a
+                  href="/workspace?role=staff"
+                  target="_blank"
+                  rel="noopener"
+                  className="font-semibold text-lilac-700 underline-offset-4 hover:underline dark:text-primary"
+                >
+                  staff console in a new tab ↗
+                </a>
+                .
               </p>
             </div>
           )}
@@ -419,7 +449,7 @@ export function CustomerChat({
             {error}
           </p>
         )}
-        <div className="border-t border-slate-200 p-4 dark:border-ink-700">
+        <div className="border-t border-lilac-100 p-4 dark:border-ink-700">
           {empty && (
             <div className="mb-3 flex flex-wrap gap-2">
               {STARTERS.map((s) => (
@@ -427,7 +457,7 @@ export function CustomerChat({
                   key={s}
                   disabled={busy}
                   onClick={() => void send(undefined, s)}
-                  className="rounded-full border border-slate-300 px-3 py-1.5 text-xs text-slate-700 transition hover:border-primary hover:bg-primary/5 hover:text-primary-strong disabled:opacity-50 dark:border-ink-600 dark:text-slate-300 dark:hover:text-primary"
+                  className="rounded-full border border-lilac-200 px-3 py-1.5 text-xs text-slate-700 transition hover:border-primary hover:bg-primary/5 hover:text-primary-strong disabled:opacity-50 dark:border-ink-600 dark:text-slate-300 dark:hover:text-primary"
                 >
                   {s}
                 </button>
@@ -446,7 +476,7 @@ export function CustomerChat({
               placeholder={
                 busy ? "Checking the reply…" : "Ask about an order, a refund or a cancellation…"
               }
-              className="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/20 dark:border-ink-600 dark:bg-ink-900"
+              className="flex-1 rounded-xl border border-lilac-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/20 dark:border-ink-600 dark:bg-ink-900"
             />
             <button
               type="submit"
@@ -461,30 +491,32 @@ export function CustomerChat({
 
       <aside className="space-y-4" aria-label="Your account">
         <Panel className="p-5">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-slate-500">
+          <p className="font-mono text-[10px] uppercase tracking-widest text-muted dark:text-slate-400">
             Your orders (sample records)
           </p>
           {orders === null ? (
             <div className="mt-3 space-y-2" aria-busy="true">
-              <div className="h-14 animate-pulse rounded-xl bg-slate-200 dark:bg-ink-700" />
-              <div className="h-14 animate-pulse rounded-xl bg-slate-200 dark:bg-ink-700" />
+              <div className="h-14 animate-pulse rounded-xl bg-lilac-100 dark:bg-ink-700" />
+              <div className="h-14 animate-pulse rounded-xl bg-lilac-100 dark:bg-ink-700" />
             </div>
           ) : orders.length === 0 ? (
-            <p className="mt-3 text-sm text-slate-500">No orders could be loaded.</p>
+            <p className="mt-3 text-sm text-muted dark:text-slate-400">
+              No orders could be loaded.
+            </p>
           ) : (
             <ul className="mt-3 space-y-2">
               {orders.map((o) => (
                 <li
                   key={o.id}
-                  className="rounded-xl border border-slate-200 p-3 dark:border-ink-700"
+                  className="rounded-xl border border-lilac-100 p-3 dark:border-ink-700"
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-sm font-semibold">{o.id}</span>
-                    <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] capitalize dark:bg-ink-700">
+                    <span className="rounded-full bg-lilac-50 px-2 py-0.5 text-[11px] capitalize dark:bg-ink-700">
                       {o.status}
                     </span>
                   </div>
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-1 text-xs text-muted dark:text-slate-400">
                     {money(o.totalCents)}
                     {o.dates &&
                       Object.entries(o.dates).map(([k, v]) => (
@@ -498,30 +530,36 @@ export function CustomerChat({
               ))}
             </ul>
           )}
-          <p className="mt-3 text-[11px] text-slate-500">
+          <p className="mt-3 text-[11px] text-muted dark:text-slate-400">
             Shown so you can tell when the chatbot gets something wrong. The chatbot sees the same
             records.
           </p>
         </Panel>
         <Panel className="p-5">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-slate-500">
+          <p className="font-mono text-[10px] uppercase tracking-widest text-muted dark:text-slate-400">
             What the badges mean
           </p>
           <ul className="mt-3 space-y-2.5 text-sm">
             <li className="flex gap-2">
-              <span className="text-verified-strong dark:text-verified">✓</span>
+              <span className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-mint-100 text-mint-700 dark:bg-verified/10 dark:text-verified">
+                ✓
+              </span>
               <span>
                 <strong>Checked</strong>: every claim matched the records.
               </span>
             </li>
             <li className="flex gap-2">
-              <span className="text-missing-strong dark:text-missing">◐</span>
+              <span className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-butter-100 text-butter-700 dark:bg-missing/10 dark:text-missing">
+                ◐
+              </span>
               <span>
                 <strong>Partly checked</strong>: some parts could not be checked and are listed.
               </span>
             </li>
             <li className="flex gap-2">
-              <span className="text-missing-strong dark:text-missing">⏸</span>
+              <span className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-peach-100 text-peach-700 dark:bg-missing/10 dark:text-missing">
+                ⏸
+              </span>
               <span>
                 <strong>Held</strong>: a person will look at it before you get an answer.
               </span>

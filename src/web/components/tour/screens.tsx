@@ -6,12 +6,12 @@ import { ClaimLabel, cx, OutcomeBadge, SeverityBadge } from "../app/ui";
 
 function Window({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-primary-strong/10 dark:border-ink-600 dark:bg-ink-850">
-      <div className="flex items-center gap-2 border-b border-slate-200 bg-slate-50 px-4 py-2.5 dark:border-ink-700 dark:bg-ink-800">
+    <div className="overflow-hidden rounded-2xl border border-lilac-100 bg-white shadow-2xl shadow-primary-strong/10 dark:border-ink-600 dark:bg-ink-850">
+      <div className="flex items-center gap-2 border-b border-lilac-100 bg-lilac-50/70 px-4 py-2.5 dark:border-ink-700 dark:bg-ink-800">
         <span className="h-2.5 w-2.5 rounded-full bg-contradicted/70" />
         <span className="h-2.5 w-2.5 rounded-full bg-missing/70" />
         <span className="h-2.5 w-2.5 rounded-full bg-verified/70" />
-        <span className="ml-3 font-mono text-[11px] text-slate-500">{title}</span>
+        <span className="ml-3 font-mono text-[11px] text-muted dark:text-slate-400">{title}</span>
       </div>
       <div className="p-5">{children}</div>
     </div>
@@ -46,7 +46,7 @@ function Msg({
         className={cx(
           "max-w-[80%] rounded-2xl px-3.5 py-2 text-sm",
           who === "you" && "bg-primary-strong text-white",
-          who === "bot" && "border border-slate-200 bg-white dark:border-ink-600 dark:bg-ink-800",
+          who === "bot" && "border border-lilac-100 bg-white dark:border-ink-600 dark:bg-ink-800",
           who === "system" &&
             "border border-missing/40 bg-missing/10 text-missing-strong dark:text-missing",
           tone,
@@ -90,7 +90,7 @@ export const SCREENS: { title: string; body: string; screen: ReactNode }[] = [
       <Window title="Customer chat · Northwind Outfitters">
         <div className="space-y-3">
           <Msg who="you">When was order #1042 delivered?</Msg>
-          <p className="pl-9 text-xs text-slate-500">Waiting for the chatbot…</p>
+          <p className="pl-9 text-xs text-muted dark:text-slate-400">Waiting for the chatbot…</p>
         </div>
       </Window>
     ),
@@ -117,10 +117,12 @@ export const SCREENS: { title: string; body: string; screen: ReactNode }[] = [
         <p className="text-sm">
           Your order <Mark>#1042</Mark> was <Mark>delivered</Mark> on <Mark>December 12</Mark>.
         </p>
-        <div className="mt-4 rounded-xl bg-slate-50 p-3 font-mono text-xs dark:bg-ink-900">
+        <div className="mt-4 rounded-xl bg-lilac-50/70 p-3 font-mono text-xs dark:bg-ink-900">
           <p>claim c1 · kind: fact</p>
-          <p className="text-slate-500">record: #1042 · status: delivered · date: 2026-12-12</p>
-          <p className="text-slate-500">extracted by: model + rules (agree)</p>
+          <p className="text-muted dark:text-slate-400">
+            record: #1042 · status: delivered · date: 2026-12-12
+          </p>
+          <p className="text-muted dark:text-slate-400">extracted by: model + rules (agree)</p>
         </div>
       </Window>
     ),
@@ -140,7 +142,7 @@ export const SCREENS: { title: string; body: string; screen: ReactNode }[] = [
               ["total", "$40.00"],
             ].map(([k, v]) => (
               <tr key={k}>
-                <td className="py-1.5 text-slate-500">{k}</td>
+                <td className="py-1.5 text-muted dark:text-slate-400">{k}</td>
                 <td
                   className={cx(
                     "py-1.5",
@@ -171,12 +173,12 @@ export const SCREENS: { title: string; body: string; screen: ReactNode }[] = [
             <OutcomeBadge outcome="FIX" />
           </span>
         </div>
-        <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-xl bg-slate-50 p-3 font-mono text-xs dark:bg-ink-900">
-          <dt className="text-slate-500">field</dt>
+        <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-xl bg-lilac-50/70 p-3 font-mono text-xs dark:bg-ink-900">
+          <dt className="text-muted dark:text-slate-400">field</dt>
           <dd>dates.delivered</dd>
-          <dt className="text-slate-500">claimed</dt>
+          <dt className="text-muted dark:text-slate-400">claimed</dt>
           <dd className="text-contradicted-strong dark:text-contradicted">2026-12-12</dd>
-          <dt className="text-slate-500">recorded</dt>
+          <dt className="text-muted dark:text-slate-400">recorded</dt>
           <dd className="text-verified-strong dark:text-verified">2026-12-10</dd>
         </dl>
       </Window>
@@ -216,7 +218,7 @@ export const SCREENS: { title: string; body: string; screen: ReactNode }[] = [
               <OutcomeBadge outcome="HOLD" />
               <span className="font-semibold">EP-1 Invented action</span>
             </div>
-            <p className="mt-1 text-slate-600 dark:text-slate-400">
+            <p className="mt-1 text-muted dark:text-slate-400">
               No refund for #1042 in the action log. Ticket opened with the held text.
             </p>
           </div>
@@ -233,14 +235,14 @@ export const SCREENS: { title: string; body: string; screen: ReactNode }[] = [
           <div className="bg-gradient-to-r from-primary-strong to-primary px-4 py-2.5 text-sm font-semibold text-white">
             Confirm: refund
           </div>
-          <dl className="divide-y divide-slate-100 px-4 text-sm dark:divide-ink-700">
+          <dl className="divide-y divide-lilac-100 px-4 text-sm dark:divide-ink-700">
             {[
               ["Order", "#1042"],
               ["Amount", "$40.00"],
               ["Paid back to", "visa ending 4242"],
             ].map(([k, v]) => (
               <div key={k} className="flex justify-between py-2">
-                <dt className="text-slate-500">{k}</dt>
+                <dt className="text-muted dark:text-slate-400">{k}</dt>
                 <dd className="font-medium">{v}</dd>
               </div>
             ))}
@@ -249,7 +251,7 @@ export const SCREENS: { title: string; body: string; screen: ReactNode }[] = [
             <span className="flex-1 rounded-xl bg-primary-strong py-2 text-center text-sm font-semibold text-white">
               Confirm
             </span>
-            <span className="flex-1 rounded-xl border border-slate-300 py-2 text-center text-sm dark:border-ink-600">
+            <span className="flex-1 rounded-xl border border-lilac-200 py-2 text-center text-sm dark:border-ink-600">
               Cancel
             </span>
           </div>
@@ -299,7 +301,9 @@ export const SCREENS: { title: string; body: string; screen: ReactNode }[] = [
                 <p className="font-sans text-xs font-semibold">
                   #{i + 1} · {k}
                 </p>
-                <p className="mt-1 text-slate-500">hash {["9f2c", "41ab", "c07e", "5d19"][i]}…</p>
+                <p className="mt-1 text-muted dark:text-slate-400">
+                  hash {["9f2c", "41ab", "c07e", "5d19"][i]}…
+                </p>
                 <p className="text-verified">✓ verified</p>
               </div>
               {i < 3 && (
@@ -310,7 +314,7 @@ export const SCREENS: { title: string; body: string; screen: ReactNode }[] = [
             </div>
           ))}
         </div>
-        <p className="mt-3 text-xs text-slate-500">
+        <p className="mt-3 text-xs text-muted dark:text-slate-400">
           Hash prefixes in this tour are illustrative; the live verifier shows your session&apos;s
           real ones.
         </p>

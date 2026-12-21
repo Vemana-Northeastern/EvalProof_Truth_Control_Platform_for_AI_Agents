@@ -47,14 +47,14 @@ export default function PrivacyPage() {
         <h1 className="mt-2 text-4xl font-semibold tracking-tight">
           What this site keeps, and what it never asks for
         </h1>
-        <p className="mt-4 text-slate-600 dark:text-slate-300">
+        <p className="mt-4 text-muted dark:text-slate-300">
           Short version: invented data, a made-up name, memory only, gone when you leave.
         </p>
         <ul className="mt-10 space-y-4">
           {POINTS.map((p, i) => (
             <li
               key={p.title}
-              className="flex gap-4 rounded-2xl border border-slate-200 p-5 dark:border-ink-700"
+              className="flex gap-4 rounded-2xl border border-lilac-100 p-5 dark:border-ink-700"
             >
               <span
                 aria-hidden="true"
@@ -64,12 +64,12 @@ export default function PrivacyPage() {
               </span>
               <div>
                 <h2 className="font-semibold">{p.title}</h2>
-                <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{p.body}</p>
+                <p className="mt-1 text-sm text-muted dark:text-slate-400">{p.body}</p>
               </div>
             </li>
           ))}
         </ul>
-        <p className="mt-10 text-xs text-slate-500">Last updated 2026-12-20.</p>
+        <p className="mt-10 text-xs text-muted dark:text-slate-400">Last updated 2026-12-20.</p>
       </main>
       <SiteFooter />
     </>

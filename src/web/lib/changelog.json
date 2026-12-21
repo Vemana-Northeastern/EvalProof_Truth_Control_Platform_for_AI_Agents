@@ -1,5 +1,29 @@
 [
   {
+    "hash": "cb20d81",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "write the four-part README, the attestation and the case study"
+  },
+  {
+    "hash": "57706e3",
+    "date": "2026-12-20",
+    "type": "fix",
+    "title": "stop false holds on greetings and refusals and make the invent_action fault fire"
+  },
+  {
+    "hash": "70147ee",
+    "date": "2026-12-20",
+    "type": "docs",
+    "title": "log the website rebuild and the latest gate runs"
+  },
+  {
+    "hash": "39da29e",
+    "date": "2026-12-20",
+    "type": "feat",
+    "title": "rebuild the website as a full product site with live demo, tour and evidence"
+  },
+  {
     "hash": "1646a6b",
     "date": "2026-12-20",
     "type": "fix",
