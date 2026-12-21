@@ -11,30 +11,7 @@ customer confirms the exact details, and every decision is written to a hash-cha
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    customer(["Customer"]) <--> runner["Conversation runner<br/>(EvalProof's front door)"]
-    runner <-- "asks for a draft · gets a draft or an action request" --> bot["Chatbot<br/>separate service · Claude Haiku"]
-    runner -- "every draft" --> graph
-    subgraph graph["Review graph (LangGraph.js)"]
-        direction TB
-        par["Coordinator · Claim Extractor · Privacy Scan<br/>(in parallel, join at a gate)"] --> ev["Evidence Finder<br/>(read-only lookups)"]
-        ev --> spec["Only the specialists needed:<br/>Fact · Calculator · Policy · Action · Privacy"]
-        spec --> judge["Judge: plain code, EP-1 … EP-10"]
-        judge -- "FIX" --> corr["Corrector"]
-        judge --> rw["Receipt Writer"]
-        corr --> rw
-        rw --> hand["Hand-off (on HOLD)"]
-    end
-    data[("Company data<br/>records · action log · approved rules")] -. "read only" .-> ev
-    corr -- "note: redraft, checked again" --> bot
-    judge -- "PASS: shown with ✓ checked" --> runner
-    hand -- "ticket" --> console["Staff console<br/>tickets · findings · traces · settings"]
-    staff(["Staff"]) <--> console
-    rw --> ledger[("Hash-chained receipts")]
-    runner -- "confirmed card" --> gate["Action gateway<br/>consent hash · runs once · EP-5 on change"]
-    gate -- "writes once, after consent" --> data
-```
+![EvalProof architecture: the customer talks to EvalProof's conversation runner, which asks the separate chatbot for a draft; the review graph (Coordinator, Claim Extractor and Privacy Scan in parallel, Evidence Finder, the specialists needed, and a plain-code Judge) decides pass, fix or hold; the Corrector, Receipt Writer and Hand-off follow; staff work in the staff console; actions run once through the action gateway after consent.](docs/images/architecture.png)
 
 The customer only ever talks to EvalProof's runner, which asks the separate chatbot for a draft and shows only what
 passed. Staff never talk to the chatbot: they see EvalProof's tickets, findings, traces and settings. The same diagram,
