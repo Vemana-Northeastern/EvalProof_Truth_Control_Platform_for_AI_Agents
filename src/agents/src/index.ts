@@ -1,4 +1,5 @@
 export * from "./action-graph.js";
+export * from "./executor.js";
 export * from "./graph.js";
 export * from "./memory.js";
 export * from "./models/catalogue.js";

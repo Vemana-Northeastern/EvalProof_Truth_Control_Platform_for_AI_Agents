@@ -6,6 +6,7 @@ import {
 } from "@evalproof/engine";
 
 import { reviewAction } from "./action-graph.js";
+import { GatedExecutor } from "./executor.js";
 import { reviewDraft } from "./graph.js";
 import type { ModelClient } from "./models/types.js";
 import type { Ports } from "./ports.js";
@@ -130,8 +131,12 @@ export class ConversationRunner {
   private readonly cards = new Map<string, ConfirmationCard>();
   private readonly settled = new Map<string, TurnResult>();
 
+  /** Every action passes through the gate: the executor runs only what the gateway approved, once (FR-ACT-1). */
+  readonly gate: GatedExecutor;
+
   constructor(private readonly o: RunnerOptions) {
     this.settings = ReviewSettingsSchema.parse({ ...DEFAULT_SETTINGS, ...o.settings });
+    this.gate = new GatedExecutor(o.executor);
   }
 
   /** A customer message: ask the bot, review its draft (and any action it asks for), and show only what passed. */
@@ -428,7 +433,8 @@ export class ConversationRunner {
     const targetRecordId = typeof card.details.orderId === "string" ? card.details.orderId : null;
     const before =
       targetRecordId === null ? null : await this.o.actions.recordStatus(targetRecordId);
-    const done = await this.o.executor
+    this.gate.approve(gate, card.details);
+    const done = await this.gate
       .execute({
         actionRequestId: card.actionRequestId,
         kind: card.kind,
