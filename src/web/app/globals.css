@@ -435,3 +435,27 @@ body {
 .pip-perched .pip-float {
   animation-duration: 6s;
 }
+
+/* Stars Pip leaves behind while flying */
+@keyframes pip-spark {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.4) rotate(0deg);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx, 0), var(--dy, 16px)) scale(1) rotate(160deg);
+  }
+}
+.pip-spark {
+  position: absolute;
+  line-height: 1;
+  pointer-events: none;
+  text-shadow:
+    0 0 8px rgb(255 200 110 / 0.95),
+    0 0 16px rgb(240 138 93 / 0.6);
+  animation: pip-spark 1.3s ease-out forwards;
+}
