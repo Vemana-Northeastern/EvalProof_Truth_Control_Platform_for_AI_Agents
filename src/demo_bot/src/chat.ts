@@ -6,8 +6,8 @@ import { z } from "zod";
  * The chatbot's own model access: Claude Haiku. The bot is a separate system from EvalProof (ADR 0001): this package
  * imports nothing from EvalProof, and EvalProof reaches the bot only through its draft, revise and action-result calls.
  *
- * - Locally (the submitted code and the instructor's run): `claude -p` with the signed-in account, no key.
- * - In the live deployed app only: the Anthropic API with a student-paid key (see `anthropic-chat.ts`).
+ * - Locally (the submitted code and any local run): `claude -p` with the signed-in account, no key.
+ * - In the live deployed app only: the Anthropic API with a author-paid key (see `anthropic-chat.ts`).
  */
 export const CHATBOT_MODEL = { cli: "haiku", api: "claude-haiku-5-5" } as const;
 

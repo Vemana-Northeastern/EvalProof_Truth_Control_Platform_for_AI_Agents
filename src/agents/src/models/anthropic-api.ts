@@ -8,7 +8,7 @@ import type { ModelClient, ModelRequest, ModelResult } from "./types.js";
 
 /**
  * THE LIVE DEPLOYED APP ONLY (ADR 0006, amendment 2). The agents reach Claude through the Anthropic API with a
- * student-paid key held in Vercel's settings. The submitted code and the instructor's run never use this: they use
+ * author-paid key held in Vercel's settings. The submitted code and any local run never use this: they use
  * `claude -p` and need no key. This file is the one place in the agents package that reads the key, and the ethics
  * gate lists it as a documented exception.
  */
@@ -93,7 +93,7 @@ export class AnthropicApiClient implements ModelClient {
 
 /**
  * The model client for where the code is running. `EVALPROOF_MODEL_ACCESS=api` is set only in the live deployment's
- * settings, together with the key; everywhere else, including the instructor's run, the agents use `claude -p`.
+ * settings, together with the key; everywhere else, including any local run, the agents use `claude -p`.
  */
 export function modelClientForEnvironment(env: NodeJS.ProcessEnv = process.env): ModelClient {
   if (env.EVALPROOF_MODEL_ACCESS === "api") {

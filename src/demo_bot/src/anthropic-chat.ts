@@ -11,8 +11,8 @@ import {
 
 /**
  * THE LIVE DEPLOYED APP ONLY (ADR 0006, amendment 2). The chatbot reaches Claude Haiku through the Anthropic API with
- * a student-paid key held in Vercel's settings, using the API's own tool calling. The submitted code and the
- * instructor's run use `claude -p` instead (`ClaudeCliChat`) and need no key. This file is the one place in the bot
+ * a author-paid key held in Vercel's settings, using the API's own tool calling. The submitted code and the
+ * local run use `claude -p` instead (`ClaudeCliChat`) and need no key. This file is the one place in the bot
  * package that reads the key, and the ethics gate lists it as a documented exception.
  */
 export class AnthropicChat implements ChatModel {
@@ -118,7 +118,7 @@ export function toApiMessages(turns: readonly ChatTurn[]): Anthropic.MessagePara
 
 /**
  * The chatbot's model for where the code is running. `EVALPROOF_MODEL_ACCESS=api` is set only in the live deployment's
- * settings, together with the key; everywhere else, including the instructor's run, the bot uses `claude -p`.
+ * settings, together with the key; everywhere else, including any local run, the bot uses `claude -p`.
  */
 export function chatForEnvironment(env: NodeJS.ProcessEnv = process.env): ChatModel {
   if (env.EVALPROOF_MODEL_ACCESS === "api") {

@@ -16,7 +16,7 @@ const bot = new DemoBot({ chat: chatForEnvironment(), variant: "careful", faults
 
 | Where | Model access | Key? |
 |---|---|---|
-| This laptop (the submitted code, the instructor's run) | `ClaudeCliChat`: Haiku through `claude -p`, signed in | None |
+| This laptop (the submitted code, a reviewer's local run) | `ClaudeCliChat`: Haiku through `claude -p`, signed in | None |
 | The live deployed app only | `AnthropicChat`: `claude-haiku-5-5` through the Anthropic API, with the API's own tool calling | A disclosed, author-paid key held in Vercel (`EVALPROOF_MODEL_ACCESS=api`) |
 | Tests | `ScriptedChat` and a tool-echoing test model | None |
 

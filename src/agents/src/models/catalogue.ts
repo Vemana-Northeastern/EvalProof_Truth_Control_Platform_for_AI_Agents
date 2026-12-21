@@ -2,8 +2,8 @@ import type { ModelTask } from "./types.js";
 
 /**
  * Which model does which agent's language work, approved on 2026-12-20. Locally (the submitted code and the
- * instructor's run), Claude is reached through `claude -p` with the user's Northeastern login, with no API key. In the
- * live deployed app only, the same models are reached through the Anthropic API with a student-paid key held in Vercel
+ * local run), Claude is reached through `claude -p` with the user's Northeastern login, with no API key. In the
+ * live deployed app only, the same models are reached through the Anthropic API with a author-paid key held in Vercel
  * (ADR 0006, amendment 2). Haiku takes the frequent, simple tasks; Sonnet the core reasoning; Opus the rare, hardest
  * ones. If no model answers, each agent takes its deterministic path. No task decides a verdict.
  */
