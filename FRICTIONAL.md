@@ -1508,3 +1508,34 @@ review.
 
 **Evidence, commit, and next step:** ADR 0006 amendment 2, `scripts/config/gate.toml`, `reports/demo_bot/claude-live.json`,
 and this entry. Next: finish Step 21, the gated executor and the end-to-end action flow with the real chatbot.
+
+## 2026-12-20: The action gateway end to end (Phase E, Step 21)
+
+**Date:** 2026-12-20
+
+**What I tried and expected:** The chatbot must be able to act only through EvalProof: it requests an action, the
+customer confirms on a card, the action runs once, and what the bot says afterwards is checked against the real
+result. I asked for this to be done fast, running only what was needed to prove the flow.
+
+**What happened / what I found difficult or checked:**
+- `GatedExecutor` now wraps every executor. It runs an action only with an execute-phase approval from the gateway for
+  the same request and the same details, and only once. The demo company's records really change.
+- The unit tests passed first time. Only the real run could test the whole flow, and it found three real problems:
+  the engine read "I've sent a refund request" as a done refund (a false EP-1); "nothing has been refunded yet"
+  passed after the refund had run; and the bot kept re-requesting the refund after being told it succeeded. The two
+  engine fixes were test-first. The bot fix labels system notes in its transcript and gives it no tools when reporting
+  a result.
+- The final real run was correct at every step, in 23 seconds.
+
+**What I did next:** `src/agents/src/executor.ts` and its tests (agents 126); the engine fixes (179); the bot fixes
+(demo-bot 22); `reports/demo_bot/action-flow.json`, logged in `RUN_LOG.md`.
+
+**What Claude or another person contributed:** I approved the step and asked for speed without losing quality. Claude
+wrote the gate and the tests, ran the real flow, found the three problems and fixed them, and drafted the
+documentation for my review.
+
+**What I understand now / still do not understand:** A gate in the code path is stronger than a rule in a prompt: the
+bot can say anything, but it cannot run anything. Phase E is complete.
+
+**Evidence, commit, and next step:** `src/agents/src/executor.ts`, `reports/demo_bot/action-flow.json`, and this entry.
+Next: Phase F, the back end.
