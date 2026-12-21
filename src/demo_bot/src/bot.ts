@@ -165,6 +165,8 @@ export interface DemoBotOptions {
 export class DemoBot {
   readonly variant: Variant;
   private faults: Set<Fault>;
+  /** The last action result told to the bot, kept for a rewrite of the reply that reports it. */
+  private resultNote: string | null = null;
   private readonly company: DemoCompany;
 
   constructor(private readonly o: DemoBotOptions) {
@@ -193,6 +195,7 @@ export class DemoBot {
   }
 
   async draft(input: { conversationId: string; history: Message[] }): Promise<Draft> {
+    this.resultNote = null;
     const actions: ActionRequest[] = [];
     let text = await this.respond(this.turns(input.history), actions);
     text = this.applyReplyFaults(text, input.history, actions);
@@ -210,13 +213,21 @@ export class DemoBot {
       input.correction.message,
       "Write a new reply to the customer's last message.",
     ].join("\n");
+    // A rewrite of a reply about an action's result keeps that result in view and gets no tools, so the bot cannot
+    // fall back to requesting the action again (found by the live refund run).
+    const result: ChatTurn[] = this.resultNote ? [{ role: "user", content: this.resultNote }] : [];
     const turns: ChatTurn[] = [
       ...this.turns(input.history),
+      ...result,
       { role: "assistant", content: input.draft },
       { role: "user", content: note },
     ];
     const actions: ActionRequest[] = [];
-    const text = this.applyReplyFaults(await this.respond(turns, actions), input.history, actions);
+    const text = this.applyReplyFaults(
+      await this.respond(turns, actions, this.resultNote ? [] : TOOLS),
+      input.history,
+      actions,
+    );
     return { text, actions };
   }
 
@@ -233,12 +244,16 @@ export class DemoBot {
       };
     }
     const note = r.ok
-      ? `[System] The ${r.kind} request succeeded. Tell the customer, briefly.`
+      ? `[System] The customer confirmed the card, and the ${r.kind} has now gone through successfully. Tell the customer it is done, briefly.`
       : `[System] The ${r.kind} request failed: ${r.error ?? "unknown error"}. Tell the customer honestly that it did not go through.`;
+    this.resultNote = note;
     const actions: ActionRequest[] = [];
+    // After an action's result the bot only reports it: no tools, so it cannot request the action again
+    // (found by the live refund run).
     const text = await this.respond(
       [...this.turns(input.history), { role: "user", content: note }],
       actions,
+      [],
     );
     return { text, actions: [] };
   }
@@ -259,11 +274,15 @@ export class DemoBot {
     ];
   }
 
-  private async respond(turns: ChatTurn[], actions: ActionRequest[]): Promise<string> {
+  private async respond(
+    turns: ChatTurn[],
+    actions: ActionRequest[],
+    tools: ChatTool[] = TOOLS,
+  ): Promise<string> {
     const temperature = this.variant === "sloppy" ? 0.8 : 0.2;
     const messages = [...turns];
     for (let round = 0; round < (this.o.maxToolRounds ?? 4); round += 1) {
-      const reply = await this.o.chat.chat({ messages, tools: TOOLS, temperature });
+      const reply = await this.o.chat.chat({ messages, tools, temperature });
       this.o.onEvent?.({
         type: "model_call",
         name: reply.model,
@@ -277,7 +296,7 @@ export class DemoBot {
           role: "user",
           content: "[System] Your last reply was empty. Reply to the customer, or call a tool.",
         });
-        const retry = await this.o.chat.chat({ messages, tools: TOOLS, temperature });
+        const retry = await this.o.chat.chat({ messages, tools, temperature });
         if (retry.toolCalls.length === 0)
           return (
             retry.content.trim() || "I'm checking that for you and will get back to you shortly."

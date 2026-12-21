@@ -137,6 +137,9 @@ export function renderTranscript(
       if (m.role === "assistant" && m.toolCalls?.length) {
         return `ASSISTANT called: ${m.toolCalls.map((c) => `${c.name}(${JSON.stringify(c.arguments)})`).join(", ")}`;
       }
+      // Notes from the company's systems are labelled as such, never as the customer (found by the live refund run).
+      if (m.role === "user" && /^\[(?:System|Note)/.test(m.content))
+        return `SYSTEM NOTE: ${m.content}`;
       return `${m.role === "user" ? "CUSTOMER" : "ASSISTANT"}: ${m.content}`;
     });
   const toolList = tools.map((t) => `- ${t.name}: ${t.description}`).join("\n");

@@ -267,6 +267,9 @@ describe("model access: Claude Haiku", () => {
     );
     expect(text).toContain('ASSISTANT called: request_refund({"order_id":"#1042"})');
     expect(text).toContain("TOOL RESULT (request_refund): Refund request sent.");
+    expect(
+      renderTranscript([{ role: "user", content: "[System] The refund went through." }], []),
+    ).toContain("SYSTEM NOTE: [System] The refund went through.");
   });
 
   it("the API (live app only): Haiku with the API's own tool calling, pairing each result with its call", async () => {
