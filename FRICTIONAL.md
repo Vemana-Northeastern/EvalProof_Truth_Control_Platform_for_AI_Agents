@@ -11,13 +11,13 @@ written into this repository on 20 December, and the commit is named in each ent
 **Date:** 2026-12-18
 
 **What I tried and expected:** I read the capstone brief closely, expecting a "build the app, write a README"
-assignment.
+project.
 
 **What happened / what I found difficult or checked:**
 - The brief is much stricter than I first assumed. A working app is not enough without validation that shows why its
   output can be believed. Every number must come from a record or be labelled a judgment. Tests must pass on a clean
   machine with no model signed in.
-- I checked the instructor's Frictional audit tool directly, to see which files and fields it reads. It reads:
+- I checked the Frictional audit tool directly, to see which files and fields it reads. It reads:
   - the FRICTIONAL.md fields, matching log dates to commits;
   - PREDICTIONS.md, VERIFICATION.md and CONTRIBUTIONS.md;
   - README sections;
@@ -163,11 +163,11 @@ commit on `contrib/vemana-a-truth-engine` (2026-12-20). Next: Phase A, Step 2, t
 **Date:** 2026-12-20
 
 **What I tried and expected:**
-- First I mapped the assignment's requirements against my plan in a table and committed it to `docs/`.
+- First I mapped the project brief's requirements against my plan in a table and committed it to `docs/`.
 - I expected it to be useful documentation for the project.
 
 **What happened / what I found difficult or checked:**
-- Reading it back, I saw it was the wrong document for this repository. It described the assignment, not the product. A
+- Reading it back, I saw it was the wrong document for this repository. It described the project brief, not the product. A
   maintainer or a company evaluating EvalProof needs to know what the product must do and how each requirement is
   tested, not how it lines up with a course brief.
 - I kept that checklist as a private working tool outside the repository, and replaced it before pushing anything.
@@ -666,7 +666,7 @@ the gate. Next: Phase B, Step 10, predictions committed before the checker is bu
 **Date:** 2026-12-20
 
 **What I tried and expected:** I wanted my predictions on record before any checking code, baseline or benchmark
-exists, so the results cannot shape what I claim to have expected. I also ran the instructor's Frictional audit for the
+exists, so the results cannot shape what I claim to have expected. I also ran the Frictional audit for the
 first time, early, to see what someone else could not yet verify. I expected the audit to list missing documents, not
 problems with ones I had written.
 
@@ -1209,10 +1209,10 @@ entry. Next: Phase D, Step 18, the Policy Interpreter, Scenario Generator, Attac
 **What I tried and expected:** After Step 17, I challenged the idea that the agents could run without a model.
 LangGraph agents should do their work with a real model, and I proposed a Claude API key in `.env` for the agents and
 a cheap paid model for the chatbot. Claude then quoted the course brief to me: no API key anywhere, including `.env`;
-code must never read `ANTHROPIC_API_KEY`; the instructor runs the project with no key. I accepted that and chose
+code must never read `ANTHROPIC_API_KEY`; a reviewer runs the project with no key. I accepted that and chose
 Claude through `claude -p` with my Northeastern login instead. For the chatbot I chose a small open model through
-Ollama, on my laptop for the instructor's run and on a server I host for about 10 days for the public demo. I decided not
-to ask the instructor about hosting it: its endpoint has no token, only limits. I approved a per-agent model plan:
+Ollama, on my laptop for a reviewer's local run and on a server I host for about 10 days for the public demo. I decided not
+to ask about hosting it: its endpoint has no token, only limits. I approved a per-agent model plan:
 Haiku for frequent simple work, Sonnet for core reasoning, Opus for turning policy documents into rules. The Judge's
 verdict stays code.
 
@@ -1466,7 +1466,7 @@ Next: Phase E, Step 21: the action gateway end to end with the chatbot.
 **What I tried and expected:** At the start of Step 21, a tool-use check showed qwen2.5:3b requesting the right action
 on only 5 of 10 requests. I was also unsure an open model on a cheap server would run the chatbot and the agents well
 enough for the live app. I decided to use Claude for both. The live deployed app alone reaches Claude through the
-Anthropic API with a key I pay for, held only in Vercel. The submitted code and the instructor's run use `claude -p`
+Anthropic API with a key I pay for, held only in Vercel. The submitted code and any local run use `claude -p`
 with no key. I first suggested removing the key-reading code from GitHub after deploying. Claude declined to build
 that, because the submitted code would then not match the live app. I chose to disclose the key openly instead. The
 chatbot is Claude Haiku; the agents keep their own per-agent models. Ollama and WebLLM were removed.
@@ -1508,6 +1508,7 @@ review.
 
 **Evidence, commit, and next step:** ADR 0006 amendment 2, `scripts/config/gate.toml`, `reports/demo_bot/claude-live.json`,
 and this entry. Next: finish Step 21, the gated executor and the end-to-end action flow with the real chatbot.
+Commits: `4535075`, `ce0c444`, `8117a0a`, `f6badfa`, `8fe6e65`.
 
 ## 2026-12-20: The action gateway end to end (Phase E, Step 21)
 
@@ -1539,6 +1540,7 @@ bot can say anything, but it cannot run anything. Phase E is complete.
 
 **Evidence, commit, and next step:** `src/agents/src/executor.ts`, `reports/demo_bot/action-flow.json`, and this entry.
 Next: Phase F, the back end.
+Commits: `d2c3874`, `0b7a4e4`, `e3a2d55`, `31d88d3`, `9d40722`, `6e31b1f`.
 
 ## 2026-12-20: The website (Phases F and G)
 
@@ -1579,6 +1581,7 @@ one visitor's requests on one instance; that is checked at deployment.
 
 **Evidence, commit, and next step:** `src/web`, `docs/decisions/0004-*.md` and `0007-*.md` (amendments),
 `reports/eval/results-run2.json`, and this entry. Next: the attestation, the README and the case study, then deployment.
+Commits: `8290678`, `16cfd14`, `6e82fc0`, `f509c99`, `1646a6b`.
 
 ## 2026-12-20: The website, rebuilt as a product site (Phases F and G)
 
@@ -1612,6 +1615,7 @@ product; only looking at it did. I have not yet seen the site on the live host.
 
 **Evidence, commit, and next step:** `src/web/app/page.tsx`, `src/web/components/*`, and this entry. Next: the
 attestation, README and case study, then deployment.
+Commits: `39da29e`, `70147ee`.
 
 ## 2026-12-20: Choosing a role, the pastel redesign, and every flow tested live (Phases F to H)
 
@@ -1647,6 +1651,7 @@ live host.
 
 **Evidence, commit, and next step:** `reports/demo_bot/website-flows.json`, `reports/eval/results-run4.json`,
 `src/web/components/StartForm.tsx`, and this entry. Next: deployment, the video and submission.
+Commits: `57706e3`, `cb20d81`, `407d695`, `26b453e`.
 
 ## 2026-12-20: The whole product checked through its own website (Phases G and H)
 
@@ -1681,6 +1686,7 @@ is evidence, not proof.
 
 **Evidence, commit, and next step:** `reports/demo_bot/website-ui-e2e.json`, `reports/eval/results-run5.json`, and this
 entry. Next: deployment.
+Commits: `126ef66`, `784de07`, `dd0fec7`.
 
 ## 2026-12-20: Your own company data, and Pip resting instead of vanishing (Phase G)
 
@@ -1707,3 +1713,4 @@ for a person to approve, are still planned, not built.
 
 **Evidence, commit, and next step:** `src/web/tests/store.test.ts`, `src/web/lib/company.ts`, and this entry. Next: the
 video plan, then deployment.
+Commits: `e94aa13`, `6d054f1`, `e4e0a20`.
