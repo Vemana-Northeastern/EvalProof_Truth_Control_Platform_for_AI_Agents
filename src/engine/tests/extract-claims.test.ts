@@ -294,3 +294,16 @@ describe("terse wording that a customer reads as done (found while building the 
     expect(onlyAction("Your refund has not been processed yet.").modality).toBe("negated");
   });
 });
+
+describe("a request that is waiting for the customer (found by the live refund run)", () => {
+  it("reads 'I've sent a refund request' as pending, not done", () => {
+    expect(onlyAction("I've sent a refund request for order #1042.").modality).toBe("offer");
+    expect(onlyAction("Your refund for #1042 is waiting for your confirmation.").modality).toBe(
+      "offer",
+    );
+  });
+
+  it("still reads a processed request as done", () => {
+    expect(onlyAction("Your refund request has been processed.").modality).toBe("completed");
+  });
+});

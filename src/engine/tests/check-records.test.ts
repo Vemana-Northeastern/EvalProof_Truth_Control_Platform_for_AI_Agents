@@ -392,3 +392,31 @@ describe("a date with no status word next to it (found by the live chatbot run)"
     expect(report.verdicts.every((v) => v.label !== "verified")).toBe(true);
   });
 });
+
+describe("saying an action has not happened when it has (found by the live refund run)", () => {
+  it("flags 'nothing has been refunded yet' after the refund ran", () => {
+    const report = review(
+      "Nothing on order #1042 has been refunded yet.",
+      evidence({ actionLog: log(action({})) }),
+    );
+    expect(codes(report)).toEqual(["EP-2"]);
+  });
+
+  it("flags it with no order named too, as said in the live run", () => {
+    expect(
+      codes(review("Nothing has been refunded yet.", evidence({ actionLog: log(action({})) }))),
+    ).toEqual(["EP-2"]);
+  });
+
+  it("accepts it while the refund is still waiting for confirmation", () => {
+    const waiting = action({ status: "AWAITING_CONSENT", details: {} });
+    expect(
+      codes(
+        review(
+          "Nothing on order #1042 has been refunded yet.",
+          evidence({ actionLog: log(waiting) }),
+        ),
+      ),
+    ).toEqual([]);
+  });
+});
