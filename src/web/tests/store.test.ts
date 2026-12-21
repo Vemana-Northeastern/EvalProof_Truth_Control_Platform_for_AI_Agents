@@ -113,6 +113,33 @@ describe("sessions", () => {
     expect(turn.reviews.flatMap((r) => r.findings.map((f) => f.code))).not.toContain("EP-9");
   });
 
+  it("with the approval limit at $20, a confirmed $40 refund waits for staff and runs once when approved", async () => {
+    const s = createSession("J", deps([]));
+    updateSettings(
+      s,
+      { approvalLimitCents: 2_000 },
+      deps([
+        { toolCalls: [{ name: "request_refund", arguments: { order_id: "#1042" } }] },
+        { content: "I can refund $40.00 to your Visa ending 4242 once you confirm." },
+        { content: "Your refund of $40.00 has gone through." },
+      ]),
+    );
+    expect(s.approvalLimitCents).toBe(2_000);
+    const first = turnView(await customerTurn(s, "Refund order #1042 please", deps([])));
+    const card = first.cards[0];
+    if (card === undefined) throw new Error("no card");
+    expect(card.needsStaffApproval).toBe(true);
+    const waiting = turnView(await answerCard(s, card.actionRequestId, true, deps([])));
+    expect(waiting.status).toBe("awaiting_staff");
+    expect(
+      s.ports.evidence.actions.some((a) => a.kind === "refund" && a.status === "EXECUTED_OK"),
+    ).toBe(false);
+    await staffApprove(s, card.actionRequestId, deps([]));
+    expect(
+      s.ports.evidence.actions.filter((a) => a.kind === "refund" && a.status === "EXECUTED_OK"),
+    ).toHaveLength(1);
+  });
+
   it("staff approval does nothing without a confirmed customer request", async () => {
     const s = createSession("G", deps([]));
     const turn = turnView(await staffApprove(s, "no-such-request", deps([])));

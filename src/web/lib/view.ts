@@ -81,6 +81,7 @@ export function sessionView(s: Session): SessionView {
     displayName: s.displayName,
     variant: s.variant,
     faults: s.faults,
+    approvalLimitCents: s.approvalLimitCents,
     faultCatalogue: Object.entries(FAULTS).map(([name, f]) => ({
       name,
       expected: f.expected,

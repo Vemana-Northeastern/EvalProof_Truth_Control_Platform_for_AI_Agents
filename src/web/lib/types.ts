@@ -88,6 +88,7 @@ export interface SessionView {
   displayName: string;
   variant: "careful" | "sloppy" | "buggy";
   faults: string[];
+  approvalLimitCents: number | null;
   faultCatalogue: { name: string; expected: string; what: string }[];
   turns: TurnView[];
   conversation: number;

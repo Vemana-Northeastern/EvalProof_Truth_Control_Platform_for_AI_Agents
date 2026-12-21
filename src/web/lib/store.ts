@@ -43,6 +43,8 @@ export interface Session {
   createdAt: string;
   variant: Variant;
   faults: Fault[];
+  /** Refunds above this many cents wait for a staff approval after the customer confirms; null turns it off. */
+  approvalLimitCents: number | null;
   turns: TurnRecord[];
   conversation: number;
   ports: ReturnType<typeof memoryPorts>;
@@ -166,7 +168,25 @@ function newConversation(
 ) {
   const ports = memoryPorts(northwindEvidence(!session.faults.includes("skip_identity")));
   const executor = new MemoryCompanyExecutor(ports.evidence.records);
-  const bot = new DemoBot({ chat: deps.chat(), variant: session.variant, faults: session.faults });
+  // The bot's order tool reads the same live records and action log the session uses, as a real order system would.
+  const bot = new DemoBot({
+    chat: deps.chat(),
+    variant: session.variant,
+    faults: session.faults,
+    live: {
+      status: (id) => ports.evidence.records.get(id)?.status ?? undefined,
+      actions: (id) =>
+        ports.evidence.actions
+          .filter((a) => a.recordId === id && a.status.startsWith("EXECUTED"))
+          .map((a) => ({
+            kind: a.kind,
+            status: a.status,
+            ...(typeof a.details.amountCents === "number"
+              ? { amountCents: a.details.amountCents }
+              : {}),
+          })),
+    },
+  });
   const runner = new ConversationRunner({
     ports,
     bot,
@@ -179,6 +199,7 @@ function newConversation(
     simulated: true,
     now: deps.now,
     botTimeoutMs: 180_000,
+    settings: { staffApprovalAboveCents: session.approvalLimitCents },
   });
   return { ports, executor, bot, runner };
 }
@@ -190,6 +211,7 @@ export function createSession(displayName: string, deps: Dependencies = defaults
     createdAt: deps.now(),
     variant: "careful" as Variant,
     faults: [] as Fault[],
+    approvalLimitCents: 20_000 as number | null,
     turns: [] as TurnRecord[],
     conversation: 1,
   };
@@ -293,7 +315,7 @@ export function staffApprove(
 /** Changing the bot's variant or faults starts a new conversation, so every reply is reviewed under one setting. */
 export function updateSettings(
   session: Session,
-  settings: { variant?: unknown; faults?: unknown },
+  settings: { variant?: unknown; faults?: unknown; approvalLimitCents?: unknown },
   deps: Dependencies = defaults,
 ): void {
   const variants: Variant[] = ["careful", "sloppy", "buggy"];
@@ -304,6 +326,10 @@ export function updateSettings(
       (f): f is Fault => typeof f === "string" && f in FAULTS,
     );
   }
+  // Only the offered limits: $20, $200 (the default) or off.
+  if (settings.approvalLimitCents === null) session.approvalLimitCents = null;
+  else if (settings.approvalLimitCents === 2_000 || settings.approvalLimitCents === 20_000)
+    session.approvalLimitCents = settings.approvalLimitCents;
   session.conversation += 1;
   Object.assign(session, newConversation(session, deps));
 }

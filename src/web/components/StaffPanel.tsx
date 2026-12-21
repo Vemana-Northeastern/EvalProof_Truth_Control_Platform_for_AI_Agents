@@ -281,6 +281,7 @@ export function StaffPanel({
   const [spans, setSpans] = useState<SpanView[] | null>(null);
   const [variant, setVariant] = useState(session.variant);
   const [faults, setFaults] = useState<string[]>(session.faults);
+  const [approvalLimit, setApprovalLimit] = useState<number | null>(session.approvalLimitCents);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState<string | null>(null);
   const [approving, setApproving] = useState<string | null>(null);
@@ -314,6 +315,14 @@ export function StaffPanel({
       .catch(() => setLoadError(true));
   }, [session]);
 
+  // Open the trace viewer on the latest turn, so it is never empty once there is something to show.
+  useEffect(() => {
+    // Card answers that ran no agent steps have no spans, so prefer the latest customer message.
+    const latest =
+      data?.turns.filter((x) => x.kind === "message").at(-1)?.id ?? data?.turns.at(-1)?.id;
+    if (traceTurn === null && latest !== undefined) setTraceTurn(latest);
+  }, [data, traceTurn]);
+
   useEffect(() => {
     if (traceTurn === null) return;
     setSpans(null);
@@ -328,7 +337,7 @@ export function StaffPanel({
     await fetch("/api/settings", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ variant, faults }),
+      body: JSON.stringify({ variant, faults, approvalLimitCents: approvalLimit }),
     });
     setSaving(false);
     setSaved(
@@ -852,6 +861,37 @@ export function StaffPanel({
                     {v.what}
                   </span>
                 </label>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend className="font-semibold">Staff approval</legend>
+            <p className="text-xs text-muted dark:text-slate-400">
+              Refunds above this amount wait for a staff member after the customer confirms. The
+              sample order #1042 is $40, so choose $20 to try the approval step.
+            </p>
+            <div className="mt-3 inline-flex rounded-2xl bg-white p-1 shadow-soft ring-1 ring-lilac-100 dark:bg-ink-850 dark:ring-ink-700">
+              {(
+                [
+                  [2_000, "Above $20"],
+                  [20_000, "Above $200"],
+                  [null, "Off"],
+                ] as const
+              ).map(([value, text]) => (
+                <button
+                  key={text}
+                  type="button"
+                  aria-pressed={approvalLimit === value}
+                  onClick={() => setApprovalLimit(value)}
+                  className={cx(
+                    "rounded-xl px-4 py-2 text-sm font-medium transition",
+                    approvalLimit === value
+                      ? "bg-lilac-500 text-white shadow-soft"
+                      : "text-muted hover:text-ink dark:text-slate-300",
+                  )}
+                >
+                  {text}
+                </button>
               ))}
             </div>
           </fieldset>

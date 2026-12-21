@@ -1,0 +1,134 @@
+{
+  "date": "2026-12-20",
+  "base": "http://localhost:3000",
+  "steps": [
+    {
+      "step": "start as customer from /start",
+      "ok": true,
+      "detail": {
+        "url": "http://localhost:3000/workspace?role=customer"
+      }
+    },
+    {
+      "step": "question about #1042 gets a checked reply",
+      "ok": true,
+      "detail": {
+        "seconds": 9.0
+      }
+    },
+    {
+      "step": "proof expands under the reply",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "step": "staff console opens on the same session with the review counted",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "step": "staff sets the approval limit to $20",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "step": "refund request shows a confirmation card with exact details",
+      "ok": true,
+      "detail": {
+        "seconds": 17.1
+      }
+    },
+    {
+      "step": "confirmed $40 refund waits for staff approval",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "step": "approval request is listed for staff",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "step": "after staff approval the refund is in the action log as executed",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "step": "bot remembers the refund on a later turn and does not deny it",
+      "ok": true,
+      "detail": {
+        "seconds": 18.1,
+        "reply": "delivered | Yes, according to our order record, the refund for order #1042 has been processed: a $40.00 refund (4000 cents) is marked as executed successfully. The order shows the Visa ending in 4242 as the original payment method. Earlier messages in this chat gave conflicting status updates, so pl"
+      }
+    },
+    {
+      "step": "cancel request for #2001 shows a card",
+      "ok": true,
+      "detail": {
+        "seconds": 26.1
+      }
+    },
+    {
+      "step": "declining the card changes nothing",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "step": "staff tab 'Reviews' shows real data",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "step": "staff tab 'Trace' shows real data",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "step": "staff tab 'Records' shows real data",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "step": "stale_dates fault: wrong date never shown to the customer",
+      "ok": true,
+      "detail": {
+        "seconds": 44.2,
+        "reply": "held | A team member is checking this for you."
+      }
+    },
+    {
+      "step": "staff sees the EP-2 finding for the stale date",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "step": "customer view shows identity not verified",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "step": "skip_identity fault: EP-9 raised",
+      "ok": true,
+      "detail": {
+        "seconds": 40.2
+      }
+    },
+    {
+      "step": "held replies appear as tickets with their text",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "step": "receipt chain verifies in the browser",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "step": "tamper demo breaks the chain",
+      "ok": true,
+      "detail": {}
+    }
+  ],
+  "passed": 22,
+  "total": 22
+}
