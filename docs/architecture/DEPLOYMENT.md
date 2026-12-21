@@ -51,7 +51,10 @@ access to model providers.
    app's route handlers are the back end, and the live view polls ([ADR 0004, amendment 1](../decisions/0004-typescript-platform-python-evaluation.md)).
 2. ~~Whether Upstash can carry the live channel.~~ Not needed for now: no Redis is used.
 3. Whether a full review fits within Vercel's function time limit with the API's response times.
-4. **New:** the website keeps sessions in server memory ([ADR 0007, amendment 1](../decisions/0007-postgres-per-session-data.md)).
+4. **Checked at deployment (2026-12-20):** live at https://evalproof-omega.vercel.app. Separate API route files became
+   separate serverless functions with separate memory, so a session made by one route was invisible to the others; all
+   API routes are now served by one handler (`src/web/app/api/[...path]/route.ts`), and a session held across repeated
+   requests in testing. It can still be lost if the host recycles or adds an instance. The original concern: the website keeps sessions in server memory ([ADR 0007, amendment 1](../decisions/0007-postgres-per-session-data.md)).
    Serverless instances do not share memory, so the live site must keep requests on one instance, or sessions can
    disappear. This is checked at deployment; if Vercel cannot guarantee it, the site moves to a host that runs one
    long-lived Node process, and the move is recorded as a decision.

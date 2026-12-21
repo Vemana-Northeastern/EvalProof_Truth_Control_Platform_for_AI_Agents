@@ -1,5 +1,7 @@
 # EvalProof: Truth Control Platform for AI Agents
 
+**Live demo:** https://evalproof-omega.vercel.app · **Pull request:** [#1](https://github.com/Vemana-Northeastern/EvalProof_Truth_Control_Platform_for_AI_Agents/pull/1)
+
 ## What it is
 
 EvalProof sits between a customer-service chatbot and its customers: every reply and every action the chatbot

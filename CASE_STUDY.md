@@ -113,7 +113,7 @@ the customer sees anything, with code as the only judge.
 
 ## 9. Try it
 
-Live demo and video: linked from the repository README once published.
+Live demo: https://evalproof-omega.vercel.app (choose a role; the sample company is invented). The video is linked from the repository README.
 
 
 ```bash
