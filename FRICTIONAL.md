@@ -1681,3 +1681,29 @@ is evidence, not proof.
 
 **Evidence, commit, and next step:** `reports/demo_bot/website-ui-e2e.json`, `reports/eval/results-run5.json`, and this
 entry. Next: deployment.
+
+## 2026-12-20: Your own company data, and Pip resting instead of vanishing (Phase G)
+
+**Date:** 2026-12-20
+
+**What I tried and expected:** I wanted visitors to be able to try EvalProof as their own (made-up) company, not only
+the sample shop, and I wanted "Hide Pip" to send Pip to the side of the screen rather than make it disappear.
+
+**What happened / what I found difficult or checked:** A helper agent built the company step: a name, up to ten orders
+and a policy form whose fields become both EvalProof's approved rules and the chatbot's policy text, so the two always
+agree. Anything that looks personal (emails, phone or card numbers) is refused, and the page says to use invented data
+only. New tests check a custom order's date (right date passes, wrong date is EP-2) and a custom return window (a reply
+quoting another window is EP-4); these tests were written alongside the code rather than before it. A real-model run
+with "Pine Street Bikes" answered from the custom data. Pip now flies to the screen edge on the pointer's side, rests
+there half peeking out, and comes back when clicked; checked in a real browser on the production build.
+
+**What I did next:** `src/web/lib/company.ts`, the company editor, `/api/company`, and the Pip change.
+
+**What Claude or another person contributed:** I asked for both features and decided to build the company data now
+rather than leave it planned. A helper agent built the company feature; Claude built the Pip change and checked both.
+
+**What I understand now / still do not understand:** Policy documents uploaded as text, with agents proposing rules
+for a person to approve, are still planned, not built.
+
+**Evidence, commit, and next step:** `src/web/tests/store.test.ts`, `src/web/lib/company.ts`, and this entry. Next: the
+video plan, then deployment.
