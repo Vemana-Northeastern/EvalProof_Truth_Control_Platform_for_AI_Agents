@@ -459,3 +459,11 @@ body {
     0 0 16px rgb(240 138 93 / 0.6);
   animation: pip-spark 1.3s ease-out forwards;
 }
+/* Resting at the screen edge after "Hide Pip": smaller, asleep, half peeking out; hover peeks a little further. */
+.pip-docked .pip {
+  transform: scale(0.82);
+  transition: transform 0.3s ease;
+}
+.pip-docked .pip:hover {
+  transform: scale(0.92);
+}

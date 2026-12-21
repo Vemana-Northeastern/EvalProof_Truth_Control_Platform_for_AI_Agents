@@ -4,9 +4,9 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 /**
- * Pip, the site's guide: a small owl with a magnifying glass who checks things. Decorative and optional: it floats in
- * the corner, blinks, dozes when the visitor is idle, and offers a tip on hover or click. It never covers content on
- * small screens, can be dismissed for the session, and stays still for visitors who prefer reduced motion.
+ * Pip, the site's guide: a small owl with a magnifying glass who checks things. Decorative and optional: it flies after the pointer,
+ * blinks, dozes when the visitor is idle, and offers a tip when clicked. Hidden, it rests tucked in at a screen edge until
+ * clicked. It never covers content on small screens and stays still for visitors who prefer reduced motion.
  */
 const TIPS = [
   "Psst. Every chatbot reply here is checked against the records before anyone sees it.",
@@ -18,10 +18,18 @@ const TIPS = [
 const IDLE_MS = 20_000;
 export const PIP_EVENT = "ep-pip-change";
 
-/** Shows or hides Pip everywhere on the site; the choice is remembered on this device. */
+/** Where the pointer last was, so a hidden Pip tucks in on that side of the screen. */
+let lastPointerX: number | null = null;
+
+/**
+ * Brings Pip out, or sends it to rest: it flies to the screen edge on the side of the pointer and tucks in there,
+ * peeking, until clicked. The choice is remembered on this device.
+ */
 export function setPip(on: boolean): void {
   try {
     localStorage.setItem("ep-pip", on ? "on" : "off");
+    if (!on && lastPointerX !== null)
+      localStorage.setItem("ep-pip-side", lastPointerX < window.innerWidth / 2 ? "left" : "right");
   } catch {
     /* storage may be blocked; the change still applies to this page */
   }
@@ -46,7 +54,9 @@ function targetFor(scrollY: number, vw: number, vh: number): { x: number; y: num
 
 export function Mascot() {
   const pathname = usePathname();
-  const [hidden, setHidden] = useState(true);
+  // null until read from storage (so nothing flashes on load); true when Pip is resting at the screen edge.
+  const [docked, setDocked] = useState<boolean | null>(null);
+  const dockedRef = useRef(false);
   const [tip, setTip] = useState<number | null>(null);
   const [asleep, setAsleep] = useState(false);
   const timer = useRef<number | undefined>(undefined);
@@ -58,9 +68,9 @@ export function Mascot() {
   useEffect(() => {
     const read = () => {
       try {
-        setHidden(localStorage.getItem("ep-pip") === "off");
+        setDocked(localStorage.getItem("ep-pip") === "off");
       } catch {
-        setHidden(false);
+        setDocked(false);
       }
     };
     read();
@@ -85,7 +95,8 @@ export function Mascot() {
   // pointer is right on it, it perches still. With no mouse (touch, or before the first move) it rides along the
   // page margins with the scroll. While flying it leaves a trail of stars.
   useEffect(() => {
-    if (hidden) return;
+    if (docked === null) return;
+    dockedRef.current = docked;
     const el = rootRef.current;
     const layer = sparkRef.current;
     if (el === null || layer === null) return;
@@ -100,7 +111,9 @@ export function Mascot() {
     const COLOURS = ["#e0894f", "#f6c189", "#e6b85c", "#a24c1d", "#ffd27a"];
     const STARS = ["✦", "✧", "⋆", "✦", "✶"];
     const onMove = (e: PointerEvent) => {
-      if (e.pointerType === "mouse") mouse = { x: e.clientX, y: e.clientY };
+      if (e.pointerType !== "mouse") return;
+      mouse = { x: e.clientX, y: e.clientY };
+      lastPointerX = e.clientX;
     };
     const onLeave = () => {
       mouse = null;
@@ -130,7 +143,18 @@ export function Mascot() {
       const cy = pos.y + SIZE / 2;
       let target: { x: number; y: number };
       let k = 0.06;
-      if (mouse === null) {
+      if (dockedRef.current) {
+        // Resting: tucked in at the screen edge on the side the pointer was, half peeking out.
+        let side = "right";
+        try {
+          side = localStorage.getItem("ep-pip-side") ?? "right";
+        } catch {
+          /* default side */
+        }
+        target = { x: side === "left" ? -SIZE * 0.42 : vw - SIZE * 0.58, y: vh * 0.72 - SIZE / 2 };
+        anchor = target;
+        k = 0.08;
+      } else if (mouse === null) {
         target = targetFor(window.scrollY, vw, vh);
         k = 0.05;
         anchor = target;
@@ -163,7 +187,9 @@ export function Mascot() {
       const vy = still ? 0 : (target.y - pos.y) * k;
       pos = still ? target : { x: pos.x + vx, y: pos.y + vy };
       const speed = Math.hypot(vx, vy);
-      if (vx < -0.5) facingLeft = true;
+      if (dockedRef.current && Math.abs(vx) < 0.5)
+        facingLeft = pos.x > vw / 2; // face inward while resting
+      else if (vx < -0.5) facingLeft = true;
       else if (vx > 0.5) facingLeft = false;
       const nowLeft = pos.x < vw / 2;
       if (nowLeft !== leftSide) {
@@ -197,6 +223,7 @@ export function Mascot() {
       el.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0) rotate(${tilt}deg)`;
       el.style.setProperty("--pip-face", facingLeft ? "-1" : "1");
       el.classList.toggle("pip-flying", flying);
+      el.classList.toggle("pip-docked", dockedRef.current);
       frame = window.requestAnimationFrame(step);
     };
     frame = window.requestAnimationFrame(step);
@@ -206,11 +233,11 @@ export function Mascot() {
       document.documentElement.removeEventListener("mouseleave", onLeave);
       layer.replaceChildren();
     };
-  }, [hidden]);
+  }, [docked]);
 
   // The working app (chat and staff console) is full of content; Pip stays on the public pages.
   tipOpen.current = tip !== null;
-  if (hidden || pathname.startsWith("/workspace")) return null;
+  if (docked === null || pathname.startsWith("/workspace")) return null;
   const dismiss = () => {
     setPip(false);
     setTip(null);
@@ -230,7 +257,7 @@ export function Mascot() {
         style={{ width: SIZE, height: SIZE }}
         aria-live="polite"
       >
-        {tip !== null && (
+        {tip !== null && !docked && (
           <div
             className={`pointer-events-auto absolute bottom-full mb-1 w-60 ${onLeft ? "left-2" : "right-2"}`}
           >
@@ -261,9 +288,16 @@ export function Mascot() {
         )}
         <button
           type="button"
-          onClick={next}
-          aria-label={tip === null ? "Pip, the site guide: show a tip" : "Pip: next tip"}
-          className={`pip pointer-events-auto relative h-full w-full cursor-pointer ${asleep ? "pip-asleep" : ""}`}
+          onClick={docked ? () => setPip(true) : next}
+          aria-label={
+            docked
+              ? "Pip is resting at the edge of the screen: click to bring Pip back"
+              : tip === null
+                ? "Pip, the site guide: show a tip"
+                : "Pip: next tip"
+          }
+          title={docked ? "Bring Pip back" : undefined}
+          className={`pip pointer-events-auto relative h-full w-full cursor-pointer ${asleep || docked ? "pip-asleep" : ""}`}
         >
           <span className="pip-float block h-full w-full">
             <svg
