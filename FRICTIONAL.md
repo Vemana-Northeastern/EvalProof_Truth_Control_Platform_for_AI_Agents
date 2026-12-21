@@ -1579,3 +1579,36 @@ one visitor's requests on one instance; that is checked at deployment.
 
 **Evidence, commit, and next step:** `src/web`, `docs/decisions/0004-*.md` and `0007-*.md` (amendments),
 `reports/eval/results-run2.json`, and this entry. Next: the attestation, the README and the case study, then deployment.
+
+## 2026-12-20: The website, rebuilt as a product site (Phases F and G)
+
+**Date:** 2026-12-20
+
+**What I tried and expected:** The first version of the website worked, but when I opened it the home page was one
+paragraph and three boxes, and the staff view was an empty list. I expected a site that explains the product in
+seconds, shows it working, and gives every screen a proper empty, loading and error state.
+
+**What happened / what I found difficult or checked:**
+- I rejected the first version and asked for a full product site, with the design standard of strong product sites
+  as a reference (structure and craft only, no copied words or look).
+- The home page now has fifteen sections, from an animated review in the hero through to a closing call to action,
+  with a place kept for the demo video. Every result on it is read from `reports/eval/results.json` when the page is
+  built, including the false-alarm rate that missed its target. The agent cards come from the code's own model
+  catalogue, so the page cannot drift from the code.
+- The app screens, a ten-step scripted tour (labelled as scripted), the receipt verifier, a changelog generated from
+  git history, a privacy page, dark and light themes, a phone layout and social preview images were added.
+- Checks found real problems: scroll animations hid the whole page until JavaScript loaded (fixed so content shows
+  first); a mock "score: 0.82" and an over-broad "every number" banner were not honest (removed and reworded); the
+  phone layout needed small-screen fixes. A real message sent through the new chat passed with the checked badge.
+
+**What I did next:** `src/web` redesign; production build; all 371 tests, the ethics gate, and every page checked.
+
+**What Claude or another person contributed:** I judged the first site not good enough and set the standard. Claude
+built the home page and site shell, a helper agent rebuilt the app screens and tour, and Claude checked every page
+in a real browser, including phone width, before showing me.
+
+**What I understand now / still do not understand:** Passing tests said nothing about whether the site explained the
+product; only looking at it did. I have not yet seen the site on the live host.
+
+**Evidence, commit, and next step:** `src/web/app/page.tsx`, `src/web/components/*`, and this entry. Next: the
+attestation, README and case study, then deployment.

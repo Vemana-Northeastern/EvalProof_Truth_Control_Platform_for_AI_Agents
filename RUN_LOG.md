@@ -259,3 +259,10 @@ stored.
 - **Status:** PASS (same result as runs 1 and 2 on every measure; only `ranAt` differs)
 - **Output:** `reports/eval/results-run3.json` (sha256 d918142e399b…)
 - **Live check:** the website reply "It shipped on 2026-12-05 and was ordered on 2026-12-02" now passes on the first draft
+## 2026-12-21 00:52:38 UTC: ethics gate
+
+- **Status:** PASS
+- **Commit:** 1646a6b+dirty
+- **Started / finished (UTC):** 2026-12-21T00:52:38Z / 2026-12-21T00:52:39Z
+- **Summary:** 9 passed, 0 failed, 1 not run
+
