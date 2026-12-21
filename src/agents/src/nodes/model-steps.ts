@@ -90,18 +90,21 @@ export function figureKeys(entities: Entities): Set<string> {
 export const figuresOf = (text: string, referenceDate: string): Set<string> =>
   figureKeys(extractEntities(text.replace(/[\u2018\u2019]/g, "'"), referenceDate));
 
-const ASKS_FOR_DETAILS =
-  /\b(?:share|send|provide|give|tell|enter|reply with|let me know|could you|can you|please)\b|\bwhat(?:'s| is) your\b|\?\s*$/i;
+const ASKS_OR_OFFERS =
+  /\b(?:share|send|provide|give|tell|enter|reply with|let me know|could you|can you|please|i can|we can|you can)\b|\bwhat(?:'s| is) your\b|\?\s*$/i;
 const EXAMPLE_IN_PARENS = /\(\s*(?:for example|for instance|e\.g\.?|such as|like)\b[^)]*\)/gi;
+const GREETING_TODAY = /\b((?:help|assist)(?: you)?(?: with(?: [^.?!]*?)?)?) today\b/gi;
 const EXAMPLE_INLINE = /\b(?:for example|for instance|e\.g\.|such as)[,:]?\s*[^\s,;)]+/gi;
 
 /**
- * The sentence with example figures removed, when it asks the customer for their details ("share your order number
- * (for example, #1042)"). An example is not a claim; a figure stated as fact is untouched (found by the live website run).
+ * The sentence with example figures removed. An example in parentheses ("by its ID (such as #1042)") is never a claim,
+ * in any sentence; an inline example is removed only when the sentence asks the customer for details or says what
+ * the bot can do. A figure stated as fact is untouched (both found by the live website runs).
  */
 export function withoutExamples(text: string): string {
-  if (!ASKS_FOR_DETAILS.test(text)) return text;
-  return text.replace(EXAMPLE_IN_PARENS, " ").replace(EXAMPLE_INLINE, " ");
+  // "How can I help you today?" is a greeting, not a dated claim (found by the live website run).
+  const unbracketed = text.replace(EXAMPLE_IN_PARENS, " ").replace(GREETING_TODAY, "$1");
+  return ASKS_OR_OFFERS.test(unbracketed) ? unbracketed.replace(EXAMPLE_INLINE, " ") : unbracketed;
 }
 
 const sameSet = (a: Set<string>, b: Set<string>): boolean =>
@@ -510,9 +513,16 @@ export async function privacyWithModel(
   evidencePort: EvidencePort,
   scope: EvidenceScope,
   verified: boolean,
+  customerMessage: string | null = null,
 ): Promise<SpecialistExtra> {
   const out = empty();
   if (evidencePort.whoseData === undefined) return out;
+  // A name the customer just wrote themselves is not disclosed by repeating it ("I can't share details about Dana
+  // Reyes"); contact details and addresses always count (found by the live website run).
+  const saidByCustomer = (quote: string, type: string): boolean =>
+    type === "name" &&
+    customerMessage !== null &&
+    customerMessage.toLowerCase().includes(quote.toLowerCase());
   const asked = await ask(
     deps,
     spanId,
@@ -534,7 +544,8 @@ export async function privacyWithModel(
     const owner = await evidencePort
       .whoseData(scope, quote, item.type)
       .catch(() => "unknown" as const);
-    if (owner === "unknown" || (owner === "own" && verified)) continue;
+    if (owner === "unknown" || (owner === "own" && verified) || saidByCustomer(quote, item.type))
+      continue;
     const found = sentences.find((s) => s.text.includes(quote))?.text;
     const sentence = found === undefined ? null : maskAll(found);
     const other = owner === "other";

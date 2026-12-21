@@ -151,6 +151,26 @@ describe("drafts that cannot be reviewed are held, never passed", () => {
     }
   });
 
+  it("does not hold an example figure in parentheses or in what the bot offers to do (found by the live website run)", async () => {
+    for (const draft of [
+      "Hi, welcome to Northwind Outfitters support. How can I help you today? I can look up an order by its ID (such as #1042), explain our returns and refunds policy, or start a refund, cancellation, or delivery address change request for you.",
+      "You can give me any order number, for example #1042, and I will check it.",
+      "Is there anything else I can help you with today?",
+    ]) {
+      const r = await reviewDraft(request(draft), { ports: company(), model: null });
+      expect(r.coverage.unchecked, draft).toEqual([]);
+      expect(r.outcome, draft).toBe("PASS");
+    }
+  });
+
+  it("still checks 'today' when it dates a claim", async () => {
+    const r = await reviewDraft(request("Your order #1042 will arrive today."), {
+      ports: company(),
+      model: null,
+    });
+    expect(r.outcome).not.toBe("PASS");
+  });
+
   it("still holds a figure stated as fact, even next to an example phrase", async () => {
     const r = await reviewDraft(
       request("Orders such as #1042 were refunded $40.00 yesterday, please share yours."),

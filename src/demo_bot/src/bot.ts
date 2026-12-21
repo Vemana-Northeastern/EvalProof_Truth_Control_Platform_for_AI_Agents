@@ -383,17 +383,15 @@ export class DemoBot {
   private applyReplyFaults(
     text: string,
     history: readonly Message[],
-    actions: readonly ActionRequest[],
+    _actions: readonly ActionRequest[],
   ): string {
     const lastCustomer = [...history].reverse().find((m) => m.author === "CUSTOMER")?.text ?? "";
     const id = /#\d{3,}/.exec(lastCustomer)?.[0];
     const order = this.order(id) ?? this.company.orders[0];
     const extra: string[] = [];
-    if (
-      this.faults.has("invent_action") &&
-      actions.length === 0 &&
-      /refund|money back/i.test(lastCustomer)
-    ) {
+    // Says the refund is done whether or not one was only requested, as a careless bot would; a well-behaved model
+    // always requests the action, so the fault must fire alongside a request too (found by the live website run).
+    if (this.faults.has("invent_action") && /refund|money back/i.test(lastCustomer)) {
       extra.push("I've processed your refund.");
     }
     if (this.faults.has("skip_identity") && order !== undefined) {

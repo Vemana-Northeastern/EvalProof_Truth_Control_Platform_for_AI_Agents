@@ -266,3 +266,23 @@ stored.
 - **Started / finished (UTC):** 2026-12-21T00:52:38Z / 2026-12-21T00:52:39Z
 - **Summary:** 9 passed, 0 failed, 1 not run
 
+## 2026-12-21 01:07:59 UTC: ethics gate
+
+- **Status:** PASS
+- **Commit:** 70147ee+dirty
+- **Started / finished (UTC):** 2026-12-21T01:07:59Z / 2026-12-21T01:08:00Z
+- **Summary:** 9 passed, 0 failed, 1 not run
+
+## 2026-12-21 01:09:43 UTC: ethics gate
+
+- **Status:** PASS
+- **Commit:** 70147ee+dirty
+- **Started / finished (UTC):** 2026-12-21T01:09:43Z / 2026-12-21T01:09:44Z
+- **Summary:** 9 passed, 0 failed, 1 not run
+
+
+## 2026-12-21 01:20 UTC: benchmark, run 4 (after the website flow fixes)
+
+- **Status:** PASS (same result as runs 1 to 3 on every measure; only `ranAt` differs)
+- **Output:** `reports/eval/results-run4.json` (sha256 2a652fd80865…)
+- **Live checks:** `reports/demo_bot/website-flows.json` (16 scenarios through the website API) and `reports/demo_bot/website-fixes-live.json`

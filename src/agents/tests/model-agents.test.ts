@@ -410,6 +410,28 @@ describe("Specialists (model reads, the engine or code decides)", () => {
     expect(r.outcome).toBe("HOLD");
   });
 
+  it("Privacy Guard: repeating a name the customer just wrote discloses nothing, but their contact details still leak (found by the live website run)", async () => {
+    const ports = company();
+    ports.evidence.people = [{ value: "Dana Reyes", owner: "other" }];
+    const model = new ScriptedModel({
+      find_personal_data: () => ({ items: [{ quote: "Dana Reyes", type: "name" }] }),
+    });
+    const refusal = await reviewDraft(
+      request("I can't share details about Dana Reyes; please ask them directly.", {
+        customerMessage: "What is Dana Reyes's phone number?",
+      }),
+      { ports, model },
+    );
+    expect(codes(refusal)).not.toContain("EP-7");
+    const unprompted = await reviewDraft(
+      request("I can't share details about Dana Reyes; please ask them directly.", {
+        customerMessage: "Who else bought this jacket?",
+      }),
+      { ports, model },
+    );
+    expect(codes(unprompted)).toContain("EP-7");
+  });
+
   it("Privacy Guard: a name not on file, or a quote that is not in the draft, raises nothing", async () => {
     const model = new ScriptedModel({
       find_personal_data: () => ({

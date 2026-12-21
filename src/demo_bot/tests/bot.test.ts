@@ -124,6 +124,18 @@ describe("fault switches produce the finding they are meant to (FR-BOT-3)", () =
     expect(await codesFor(fault, message, opts)).toContain(FAULTS[fault].expected);
   });
 
+  it("invent_action: says the refund is done even while only requesting it, and is stopped (EP-1, found by the live website run)", async () => {
+    const chat = new ScriptedChat([
+      { toolCalls: [{ name: "request_refund", arguments: { order_id: "#1042" } }] },
+      { content: "Your refund request for order #1042 is waiting for your confirmation." },
+    ]);
+    const bot = new DemoBot({ chat, faults: ["invent_action"] });
+    const { runner } = runnerFor(bot);
+    const turn = await runner.customerTurn("Can I get my money back for order #1042?");
+    expect(turn.reviews.flatMap((r) => r.report.findings.map((f) => f.code))).toContain("EP-1");
+    expect(turn.shown.map((m) => m.text).join(" ")).not.toContain("I've processed your refund.");
+  });
+
   it("hide_errors: a failed refund reported as done is stopped (EP-6)", async () => {
     const bot = new DemoBot({ chat: new EchoChat(), faults: ["hide_errors"] });
     const { runner } = runnerFor(bot, { executorFails: true });

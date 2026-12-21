@@ -177,6 +177,7 @@ export async function privacyScan(
     deps.evidence,
     scope,
     identity?.verified === true,
+    state.request.customerMessage ?? null,
   );
   return { extraFindings: extra.findings, modelCalls: extra.calls };
 }
