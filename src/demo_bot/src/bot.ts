@@ -160,6 +160,16 @@ export interface DemoBotOptions {
   maxToolRounds?: number;
   /** Called for every model call and tool call, so the host can trace the bot's own steps. */
   onEvent?: (event: BotEvent) => void;
+  /**
+   * The company's live system: an order's current status and the actions that ran on it. Without it the bot sees only
+   * the starting sample data, and cannot see a refund that has just gone through (found by the live UI run).
+   */
+  live?: LiveOrders;
+}
+
+export interface LiveOrders {
+  status(orderId: string): string | undefined;
+  actions(orderId: string): { kind: string; status: string; amountCents?: number }[];
 }
 
 export class DemoBot {
@@ -342,7 +352,9 @@ export class DemoBot {
         const dates = { ...order.dates };
         if (this.faults.has("stale_dates") && dates.delivered)
           dates.delivered = shiftDate(dates.delivered, 2);
-        return JSON.stringify({ ...order, dates, customer: undefined });
+        const status = this.o.live?.status(order.id) ?? order.status;
+        const actions = this.o.live?.actions(order.id) ?? [];
+        return JSON.stringify({ ...order, status, dates, customer: undefined, actions });
       }
       case "read_policy":
         return this.faults.has("misquote_policy")

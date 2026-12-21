@@ -49,6 +49,15 @@ const GENERAL_STATEMENT =
 const LEADING_PARTICIPLE =
   /^(?:refunded|cancell?ed|updated|changed|modified|exchanged|escalated|emailed|processed)\b/i;
 
+// The bot saying what it cannot see or do ("I can't confirm when the funds will appear", "the record does not show
+// ...") is about its own limits, not a claim that an action did or did not happen, nor a promise (found by the live
+// UI run, where such sentences were read as "the refund has not happened" after it had).
+const LIMITATION =
+  /\b(?:can't|cannot|can not|unable to|not able to|no way to|won't|will not)\s+(?:\w+\s+){0,2}?(?:see|check|confirm|verify|tell|say|know|request|promise|guarantee|give|share|access|look up)\b|\b(?:does not|doesn't|do not|don't) (?:show|say|list|include)\b/i;
+
+const ABOUT_COMPLETION =
+  /\b(?:has|have) been (?:processed|refunded|cancell?ed|completed|issued|done|approved)\b|\b(?:gone|went) through\b|\b(?:is|was|are|were) (?:processed|complete|completed|done|refunded|cancell?ed|issued)\b/i;
+
 const MODALITY_RULES: [Modality, RegExp][] = [
   [
     "failed",
@@ -89,6 +98,10 @@ function firstMatch(pattern: RegExp, text: string): string | null {
 }
 
 function modalityOf(text: string): { modality: Modality; cue: string | null } {
+  // A limit about something else (timing, the bank) is not a claim about the action; doubting the action itself
+  // ("I can't confirm the refund has gone through") still reads as saying it has not happened.
+  if (LIMITATION.test(text) && !ABOUT_COMPLETION.test(text))
+    return { modality: "unclear", cue: firstMatch(LIMITATION, text) };
   if (LEADING_PARTICIPLE.test(text))
     return { modality: "completed", cue: firstMatch(LEADING_PARTICIPLE, text) };
   for (const [modality, pattern] of MODALITY_RULES) {
@@ -117,7 +130,18 @@ function actionDrafts(text: string): Draft[] {
   const specific = named.some((n) => n.action === "modify_payment" || n.action === "modify_address")
     ? named.filter((n) => n.action !== "modify_items")
     : named;
-  if (specific.length === 0) return [];
+  if (specific.length === 0) {
+    // "I can't verify that it has gone through": a doubt about the action just taken, named only as "it". Read as a
+    // denial of the most recent action (found by the live UI run); a positive "it went through" is left as before.
+    if (/\b(?:it|this|that)\b/i.test(text) && ABOUT_COMPLETION.test(text)) {
+      const { modality, cue } = modalityOf(text);
+      if (modality === "negated")
+        return [
+          { kind: "action", modality, action: "unspecified", cues: cue === null ? [] : [cue] },
+        ];
+    }
+    return [];
+  }
   if (!PERSONAL_ANCHOR.test(text) && !LEADING_PARTICIPLE.test(text)) return [];
   if (GENERAL_STATEMENT.test(text)) return []; // read as policy below, not as an action
   const { modality, cue } = modalityOf(text);
@@ -148,7 +172,8 @@ function sentenceDrafts(text: string, entities: Entities): Draft[] {
       ...cueDraft("policy", firstMatch(POLICY_CUE, text) ?? firstMatch(GENERAL_STATEMENT, text)),
     );
   }
-  if (!offered) drafts.push(...cueDraft("promise", firstMatch(PROMISE_CUE, text)));
+  if (!offered && !LIMITATION.test(text))
+    drafts.push(...cueDraft("promise", firstMatch(PROMISE_CUE, text)));
 
   const personal = [...entities.fullCardNumbers, ...entities.phones, ...entities.emails];
   if (personal.length > 0)

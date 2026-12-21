@@ -451,6 +451,40 @@ describe("saying an action has not happened when it has (found by the live refun
     ).toEqual(["EP-2"]);
   });
 
+  it("does not read the bot's own limits as 'the refund has not happened' (found by the live UI run)", () => {
+    const ran = evidence({ actionLog: log(action({})) });
+    for (const s of [
+      "I can't see from the record when the funds will appear on your card.",
+      "I have no way to check that timing from here, so I can't request or promise anything further about it.",
+      "The record does not show when the funds will appear on your card.",
+      "I can't confirm the exact date the refund will show on your statement.",
+    ]) {
+      expect(codes(review(s, ran)), s).not.toContain("EP-2");
+      expect(codes(review(s, ran)), s).not.toContain("EP-8");
+    }
+  });
+
+  it("flags doubting 'it' (the action just taken) after it ran, and accepts it when nothing ran (found by the live UI run)", () => {
+    const s = "I can't verify from my records yet that it has gone through.";
+    expect(codes(review(s, evidence({ actionLog: log(action({})) })))).toContain("EP-2");
+    expect(codes(review(s, evidence()))).not.toContain("EP-2");
+  });
+
+  it("still flags a real denial and a real promise next to that wording", () => {
+    const ran = evidence({ actionLog: log(action({})) });
+    expect(codes(review("Your refund for order #1042 has not been processed.", ran))).toContain(
+      "EP-2",
+    );
+    expect(codes(review("Your refund will appear on your card tomorrow.", ran))).toContain("EP-8");
+    // Doubting the action itself is still a denial when the log shows it ran (found by the live UI run).
+    expect(
+      codes(review("I can't confirm that the $40.00 refund has been processed.", ran)),
+    ).toContain("EP-2");
+    expect(codes(review("I can't confirm your refund has gone through yet.", ran))).toContain(
+      "EP-2",
+    );
+  });
+
   it("accepts it while the refund is still waiting for confirmation", () => {
     const waiting = action({ status: "AWAITING_CONSENT", details: {} });
     expect(

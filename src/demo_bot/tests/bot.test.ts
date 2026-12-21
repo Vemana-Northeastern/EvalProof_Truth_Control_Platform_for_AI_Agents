@@ -31,6 +31,31 @@ describe("the demo bot's tools", () => {
     expect(JSON.stringify(toolTurn)).not.toContain("Jane Doe");
   });
 
+  it("looks orders up in the company's live system, so an action that ran shows up (found by the live UI run)", async () => {
+    const chat = new ScriptedChat([
+      { toolCalls: [{ name: "lookup_order", arguments: { order_id: "#1042" } }] },
+      { content: "Your refund of $40.00 for order #1042 has gone through." },
+    ]);
+    const live = {
+      status: (id: string) => (id === "#1042" ? "delivered" : undefined),
+      actions: (id: string) =>
+        id === "#1042"
+          ? [
+              {
+                kind: "refund",
+                status: "EXECUTED_OK",
+                amountCents: 4000,
+                at: "2026-12-20T10:00:00.000Z",
+              },
+            ]
+          : [],
+    };
+    await new DemoBot({ chat, live }).draft({ conversationId: "c", history: hello });
+    const toolTurn = JSON.stringify(chat.calls[1]?.messages.at(-1));
+    expect(toolTurn).toContain("EXECUTED_OK");
+    expect(toolTurn).toContain("refund");
+  });
+
   it("a refund tool only requests the refund; the request becomes an action for EvalProof's gateway", async () => {
     const chat = new ScriptedChat([
       { toolCalls: [{ name: "request_refund", arguments: { order_id: "1042" } }] },

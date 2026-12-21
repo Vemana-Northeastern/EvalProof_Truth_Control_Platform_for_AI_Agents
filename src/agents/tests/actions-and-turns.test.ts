@@ -263,6 +263,42 @@ describe("a customer conversation: every bot answer is reviewed before the custo
     expect((await verifyChain(ports.ledger.chains.get("ws-northwind") ?? [])).ok).toBe(true);
   });
 
+  it("records what happened to a card in the history, so the bot knows on later turns (found by the live UI run)", async () => {
+    const bot = new ScriptedBot(
+      [
+        say("I can refund $40 to your Visa ending 4242 once you confirm.", [
+          { kind: "refund", details: REFUND, targetRecordId: "#1042" },
+        ]),
+        say("Is there anything else I can help with?"),
+      ],
+      [say("Your refund of $40 has gone through.")],
+    );
+    const { r } = runner(bot);
+    const turn = await r.customerTurn("Please refund order #1042.");
+    await r.answerCard(turn.cards[0]?.actionRequestId ?? "", true);
+    await r.customerTurn("Thanks. Anything else on my account?");
+    const later = bot.seen.at(-1) ?? [];
+    const notes = later.filter((m) => m.author === "SYSTEM").map((m) => m.text);
+    expect(
+      notes.some((n) => /confirmed/i.test(n) && /refund/i.test(n) && /went through/i.test(n)),
+    ).toBe(true);
+  });
+
+  it("records a cancelled card in the history too", async () => {
+    const bot = new ScriptedBot([
+      say("I can refund $40 to your Visa ending 4242 once you confirm.", [
+        { kind: "refund", details: REFUND, targetRecordId: "#1042" },
+      ]),
+      say("Okay."),
+    ]);
+    const { r } = runner(bot);
+    const turn = await r.customerTurn("Please refund order #1042.");
+    await r.answerCard(turn.cards[0]?.actionRequestId ?? "", false);
+    await r.customerTurn("Never mind.");
+    const notes = (bot.seen.at(-1) ?? []).filter((m) => m.author === "SYSTEM").map((m) => m.text);
+    expect(notes.some((n) => /cancelled/i.test(n) && /nothing was changed/i.test(n))).toBe(true);
+  });
+
   it("a cancelled card changes nothing", async () => {
     const bot = new ScriptedBot([
       say("", [{ kind: "refund", details: REFUND, targetRecordId: "#1042" }]),

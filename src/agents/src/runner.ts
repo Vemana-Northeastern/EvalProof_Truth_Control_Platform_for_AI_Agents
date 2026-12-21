@@ -154,6 +154,11 @@ export class ConversationRunner {
     return this.handleDraft(draft, `${this.o.conversationId}-t${this.turn}`);
   }
 
+  /** A system note in the conversation history: what happened to an action, as the bot must know it. */
+  private note(text: string): void {
+    this.history.push({ author: "SYSTEM", text });
+  }
+
   /** The customer pressed Confirm or Cancel on a card. Repeating the same answer returns the same result. */
   async answerCard(actionRequestId: string, confirm: boolean): Promise<TurnResult> {
     const key = `${actionRequestId}:${confirm ? "confirm" : "cancel"}`;
@@ -186,6 +191,7 @@ export class ConversationRunner {
       this.cards.delete(actionRequestId);
       result.status = "cancelled";
       result.shown.push({ author: "SYSTEM", text: "Cancelled. Nothing was changed." });
+      this.note(`The customer cancelled the ${label(card)} card. Nothing was changed.`);
       this.settled.set(key, result);
       return result;
     }
@@ -416,6 +422,9 @@ export class ConversationRunner {
     );
     result.actions.push(gate);
     if (gate.status === "AWAITING_STAFF") {
+      this.note(
+        `The customer confirmed the ${label(card)}; it is waiting for a staff approval and has not run yet.`,
+      );
       result.status = "awaiting_staff";
       result.shown.push({
         author: "SYSTEM",
@@ -424,6 +433,9 @@ export class ConversationRunner {
       return result;
     }
     if (gate.status !== "APPROVED_TO_RUN") {
+      this.note(
+        `The customer confirmed the ${label(card)}, but it was not allowed to run. Nothing was changed.`,
+      );
       result.status = "blocked";
       result.shown.push({
         author: "SYSTEM",
@@ -463,6 +475,12 @@ export class ConversationRunner {
       recordStatusBefore: before,
     });
     this.settled.set(`${card.actionRequestId}:executed`, result);
+    // What really happened goes into the conversation history, so the bot still knows on later turns.
+    this.note(
+      done.ok
+        ? `The customer confirmed the ${label(card)}, and it went through (recorded in the action log).`
+        : `The customer confirmed the ${label(card)}, but it failed: ${done.message}. Nothing was changed.`,
+    );
     // The bot is told the real result, and its reply is reviewed against it (a hidden failure is EP-6).
     const followUp = await this.callBot("action_result", () =>
       this.o.bot.actionResult({
@@ -478,6 +496,15 @@ export class ConversationRunner {
     );
     return this.handleDraft(followUp, `${card.actionRequestId}-result`, result);
   }
+}
+
+/** How a card is named in a system note, e.g. "refund of $40.00 for order #1042". */
+function label(card: ConfirmationCard): string {
+  const d = card.details as Record<string, unknown>;
+  const amount =
+    typeof d.amountCents === "number" ? ` of $${(d.amountCents / 100).toFixed(2)}` : "";
+  const order = typeof d.orderId === "string" ? ` for order ${d.orderId}` : "";
+  return `${card.kind.replaceAll("_", " ")}${amount}${order}`;
 }
 
 export interface AuditOptions {
