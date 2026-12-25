@@ -58,3 +58,12 @@ access to model providers.
    Serverless instances do not share memory, so the live site must keep requests on one instance, or sessions can
    disappear. This is checked at deployment; if Vercel cannot guarantee it, the site moves to a host that runs one
    long-lived Node process, and the move is recorded as a decision.
+
+## 6. Live chat paused (2026-12-24)
+
+The live site's chat is paused: the Anthropic API key and `EVALPROOF_MODEL_ACCESS` were removed from the host's
+settings, and `EVALPROOF_LIVE_CHAT=paused` was set. Chat, card answers and staff approvals now return a clear "paused"
+message before any model is called (`src/web/lib/live.ts`, tested in `src/web/tests/live-pause.test.ts`), and the
+start page and workspace say so. Every page, the guided tour and the video stay up. A local run is unaffected: the
+pause is switched on only by that host setting, and the agents and chatbot keep using `claude -p` with no key.
+

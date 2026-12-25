@@ -1,6 +1,6 @@
 # EvalProof: Truth Control Platform for AI Agents
 
-**Live demo:** https://evalproof-omega.vercel.app · **Video (5:58):** https://evalproof-omega.vercel.app/evalproof-demo.mp4 · **Pull request:** [#1](https://github.com/Vemana-Northeastern/EvalProof_Truth_Control_Platform_for_AI_Agents/pull/1)
+**Live demo:** https://evalproof-omega.vercel.app (since 2026-12-24 its live chat is paused and its API key removed, so no model is called; every page and the video stay up, and a local run works as before with `claude -p`) · **Video (5:58):** https://evalproof-omega.vercel.app/evalproof-demo.mp4 · **Pull request:** [#1](https://github.com/Vemana-Northeastern/EvalProof_Truth_Control_Platform_for_AI_Agents/pull/1)
 
 ## What it is
 

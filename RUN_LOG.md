@@ -383,3 +383,10 @@ stored.
 - **Started / finished (UTC):** 2026-12-21T04:35:01Z / 2026-12-21T04:35:11Z
 - **Summary:** 10 passed, 0 failed, 0 not run
 
+## 2026-12-25 02:37:10 UTC: ethics gate
+
+- **Status:** PASS
+- **Commit:** 2205623+dirty
+- **Started / finished (UTC):** 2026-12-25T02:37:10Z / 2026-12-25T02:37:25Z
+- **Summary:** 10 passed, 0 failed, 0 not run
+
