@@ -1,5 +1,6 @@
 "use client";
 
+import { LiveChatNotice } from "@/components/site/LiveChatNotice";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -128,6 +129,7 @@ export function Workspace() {
         </div>
       )}
       <main id="main" className="relative mx-auto w-full max-w-7xl flex-1 px-4 py-6">
+        <LiveChatNotice className="mb-5" />
         {loadError !== null ? (
           <StateView
             kind="error"

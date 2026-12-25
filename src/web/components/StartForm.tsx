@@ -1,5 +1,6 @@
 "use client";
 
+import { LiveChatNotice } from "@/components/site/LiveChatNotice";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useState } from "react";
 
@@ -184,6 +185,7 @@ export function StartForm() {
       <div className={shell}>
         <div aria-hidden="true" className="pastel-mesh absolute inset-0 opacity-60" />
         <div className="relative">
+          <LiveChatNotice className="mb-5" />
           <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-lilac-700 dark:text-primary">
             Welcome back
           </p>
@@ -231,6 +233,7 @@ export function StartForm() {
     <form onSubmit={start} className={shell}>
       <div aria-hidden="true" className="pastel-mesh absolute inset-0 opacity-60" />
       <div className="relative">
+        <LiveChatNotice className="mb-5" />
         <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-lilac-700 dark:text-primary">
           Live demo · real models
         </p>
