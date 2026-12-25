@@ -7,6 +7,7 @@ import * as receipts from "@/lib/api/receipts";
 import * as session from "@/lib/api/session";
 import * as settings from "@/lib/api/settings";
 import * as staff from "@/lib/api/staff";
+import * as status from "@/lib/api/status";
 import * as trace from "@/lib/api/trace";
 
 // Every API route is served by this one handler, so on a serverless host they all run in the same function and
@@ -28,6 +29,7 @@ const ROUTES: Record<string, Partial<Record<Method, Handler>>> = {
   session,
   settings,
   staff,
+  status,
   trace,
 };
 

@@ -1,9 +1,11 @@
+import { liveChatPaused, pausedResponse } from "@/lib/live";
 import { currentSession, json, noSession, readJson } from "@/lib/http";
 import { customerTurn } from "@/lib/store";
 import { turnView } from "@/lib/view";
 
 /** A customer message: the chatbot drafts a reply and EvalProof reviews it before anything is shown. */
 export async function POST(request: Request): Promise<Response> {
+  if (liveChatPaused()) return pausedResponse();
   const session = await currentSession();
   if (!session) return noSession();
   const body = await readJson(request);
